@@ -456,6 +456,113 @@
       margin:0;
       line-height:1.6;
     }
+    /* card famiglia cliccabile (link alla pagina dinamiche) */
+    a.family-link {
+      display:block;
+      text-decoration:none;
+      color:inherit;
+      transition:transform .2s, border-color .2s, box-shadow .2s;
+    }
+    a.family-link .fam-arrow { display:inline-block; color:var(--prog-accent2); transition:transform .2s; }
+    a.family-link:hover {
+      transform:translateY(-3px);
+      border-color:var(--prog-accent2);
+      box-shadow:0 8px 20px rgba(86,207,178,.12);
+    }
+    a.family-link:hover .fam-arrow { transform:translateX(4px); }
+    a.family-link:focus-visible { outline:2px solid var(--prog-accent2); outline-offset:2px; }
+
+    /* ── RAPPRESENTAZIONE ARRAY ("serpentone") ── */
+    .arr-vis {
+      background:var(--prog-surface);
+      border:1px solid var(--prog-border);
+      border-radius:8px;
+      padding:1.25rem 1.25rem 1rem;
+      margin:1.25rem 0;
+      overflow-x:auto;
+    }
+    .arr-vis-grid {
+      display:grid;
+      grid-template-columns:auto repeat(5, 64px);
+      align-items:center;
+      width:max-content;
+      margin:0 auto;
+    }
+    .arr-vis-lbl {
+      font-size:.75rem;
+      color:var(--prog-muted);
+      text-align:right;
+      padding-right:.85rem;
+      white-space:nowrap;
+    }
+    .arr-vis-lbl strong { color:var(--prog-text); }
+    .arr-vis-idx {
+      text-align:center;
+      font-family:'Space Mono',monospace;
+      font-size:.78rem;
+      font-weight:700;
+      color:var(--prog-accent2);
+      padding-bottom:5px;
+    }
+    .arr-vis-cell {
+      height:56px;
+      background:var(--prog-card);
+      border:2px solid var(--prog-border);
+      border-right:none;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-family:'Space Mono',monospace;
+      font-size:1.1rem;
+      font-weight:700;
+      color:var(--prog-accent3);
+    }
+    .arr-vis-cell.last { border-right:2px solid var(--prog-border); }
+    .arr-vis-cell.hl { background:rgba(86,207,178,.14); border:2px solid var(--prog-accent2); }
+    .arr-vis-addr {
+      text-align:center;
+      font-family:'Space Mono',monospace;
+      font-size:.68rem;
+      color:var(--prog-muted);
+      padding-top:5px;
+    }
+    .arr-vis-brace {
+      grid-column:2 / -1;
+      margin-top:.5rem;
+      border:1px solid var(--prog-muted);
+      border-top:none;
+      height:8px;
+      border-radius:0 0 6px 6px;
+    }
+    .arr-vis-brace-txt {
+      grid-column:2 / -1;
+      text-align:center;
+      font-size:.78rem;
+      color:var(--prog-muted);
+      padding-top:.35rem;
+    }
+    .arr-vis-caption {
+      font-size:.82rem;
+      color:var(--prog-muted);
+      text-align:center;
+      margin:.9rem 0 0;
+    }
+    .arr-vis-note {
+      font-size:.78rem;
+      color:var(--prog-muted);
+      border-top:1px dashed var(--prog-border);
+      margin-top:.9rem;
+      padding-top:.6rem;
+    }
+    .arr-vis-note .tag-itis {
+      font-family:'Space Mono',monospace;
+      font-size:.68rem;
+      color:var(--prog-accent);
+      border:1px solid var(--prog-accent);
+      border-radius:4px;
+      padding:0 5px;
+      margin-right:.35rem;
+    }
 
     /* ── TABELLA ADT ── */
     /* adt table */
@@ -486,6 +593,8 @@
       color:var(--prog-text);
     }
     .adt-table tr:last-child td { border-bottom:none; }
+    /* mobile: la tabella scorre al suo interno invece di allargare la pagina */
+    @media(max-width:600px){ .adt-table { display:block; overflow-x:auto; } }
     .adt-table tr:nth-child(even) td { background:rgba(255,255,255,.02); }
     .adt-table td:first-child {
       font-family:'Space Mono',monospace;
@@ -1283,10 +1392,10 @@
         <h4>&#127959; Statiche &mdash; questa pagina</h4>
         <p>Dimensione fissata a compile time. Memoria nello stack. Pi&ugrave; semplici da usare, meno flessibili.</p>
       </div>
-      <div class="family-card">
-        <h4>&#128279; Dinamiche &mdash; pagina successiva</h4>
+      <a class="family-card family-link" href="/programmazione/strutture-dati-dinamiche/">
+        <h4>&#128279; Dinamiche &mdash; pagina successiva <span class="fam-arrow">&rarr;</span></h4>
         <p>Dimensione variabile a runtime. Memoria nell&apos;heap con <code>new</code> / <code>delete</code>. Pi&ugrave; flessibili, richiedono gestione esplicita della memoria.</p>
-      </div>
+      </a>
     </div>
   </div>
   <p>Questa pagina copre: <strong>array monodimensionale</strong>, <strong>array bidimensionale (matrice)</strong>, <strong>struct</strong>, <strong>array di struct</strong>, <strong>stack su array</strong> e <strong>coda su array</strong>.</p>
@@ -1296,30 +1405,74 @@
   <div class="section-label">01 &mdash; Struttura</div>
   <h2>Array monodimensionale</h2>
   <p>Un array &egrave; una sequenza di elementi dello <strong>stesso tipo</strong>, memorizzati in celle contigue in memoria. Ogni cella &egrave; identificata da un <strong>indice intero</strong> che parte da <code>0</code> e arriva a <code>n-1</code>. L&apos;accesso a qualsiasi elemento &egrave; <strong>O(1)</strong>: il programma calcola l&apos;indirizzo direttamente dall&apos;indice, senza scorrere nulla.</p>
-  <div class="box box-warn">
-    <strong>&#9888; La dimensione &egrave; fissa e nota a compile time</strong>
-    In C++ la dimensione di un array statico deve essere una costante intera &mdash; non una variabile. Il compilatore deve sapere quanto spazio riservare nello stack prima di eseguire il programma.
-    <br><br>
-    <code>int n = 5; &nbsp;int arr[n];</code> &nbsp;<span style="color:var(--prog-red)">// &#10060; errore &mdash; n non &egrave; una costante</span><br>
-    <code>const int N = 5; &nbsp;int arr[N];</code> &nbsp;<span style="color:var(--prog-accent2)">// &#10004; corretto</span>
-    <br><br>
-    Per array a dimensione variabile (stabilita a runtime) si usa l&apos;allocazione dinamica con <code>new</code> &mdash; argomento della pagina sulle strutture dinamiche.
+  <h3>Come &egrave; fatto un array</h3>
+  <p>Immagina l&apos;array come una fila di caselle numerate. Ogni casella ha due informazioni distinte: l&apos;<strong>indice</strong> (la sua posizione, fissa) e il <strong>valore</strong> (il dato contenuto, modificabile). Con <code>voti[3]</code> chiedi &ldquo;il valore nella casella di indice 3&rdquo;.</p>
+  <div class="arr-vis">
+    <div class="arr-vis-grid">
+      <!-- riga indici -->
+      <div class="arr-vis-lbl"><strong>indice</strong> &rarr;</div>
+      <div class="arr-vis-idx">[0]</div><div class="arr-vis-idx">[1]</div><div class="arr-vis-idx">[2]</div><div class="arr-vis-idx">[3]</div><div class="arr-vis-idx">[4]</div>
+      <!-- riga valori -->
+      <div class="arr-vis-lbl"><strong>valore</strong> &rarr;</div>
+      <div class="arr-vis-cell">7</div><div class="arr-vis-cell">8</div><div class="arr-vis-cell">6</div><div class="arr-vis-cell hl">9</div><div class="arr-vis-cell last">5</div>
+      <!-- riga indirizzi (annotazione) -->
+      <div class="arr-vis-lbl">indirizzo* &rarr;</div>
+      <div class="arr-vis-addr">1000</div><div class="arr-vis-addr">1004</div><div class="arr-vis-addr">1008</div><div class="arr-vis-addr">1012</div><div class="arr-vis-addr">1016</div>
+      <!-- graffa dimensione -->
+      <div class="arr-vis-brace"></div>
+      <div class="arr-vis-brace-txt">n = 5 elementi &middot; primo indice <code>0</code> &middot; ultimo indice <code>n-1 = 4</code></div>
+    </div>
+    <p class="arr-vis-caption"><code>int voti[5] = {7, 8, 6, 9, 5};</code> &nbsp;&rarr;&nbsp; <code>voti[3]</code>: indice <strong>3</strong>, valore <strong>9</strong></p>
+    <p class="arr-vis-note"><span class="tag-itis">approfondimento</span>* Indirizzi di esempio. Un <code>int</code> occupa 4 byte e le celle sono contigue, quindi <code>indirizzo(voti[i]) = indirizzo base + i &times; 4</code>. Il calcolo &egrave; lo stesso per qualsiasi indice: per questo l&apos;accesso &egrave; <strong>O(1)</strong>.</p>
   </div>
   <h3>Dichiarazione e inizializzazione</h3>
+  <p>Le righe seguenti sono <strong>alternative</strong> tra loro: in un programma reale il nome <code>voti</code> si dichiara una sola volta.</p>
   <div class="code-block">
     <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; dichiarazione</span></div>
     <pre><span class="kw">const</span> <span class="tp">int</span> N = <span class="nm">5</span>;
 <span class="tp">int</span> voti[N];                        <span class="cm">// non inizializzato (valori indeterminati)</span>
 <span class="tp">int</span> voti[N] = {<span class="nm">7</span>, <span class="nm">8</span>, <span class="nm">6</span>, <span class="nm">9</span>, <span class="nm">5</span>};   <span class="cm">// con valori iniziali</span>
-<span class="tp">int</span> voti[]  = {<span class="nm">7</span>, <span class="nm">8</span>, <span class="nm">6</span>, <span class="nm">9</span>, <span class="nm">5</span>};   <span class="cm">// dimensione dedotta: n=5</span>
-<span class="tp">int</span> voti[N] = {};                   <span class="cm">// tutti gli elementi a zero</span></pre>
+<span class="tp">int</span> voti[N] = {};                   <span class="cm">// tutti gli elementi a zero</span>
+<span class="tp">int</span> voti[]  = {<span class="nm">7</span>, <span class="nm">8</span>, <span class="nm">6</span>, <span class="nm">9</span>, <span class="nm">5</span>, <span class="nm">10</span>, <span class="nm">4</span>};   <span class="cm">// dimensione dedotta dal compilatore: 7 elementi</span></pre>
+  </div>
+  <div class="box box-warn">
+    <strong>&#9888; La dimensione &egrave; fissa e nota a compile time</strong>
+    In C++ la dimensione di un array statico deve essere una costante intera &mdash; non una variabile. Il compilatore deve sapere quanto spazio riservare nello stack prima di eseguire il programma.
+    <br><br>
+    <code>int n = 5; &nbsp;int arr[n];</code> &nbsp;<span style="color:var(--prog-red)">// &#10060; non ammesso dallo standard &mdash; n non &egrave; una costante</span><br>
+    <code>const int N = 5; &nbsp;int arr[N];</code> &nbsp;<span style="color:var(--prog-accent2)">// &#10004; corretto</span>
+    <br><br>
+    Attenzione: alcuni compilatori (es. <strong>g++</strong>, usato anche da Dev-C++) accettano la prima forma come <em>estensione</em>. Il fatto che compili non la rende C++ corretto: non usarla.
+    <br><br>
+    Per array a dimensione variabile (stabilita a runtime) si usa l&apos;allocazione dinamica con <code>new</code> &mdash; argomento della pagina sulle strutture dinamiche.
   </div>
   <h3>Accesso e iterazione</h3>
   <div class="code-block">
     <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; accesso per indice</span></div>
     <pre>voti[<span class="nm">0</span>] = <span class="nm">10</span>;             <span class="cm">// modifica il primo elemento</span>
-cout &lt;&lt; voti[<span class="nm">2</span>];          <span class="cm">// stampa il terzo elemento (indice 2)</span>
+cout &lt;&lt; voti[<span class="nm">2</span>];          <span class="cm">// stampa il terzo elemento (indice 2)</span></pre>
+  </div>
+  <p>Per elaborare <strong>tutti</strong> gli elementi si scandisce l&apos;array dall&apos;indice <code>0</code> a <code>N-1</code>. Poich&eacute; la dimensione &egrave; nota, il numero di ripetizioni &egrave; noto in partenza: per questo si usa <strong>di solito il <code>for</code></strong>. Lo stesso risultato si ottiene con un <code>while</code>.</p>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; scansione con for</span></div>
+    <pre><span class="cm">// scansione completa: i va da 0 a N-1 (la dimensione N &egrave; nota)</span>
 <span class="kw">for</span> (<span class="tp">int</span> i = <span class="nm">0</span>; i &lt; N; i++) {
+    cout &lt;&lt; <span class="st">"voti["</span> &lt;&lt; i &lt;&lt; <span class="st">"] = "</span> &lt;&lt; voti[i] &lt;&lt; endl;
+}</pre>
+  </div>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; scansione con while</span></div>
+    <pre><span class="cm">// stessa scansione: inizializzazione, condizione e incremento sono scritti a mano</span>
+<span class="tp">int</span> i = <span class="nm">0</span>;                         <span class="cm">// 1. inizializzazione</span>
+<span class="kw">while</span> (i &lt; N) {                    <span class="cm">// 2. condizione</span>
+    cout &lt;&lt; <span class="st">"voti["</span> &lt;&lt; i &lt;&lt; <span class="st">"] = "</span> &lt;&lt; voti[i] &lt;&lt; endl;
+    i++;                              <span class="cm">// 3. incremento &mdash; se lo dimentichi il ciclo non termina</span>
+}</pre>
+  </div>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; scansione dal fondo</span></div>
+    <pre><span class="cm">// lettura al contrario: si parte dall'ultimo indice (N-1) e si scende fino a 0</span>
+<span class="kw">for</span> (<span class="tp">int</span> i = N - <span class="nm">1</span>; i &gt;= <span class="nm">0</span>; i--) {
     cout &lt;&lt; <span class="st">"voti["</span> &lt;&lt; i &lt;&lt; <span class="st">"] = "</span> &lt;&lt; voti[i] &lt;&lt; endl;
 }</pre>
   </div>
@@ -1328,13 +1481,14 @@ cout &lt;&lt; voti[<span class="nm">2</span>];          <span class="cm">// stam
     Accedere a un indice negativo o &ge; n non genera un errore in C++: il programma legge o scrive memoria arbitraria. Il risultato &egrave; imprevedibile. Il compilatore non controlla i limiti &mdash; &egrave; responsabilit&agrave; del programmatore.
   </div>
   <h3>Array e funzioni</h3>
-  <p>Passare un array a una funzione significa passare l&apos;<strong>indirizzo del primo elemento</strong>, non una copia. Le modifiche apportate dentro la funzione si riflettono sull&apos;array originale. Per questo non occorre restituire l&apos;array con <code>return</code>: &egrave; gi&agrave; passato per riferimento implicitamente.</p>
+  <p>Passare un array a una funzione significa passare l&apos;<strong>indirizzo del primo elemento</strong>, non una copia. Le modifiche apportate dentro la funzione si riflettono sull&apos;array originale. Per questo non occorre restituire l&apos;array con <code>return</code>: la funzione lavora direttamente sulle celle originali. Insieme all&apos;array si passa <strong>sempre anche la sua dimensione</strong> &mdash; il perch&eacute; &egrave; spiegato sotto il codice.</p>
   <div class="code-block">
     <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; array_funzioni.cpp</span></div>
     <pre><span class="pp">#include &lt;iostream&gt;</span>
 <span class="kw">using namespace</span> std;
 
 <span class="cm">// modifica l'array originale &mdash; le modifiche restano dopo la chiamata</span>
+<span class="cm">// n &egrave; obbligatorio: la funzione riceve solo l'indirizzo, non sa quanti elementi ci sono</span>
 <span class="tp">void</span> <span class="fn">raddoppia</span>(<span class="tp">int</span> arr[], <span class="tp">int</span> n) {
     <span class="kw">for</span> (<span class="tp">int</span> i = <span class="nm">0</span>; i &lt; n; i++)
         arr[i] *= <span class="nm">2</span>;
@@ -1359,6 +1513,10 @@ cout &lt;&lt; voti[<span class="nm">2</span>];          <span class="cm">// stam
   <div class="box box-info">
     <strong>&#128204; Cosa succede davvero quando passi un array a una funzione</strong>
     Quando scrivi <code>raddoppia(voti, N)</code>, il C++ non copia l&apos;intero array: passa solo l&apos;<strong>indirizzo del primo elemento</strong>. Dentro la funzione, <code>arr[i]</code> e <code>voti[i]</code> puntano alla <strong>stessa cella di memoria</strong>. Scrivere <code>arr[i] *= 2</code> modifica direttamente l&apos;elemento originale &mdash; la modifica &egrave; visibile nel chiamante anche dopo che la funzione &egrave; terminata. Non serve usare <code>return</code> per &ldquo;restituire&rdquo; l&apos;array modificato: &egrave; gi&agrave; lì.
+  </div>
+  <div class="box box-warn">
+    <strong>&#9888; Perch&eacute; si passa sempre anche la dimensione n</strong>
+    Dentro la funzione, <code>int arr[]</code> &egrave; in realt&agrave; solo l&apos;indirizzo del primo elemento: l&apos;informazione &ldquo;quanti elementi ci sono&rdquo; <strong>non viaggia</strong> con l&apos;array. La funzione non ha modo di dedurla &mdash; nemmeno con <code>sizeof(arr)</code>, che l&igrave; restituisce la dimensione dell&apos;indirizzo (tipicamente 8 byte) e non quella dell&apos;array. Senza <code>n</code> il ciclo non saprebbe dove fermarsi e finirebbe fuori dai limiti.
   </div>
   <div class="box box-tip">
     <strong>&#128161; Non si pu&ograve; restituire un array locale con return</strong>
@@ -1862,25 +2020,32 @@ cout &lt;&lt; <span class="st">"Studenti inseriti: "</span> &lt;&lt; n &lt;&lt; 
       errEl.style.display='none';
       /* aggiorna l'input indice per rispecchiare la cella in edit */
       idxInp.value=i;
+      /* aggiorna subito il riquadro risultato con la cella in edit */
+      highlight(i);
       cell.classList.add('editing');
       var old=vals[i];
+      var cancelled=false;
       var inp=document.createElement('input');
       inp.type='number'; inp.className='vv-cell-input'; inp.value=old;
       cell.textContent=''; cell.appendChild(inp);
       inp.focus(); inp.select();
       function done(){
         var v=parseInt(inp.value);
-        vals[i]=isNaN(v)?old:v;
+        /* Esc o valore non numerico: si ripristina il valore precedente */
+        vals[i]=(cancelled||isNaN(v))?old:v;
         cell.classList.remove('editing');
         cell.textContent=vals[i];
         /* al termine evidenzia la cella appena modificata */
         highlight(i);
-        msgEl.textContent='arr['+i+'] modificato \u2192 '+vals[i]+'.';
+        /* messaggio in base all'esito: annullata / invariato / modificato */
+        if(cancelled) msgEl.textContent='Modifica di arr['+i+'] annullata.';
+        else if(vals[i]===old) msgEl.textContent='arr['+i+'] invariato ('+old+').';
+        else msgEl.textContent='arr['+i+'] modificato \u2192 '+vals[i]+'.';
       }
       inp.addEventListener('blur',done);
       inp.addEventListener('keydown',function(e){
         if(e.key==='Enter') inp.blur();
-        if(e.key==='Escape'){vals[i]=old; inp.blur();}
+        if(e.key==='Escape'){cancelled=true; inp.blur();}
       });
     }
 
@@ -1956,25 +2121,30 @@ cout &lt;&lt; <span class="st">"Studenti inseriti: "</span> &lt;&lt; n &lt;&lt; 
               if(c.querySelector('input'))return;
               /* click = edit inline, esattamente come nel Vettore Visivo */
               var old=gridData[ri][ci];
+              var cancelled=false;
               c.style.padding='0';
               c.style.border='2px solid var(--prog-accent2)';
               var inp=document.createElement('input');
-              inp.type='number';
+              inp.type='number'; inp.value=old; /* mostra il valore attuale */
               inp.style.cssText='width:100%;height:100%;background:transparent;border:none;color:var(--prog-accent2);font-family:Space Mono,monospace;font-size:.9rem;font-weight:700;text-align:center;outline:none;-webkit-appearance:none;-moz-appearance:textfield';
               c.textContent=''; c.appendChild(inp);
               inp.focus(); inp.select();
               function done(){
                 var v=parseInt(inp.value);
-                gridData[ri][ci]=isNaN(v)?old:v;
+                gridData[ri][ci]=(cancelled||isNaN(v))?old:v; /* Esc o non numerico: ripristina */
                 c.style.padding=''; c.style.border='';
                 c.textContent=gridData[ri][ci];
                 selectCell(ri,ci);
-                msgEl.textContent='m['+ri+']['+ci+'] modificato \u2192 '+gridData[ri][ci]+'.';
+                /* messaggio in base all'esito: annullata / invariato / modificato */
+                var ref='m['+ri+']['+ci+']';
+                if(cancelled) msgEl.textContent='Modifica di '+ref+' annullata.';
+                else if(gridData[ri][ci]===old) msgEl.textContent=ref+' invariato ('+old+').';
+                else msgEl.textContent=ref+' modificato \u2192 '+gridData[ri][ci]+'.';
               }
               inp.addEventListener('blur',done);
               inp.addEventListener('keydown',function(e){
                 if(e.key==='Enter') inp.blur();
-                if(e.key==='Escape'){gridData[ri][ci]=old; inp.blur();}
+                if(e.key==='Escape'){cancelled=true; inp.blur();}
               });
             });
           })(i,j,cell);
