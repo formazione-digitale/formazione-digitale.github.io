@@ -1,6 +1,6 @@
 /* ==========================================================================
    AlgoSolver Hub — Motore Completo Condiviso (engine.js)
-   Supporta sia AlgoEngine.initEdition("2024") sia AlgoEngine.init({...})
+   Supporta index.html (Portale), olinfo-2024.html, olinfo-2025.html e future edizioni
    ========================================================================== */
 
 window.AlgoEngine = (function () {
@@ -19,7 +19,7 @@ window.AlgoEngine = (function () {
     let expandedSet = new Set();
 
     // ----------------------------------------------------------------------
-    // UTILITÀ & TOAST
+    // UTILITÀ PUBBLICHE & TOAST
     // ----------------------------------------------------------------------
     function showToast(msg, type = "info") {
         const container = document.getElementById("toast-container");
@@ -54,7 +54,73 @@ window.AlgoEngine = (function () {
             .replace(/&/g, "&amp;")
             .replace(/</g, "&lt;")
             .replace(/>/g, "&gt;")
-            .replace(/"/g, "&quot;");
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
+
+    function stripHtml(html) {
+        const tmp = document.createElement("div");
+        tmp.innerHTML = String(html ?? "");
+        return (tmp.textContent || tmp.innerText || "").replace(/\s+/g, " ").trim();
+    }
+
+    function getCategoryBadgeStyle(category) {
+        const cat = String(category || "").toLowerCase();
+        if (cat.includes("grafo") || cat.includes("grafi") || cat.includes("alber")) {
+            return "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25";
+        }
+        if (cat.includes("dinamica") || cat.includes("dp") || cat.includes("ricors")) {
+            return "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25";
+        }
+        if (cat.includes("greedy") || cat.includes("ottimizz")) {
+            return "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/25";
+        }
+        if (cat.includes("bit") || cat.includes("codice") || cat.includes("programm") || cat.includes("array")) {
+            return "bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-500/25";
+        }
+        if (cat.includes("combinat") || cat.includes("probabil") || cat.includes("matem") || cat.includes("numeri")) {
+            return "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/25";
+        }
+        return "bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/25";
+    }
+
+    function downloadFile(content, filename, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+    }
+
+    // ----------------------------------------------------------------------
+    // TEMA CHIARO / SCURO
+    // ----------------------------------------------------------------------
+    function updateThemeIcon() {
+        const isLight = document.documentElement.classList.contains("light");
+        const icon = document.getElementById("theme-icon");
+        if (icon) {
+            icon.className = isLight ? "fa-solid fa-moon text-slate-700" : "fa-solid fa-sun text-amber-400";
+        }
+    }
+
+    function initTheme() {
+        const saved = localStorage.getItem("algosolver_theme") || localStorage.getItem("algosolver_theme_2024");
+        document.documentElement.classList.toggle("light", saved === "light");
+        document.documentElement.classList.toggle("dark", saved !== "light");
+        updateThemeIcon();
+    }
+
+    function toggleTheme() {
+        const html = document.documentElement;
+        const willBeLight = !html.classList.contains("light");
+        html.classList.toggle("light", willBeLight);
+        html.classList.toggle("dark", !willBeLight);
+        localStorage.setItem("algosolver_theme", willBeLight ? "light" : "dark");
+        updateThemeIcon();
     }
 
     // ----------------------------------------------------------------------
@@ -81,26 +147,6 @@ window.AlgoEngine = (function () {
         } catch (e) {
             console.warn("Errore salvataggio localStorage:", e);
         }
-    }
-
-    // ----------------------------------------------------------------------
-    // TEMA CHIARO / SCURO
-    // ----------------------------------------------------------------------
-    function updateThemeIcon() {
-        const isLight = document.documentElement.classList.contains("light");
-        const icon = document.getElementById("theme-icon");
-        if (icon) {
-            icon.className = isLight ? "fa-solid fa-moon text-slate-700" : "fa-solid fa-sun text-amber-400";
-        }
-    }
-
-    function toggleTheme() {
-        const html = document.documentElement;
-        const willBeLight = !html.classList.contains("light");
-        html.classList.toggle("light", willBeLight);
-        html.classList.toggle("dark", !willBeLight);
-        localStorage.setItem("algosolver_theme", willBeLight ? "light" : "dark");
-        updateThemeIcon();
     }
 
     // ----------------------------------------------------------------------
@@ -308,7 +354,7 @@ window.AlgoEngine = (function () {
             const stepsHtml = (q.steps || []).map((st) => `<li>${st}</li>`).join("");
 
             return `
-            <article class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden transition-all">
+            <article id="q-${escapeHtml(q.id)}" class="scroll-mt-24 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden transition-all">
                 <div class="p-5 sm:p-6">
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                         <div class="flex flex-wrap items-center gap-2">
@@ -470,30 +516,18 @@ window.AlgoEngine = (function () {
     // ----------------------------------------------------------------------
     // EXPORT / IMPORT / RESET
     // ----------------------------------------------------------------------
-    function downloadBlob(content, filename, mime) {
-        const blob = new Blob([content], { type: mime });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-    }
-
     function exportCSV() {
         const headers = ["ID", "Sezione", "Categoria", "Titolo", "Tecnica", "Risposta"];
         const rows = questions.map((q) => [
             q.id, q.section, q.category, q.title, q.techName || "", q.answer
         ].map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","));
-        downloadBlob("\uFEFF" + [headers.join(","), ...rows].join("\n"), `olinfo-${config.year}.csv`, "text/csv;charset=utf-8;");
+        downloadFile("\uFEFF" + [headers.join(","), ...rows].join("\n"), `olinfo-${config.year}.csv`, "text/csv;charset=utf-8;");
         toggleExportMenu();
         showToast("File CSV esportato!", "success");
     }
 
     function exportJSON() {
-        downloadBlob(JSON.stringify(questions, null, 2), `olinfo-${config.year}.json`, "application/json");
+        downloadFile(JSON.stringify(questions, null, 2), `olinfo-${config.year}.json`, "application/json");
         toggleExportMenu();
         showToast("Backup JSON scaricato!", "success");
     }
@@ -547,8 +581,23 @@ window.AlgoEngine = (function () {
     }
 
     // ----------------------------------------------------------------------
-    // INIZIALIZZAZIONE (COMPATIBILE SIA CON initEdition CHE CON init)
+    // INIZIALIZZAZIONE & GESTIONE DEEP-LINK (#q-...)
     // ----------------------------------------------------------------------
+    function handleDeepLinkHash() {
+        const hash = decodeURIComponent(window.location.hash || "");
+        if (hash.startsWith("#q-")) {
+            const qId = hash.slice(3);
+            if (qId) {
+                expandedSet.add(qId);
+                renderCards();
+                setTimeout(() => {
+                    const target = document.getElementById("q-" + qId);
+                    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+                }, 120);
+            }
+        }
+    }
+
     function init(opts = {}) {
         if (typeof opts === "string") {
             return initEdition(opts);
@@ -563,10 +612,11 @@ window.AlgoEngine = (function () {
         };
 
         questions = loadQuestions();
-        updateThemeIcon();
+        initTheme();
         renderQuizButton();
         updateStats();
         applyFilters();
+        handleDeepLinkHash();
     }
 
     function initEdition(year) {
@@ -586,6 +636,7 @@ window.AlgoEngine = (function () {
     return {
         init,
         initEdition,
+        initTheme,
         toggleTheme,
         toggleQuizMode,
         toggleTrainingMode,
@@ -604,6 +655,11 @@ window.AlgoEngine = (function () {
         triggerImportJSON,
         handleImportJSON,
         copySummaryToClipboard,
-        resetDatabase
+        resetDatabase,
+        escapeHtml,
+        stripHtml,
+        getCategoryBadgeStyle,
+        downloadFile,
+        showToast
     };
 })();
