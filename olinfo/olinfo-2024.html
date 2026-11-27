@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Olimpiadi & Logica 2024 — Dashboard Risolutiva</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] },
+            chtml: { displayAlign: 'left', scale: 1 }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+                    colors: { slate: { 850: '#151e2e', 950: '#0a0f1a' } }
+                }
+            }
+        };
+        (function() {
+            const saved = localStorage.getItem('algosolver_theme') || localStorage.getItem('algosolver_theme_2024');
+            document.documentElement.classList.toggle('light', saved === 'light');
+            document.documentElement.classList.toggle('dark', saved !== 'light');
+        })();
+    </script>
+	
+	<script src="engine.js"></script>
+	<script src="questions-2024.js"></script>
+	<script src="svg-2024.js"></script>
+
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 selection:bg-emerald-500 selection:text-white">
+
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="AlgoEngine.handleImportJSON(event)">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/85 dark:bg-slate-900/85 glass-card">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <a href="index.html" title="Torna al Portale Generale" class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-600 flex items-center justify-center text-white shadow-lg shadow-emerald-500/25">
+                    <i class="fa-solid fa-brain text-lg"></i>
+                </a>
+                <div>
+                    <h1 class="font-bold text-base sm:text-lg tracking-tight leading-tight flex flex-wrap items-center gap-2">
+                        <a href="index.html" class="hover:text-emerald-500 transition-colors">AlgoSolver Hub</a>
+                        <a href="index.html" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors">
+                            <i class="fa-solid fa-compass text-[10px]"></i><span>Portale</span>
+                        </a>
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                            Edizione 2024
+                        </span>
+                        <a href="olinfo-2025.html" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 dark:bg-indigo-950/70 dark:hover:bg-indigo-900/70 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 transition-colors">
+                            <span>Edizione 2025</span><i class="fa-solid fa-arrow-right text-[10px]"></i>
+                        </a>
+                    </h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">Archivio Dinamico & Analisi Algoritmica (OIS / Fibonacci 2024)</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-2.5">
+                <button type="button" id="quiz-mode-btn" onclick="AlgoEngine.toggleQuizMode()" title="Nascondi le risposte per allenarti"></button>
+
+                <button onclick="AlgoEngine.openAddModal()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-600/20 transition-all active:scale-95">
+                    <i class="fa-solid fa-plus"></i><span class="hidden md:inline">Nuovo Quesito</span>
+                </button>
+
+                <div class="relative inline-block text-left" id="export-menu-wrapper">
+                    <button onclick="AlgoEngine.toggleExportMenu()" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-all">
+                        <i class="fa-solid fa-file-export text-emerald-500"></i>
+                        <span class="hidden sm:inline">Gestione Dati</span>
+                        <i class="fa-solid fa-chevron-down text-[10px] opacity-70"></i>
+                    </button>
+                    <div id="export-dropdown" class="hidden absolute right-0 mt-2 w-56 rounded-2xl shadow-xl bg-white dark:bg-slate-850 border border-slate-200 dark:border-slate-700 py-1.5 z-50">
+                        <button onclick="AlgoEngine.exportCSV()" class="w-full text-left px-4 py-2.5 text-sm hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-3">
+                            <i class="fa-solid fa-table text-emerald-500 w-4"></i>
+                            <div><div class="font-medium">Esporta CSV</div><div class="text-[11px] text-slate-400">Pronto per Excel / Fogli</div></div>
+                        </button>
+                        <button onclick="AlgoEngine.exportJSON()" class="w-full text-left px-4 py-2.5 text-sm hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-3">
+                            <i class="fa-solid fa-download text-amber-500 w-4"></i>
+                            <div><div class="font-medium">Esporta JSON</div><div class="text-[11px] text-slate-400">Backup completo database</div></div>
+                        </button>
+                        <button onclick="AlgoEngine.triggerImportJSON()" class="w-full text-left px-4 py-2.5 text-sm hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-3">
+                            <i class="fa-solid fa-upload text-indigo-500 w-4"></i>
+                            <div><div class="font-medium">Importa JSON</div><div class="text-[11px] text-slate-400">Carica archivio salvato</div></div>
+                        </button>
+                        <div class="my-1 border-t border-slate-200 dark:border-slate-700"></div>
+                        <button onclick="AlgoEngine.copySummaryToClipboard()" class="w-full text-left px-4 py-2.5 text-sm hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-3">
+                            <i class="fa-regular fa-copy text-sky-500 w-4"></i>
+                            <div><div class="font-medium">Copia Risposte</div><div class="text-[11px] text-slate-400">Negli appunti (testo)</div></div>
+                        </button>
+                        <button onclick="AlgoEngine.resetDatabase()" class="w-full text-left px-4 py-2.5 text-sm hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center gap-3">
+                            <i class="fa-solid fa-rotate-left w-4"></i>
+                            <div><div class="font-medium">Ripristina Originali</div><div class="text-[11px] opacity-75">Resetta modifiche locali</div></div>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="button" id="theme-toggle-btn" onclick="AlgoEngine.toggleTheme()" title="Cambia tema Chiaro/Scuro" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-400 border border-slate-200 dark:border-slate-700 transition-all cursor-pointer">
+                    <i id="theme-icon" class="fa-solid fa-sun"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+        <!-- KPI -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl shrink-0"><i class="fa-solid fa-layer-group"></i></div>
+                <div><div class="text-xs font-medium text-slate-500 dark:text-slate-400">Totale Quesiti 2024</div><div id="stat-total" class="text-2xl font-extrabold tracking-tight">—</div></div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center text-xl shrink-0"><i class="fa-solid fa-diagram-project"></i></div>
+                <div><div class="text-xs font-medium text-slate-500 dark:text-slate-400">Sezione 1: Logico-Alg.</div><div id="stat-sec1" class="text-2xl font-extrabold tracking-tight">—</div></div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-violet-500/10 text-violet-600 dark:text-violet-400 flex items-center justify-center text-xl shrink-0"><i class="fa-solid fa-terminal"></i></div>
+                <div><div class="text-xs font-medium text-slate-500 dark:text-slate-400">Sezione 2: Coding</div><div id="stat-sec2" class="text-2xl font-extrabold tracking-tight">—</div></div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xl shrink-0"><i class="fa-solid fa-tags"></i></div>
+                <div><div class="text-xs font-medium text-slate-500 dark:text-slate-400">Aree Tematiche</div><div id="stat-topics" class="text-2xl font-extrabold tracking-tight">—</div></div>
+            </div>
+        </section>
+
+        <!-- View Switcher Tabs -->
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-3">
+            <div class="flex flex-wrap gap-2" role="tablist">
+                <button onclick="AlgoEngine.switchMainTab('cards')" id="tab-btn-cards" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-600 text-white shadow-sm transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-rectangle-list"></i> Schede Analitiche
+                </button>
+                <button onclick="AlgoEngine.switchMainTab('summary')" id="tab-btn-summary" class="px-4 py-2 rounded-xl text-sm font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-table-list"></i> Tabella Riassuntiva Rapida
+                </button>
+                <button onclick="AlgoEngine.switchMainTab('lab', initLab2024)" id="tab-btn-lab" class="px-4 py-2 rounded-xl text-sm font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-flask"></i> Simulatore Interattivo 2024
+                </button>
+            </div>
+
+            <div id="bulk-actions" class="flex items-center gap-2">
+                <button onclick="AlgoEngine.toggleAllCards(true)" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-200/70 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors">
+                    <i class="fa-solid fa-angles-down mr-1"></i> Espandi Tutte
+                </button>
+                <button onclick="AlgoEngine.toggleAllCards(false)" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-200/70 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors">
+                    <i class="fa-solid fa-angles-up mr-1"></i> Comprimi Tutte
+                </button>
+            </div>
+        </div>
+
+        <!-- TAB 1: CARDS -->
+        <div id="view-cards" class="space-y-6">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                    <div class="md:col-span-6 relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                        <input type="text" id="search-input" oninput="AlgoEngine.applyFilters()" placeholder="Cerca per titolo, algoritmo, descrizione intuitiva, testo..." class="w-full pl-10 pr-4 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all">
+                    </div>
+                    <div class="md:col-span-3">
+                        <select id="section-filter" onchange="AlgoEngine.applyFilters()" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="ALL">Tutte le Sezioni</option>
+                            <option value="Sezione 1">Sezione 1: Logico-Algoritmici</option>
+                            <option value="Sezione 2">Sezione 2: Programmazione</option>
+                        </select>
+                    </div>
+                    <div class="md:col-span-3">
+                        <select id="category-filter" onchange="AlgoEngine.applyFilters()" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="ALL">Tutte le Categorie</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="category-pills" class="flex flex-wrap gap-1.5 pt-1"></div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 px-1">
+                <span id="results-count">Caricamento...</span>
+                <span>Ogni scheda include testo integrale, diagrammi vettoriali e soluzione passo-passo</span>
+            </div>
+            <div id="questions-container" class="space-y-4"></div>
+        </div>
+
+        <!-- TAB 2: SUMMARY -->
+        <div id="view-summary" class="hidden">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+                <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold">Matrice Riassuntiva delle Soluzioni — Edizione 2024</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Panoramica immediata di classificazioni, tecniche e risposte esatte</p>
+                    </div>
+                    <button onclick="AlgoEngine.exportCSV()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition-colors flex items-center gap-2">
+                        <i class="fa-solid fa-file-csv"></i> Scarica CSV
+                    </button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-slate-100/80 dark:bg-slate-850 text-slate-600 dark:text-slate-300 text-xs uppercase tracking-wider border-b border-slate-200 dark:border-slate-800">
+                                <th class="py-3.5 px-4 font-bold">ID</th>
+                                <th class="py-3.5 px-4 font-bold">Quesito</th>
+                                <th class="py-3.5 px-4 font-bold">Classificazione</th>
+                                <th class="py-3.5 px-4 font-bold">Tecnica Chiave</th>
+                                <th class="py-3.5 px-4 font-bold text-right">Risposta Esatta</th>
+                            </tr>
+                        </thead>
+                        <tbody id="summary-table-body" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: SIMULATOR LAB 2024 -->
+        <div id="view-lab" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center"><i class="fa-solid fa-book"></i></div>
+                            <div><h3 class="font-bold text-base">Quaderni Non Adiacenti (Q5.1 / Q5.2)</h3><p class="text-xs text-slate-500 dark:text-slate-400">Somma massima senza prendere 2 elementi vicini</p></div>
+                        </div>
+                    </div>
+                    <input type="text" id="sim-dp-arr" value="8, 3, 10, 16, 5, 7, 5, 7, 6, 11, 18, 16, 6, 15" oninput="runNotebooksDP()" class="w-full px-3 py-2 rounded-xl text-sm font-mono bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                    <div id="sim-dp-output" class="p-4 rounded-xl bg-slate-950 text-slate-100 font-mono text-xs space-y-2 border border-slate-800"></div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-sky-500/15 text-sky-500 flex items-center justify-center"><i class="fa-solid fa-calculator"></i></div>
+                        <div><h3 class="font-bold text-base">Sottrazione $10^k$ o $b$ (Q3.1 / Q3.2)</h3><p class="text-xs text-slate-500 dark:text-slate-400">Mosse minime per portare $a$ a $0$</p></div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <input type="number" id="sim-sub-a" value="7198" min="0" max="50000" oninput="runZeroSubSim()" class="w-full px-3 py-2 rounded-xl text-sm font-mono bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                        <input type="number" id="sim-sub-b" value="19" min="1" max="50000" oninput="runZeroSubSim()" class="w-full px-3 py-2 rounded-xl text-sm font-mono bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                    </div>
+                    <div id="sim-sub-output" class="p-4 rounded-xl bg-slate-950 text-slate-100 font-mono text-xs space-y-2 border border-slate-800"></div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-purple-500/15 text-purple-500 flex items-center justify-center"><i class="fa-solid fa-table-cells"></i></div>
+                            <div><h3 class="font-bold text-base">Griglia Magica $4 \times 4$ (Q7.1 / Q7.2)</h3><p class="text-xs text-slate-500 dark:text-slate-400">Inverti righe o colonne</p></div>
+                        </div>
+                        <button onclick="resetMagicGrid()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">Reset</button>
+                    </div>
+                    <div id="sim-magic-grid" class="flex flex-col items-center gap-1.5 py-1"></div>
+                    <div id="sim-magic-status" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs text-center font-medium"></div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center"><i class="fa-solid fa-code"></i></div>
+                        <div><h3 class="font-bold text-base">Calcolatore Funzioni Coding (Q8 / Q9 / Q10)</h3><p class="text-xs text-slate-500 dark:text-slate-400">Verifica esatta di <code>f(n)</code>, <code>conta</code> e <code>calcola</code></p></div>
+                    </div>
+                    <div class="space-y-3 text-xs">
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+                            <div class="font-mono font-semibold">f(n): <input type="number" id="sim-fn-n" value="690" min="1" max="10000" oninput="runCodingFuncs()" class="w-24 px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700"></div>
+                            <div id="sim-fn-res" class="font-mono font-bold text-emerald-500"></div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+                            <div class="font-mono font-semibold">conta(a): <input type="text" id="sim-conta-a" value="3,5,6,2,3,0,1,2,3,3" oninput="runCodingFuncs()" class="w-40 px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700"></div>
+                            <div id="sim-conta-res" class="font-mono font-bold text-sky-500"></div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+                            <div class="font-mono font-semibold">calcola(l,r): <input type="number" id="sim-calc-l" value="512" oninput="runCodingFuncs()" class="w-20 px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700"> , <input type="number" id="sim-calc-r" value="836" oninput="runCodingFuncs()" class="w-20 px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700"></div>
+                            <div id="sim-calc-res" class="font-mono font-bold text-violet-500"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal Add/Edit -->
+    <div id="question-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <h3 id="modal-title" class="font-bold text-lg flex items-center gap-2">Modifica Quesito</h3>
+                <button onclick="AlgoEngine.closeAddModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="question-form" onsubmit="AlgoEngine.saveQuestionForm(event)" class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+                <input type="hidden" id="form-edit-index" value="-1">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div><label class="block text-xs font-semibold mb-1">Codice / ID *</label><input type="text" id="form-id" required class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"></div>
+                    <div class="sm:col-span-2"><label class="block text-xs font-semibold mb-1">Titolo Quesito *</label><input type="text" id="form-title" required class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"></div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Sezione *</label>
+                        <select id="form-section" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                            <option value="Sezione 1: Logico-Algoritmico">Sezione 1: Logico-Algoritmico</option>
+                            <option value="Sezione 2: Programmazione">Sezione 2: Programmazione</option>
+                        </select>
+                    </div>
+                    <div><label class="block text-xs font-semibold mb-1">Categoria *</label><input type="text" id="form-category" required class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"></div>
+                </div>
+                <div><label class="block text-xs font-semibold mb-1">Sintesi Problema *</label><textarea id="form-problem" rows="2" required class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"></textarea></div>
+                <div><label class="block text-xs font-semibold mb-1">1. Classificazione *</label><textarea id="form-classification" rows="2" required class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"></textarea></div>
+                <div><label class="block text-xs font-semibold mb-1">2. Logiche Risolutive Generali *</label><textarea id="form-logic" rows="3" required class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"></textarea></div>
+                <div><label class="block text-xs font-semibold mb-1">3. Soluzione Passo-Passo (una riga per step) *</label><textarea id="form-solution-steps" rows="4" required class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"></textarea></div>
+                <div><label class="block text-xs font-semibold mb-1">Risposta Esatta *</label><input type="text" id="form-answer" required class="w-full px-3 py-2 rounded-xl text-sm font-bold text-emerald-600 dark:text-emerald-400 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"></div>
+                <div class="pt-3 flex items-center justify-end gap-3 border-t border-slate-200 dark:border-slate-800">
+                    <button type="button" onclick="AlgoEngine.closeAddModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800">Annulla</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md">Salva Quesito</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function runNotebooksDP() {
+            const vals = (document.getElementById('sim-dp-arr')?.value || '').split(',').map(s => parseInt(s.trim(), 10)).filter(n => !isNaN(n));
+            const out = document.getElementById('sim-dp-output');
+            if (!out || !vals.length) return;
+            const dp = [];
+            for (let i = 0; i < vals.length; i++) {
+                dp[i] = i === 0 ? Math.max(0, vals[0]) : (i === 1 ? Math.max(dp[0], vals[1]) : Math.max(dp[i - 1], dp[i - 2] + vals[i]));
+            }
+            out.innerHTML = `<div>Tabella DP: <span class="text-sky-400">[${dp.join(', ')}]</span></div><div class="pt-1 border-t border-slate-800 text-emerald-400 font-bold">Somma massima = ${dp[dp.length - 1]}</div>`;
+        }
+
+        function runZeroSubSim() {
+            const a = Math.max(0, Math.min(50000, parseInt(document.getElementById('sim-sub-a')?.value, 10) || 0));
+            const b = Math.max(1, Math.min(50000, parseInt(document.getElementById('sim-sub-b')?.value, 10) || 1));
+            const out = document.getElementById('sim-sub-output');
+            if (!out) return;
+            const dist = new Int32Array(a + 1).fill(-1);
+            const queue = [a];
+            dist[a] = 0;
+            const powers = [1, 10, 100, 1000, 10000];
+            for (let head = 0; head < queue.length; head++) {
+                const curr = queue[head];
+                if (curr === 0) break;
+                const d = dist[curr] + 1;
+                if (curr - b >= 0 && dist[curr - b] === -1) { dist[curr - b] = d; queue.push(curr - b); }
+                for (const p of powers) {
+                    if (curr - p >= 0 && dist[curr - p] === -1) { dist[curr - p] = d; queue.push(curr - p); }
+                }
+            }
+            out.innerHTML = `<div>a = ${a}, b = ${b}</div><div class="pt-1 border-t border-slate-800 text-emerald-400 font-bold">Mosse minime esatte = ${dist[0]}</div>`;
+        }
+
+        let magicGridState = [[1,1,1,1],[1,0,0,1],[1,1,0,0],[0,1,1,1]];
+        function resetMagicGrid() { magicGridState = [[1,1,1,1],[1,0,0,1],[1,1,0,0],[0,1,1,1]]; renderMagicGrid(); }
+        function flipMagicRow(r) { for (let c = 0; c < 4; c++) magicGridState[r][c] ^= 1; renderMagicGrid(); }
+        function flipMagicCol(c) { for (let r = 0; r < 4; r++) magicGridState[r][c] ^= 1; renderMagicGrid(); }
+        function renderMagicGrid() {
+            const container = document.getElementById('sim-magic-grid');
+            const status = document.getElementById('sim-magic-status');
+            if (!container || !status) return;
+            let html = `<div class="flex items-center gap-1.5 pl-10">` + [0,1,2,3].map(c => `<button onclick="flipMagicCol(${c})" class="w-9 py-1 rounded-lg text-[10px] font-mono font-bold bg-purple-500/15 text-purple-600 dark:text-purple-400">C${c+1}</button>`).join('') + `</div>`;
+            for (let r = 0; r < 4; r++) {
+                html += `<div class="flex items-center gap-1.5"><button onclick="flipMagicRow(${r})" class="w-8 h-9 rounded-lg text-[10px] font-mono font-bold bg-sky-500/15 text-sky-600 dark:text-sky-400">R${r+1}</button>` +
+                    magicGridState[r].map(v => `<div class="w-9 h-9 rounded-lg border ${v ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-300'}"></div>`).join('') + `</div>`;
+            }
+            container.innerHTML = html;
+            const flat = magicGridState.map(r => r.join('')).join('');
+            const targets = { '0000100111000111': 'Griglia 1', '0000011000110111': 'Griglia 2', '0101001101101101': 'Griglia 6' };
+            status.innerHTML = targets[flat] ? `<span class="text-emerald-500 font-bold">Hai ottenuto ${targets[flat]}!</span>` : `<span class="text-slate-500">Stato: <code>${magicGridState.map(r => r.join('')).join(' / ')}</code></span>`;
+        }
+
+        function runCodingFuncs() {
+            const n = Math.max(1, Math.min(10000, parseInt(document.getElementById('sim-fn-n')?.value, 10) || 8));
+            const arr = new Array(n + 1).fill(0);
+            for (let i = 2; i <= n; i += 2) arr[i] = i;
+            for (let i = 3; i <= n; i += 3) arr[i] = i;
+            for (let i = 2; i <= n; i++) arr[i] = Math.max(arr[i - 1], arr[i]);
+            let sum8 = 0;
+            for (let i = 1; i <= n; i++) sum8 += i - arr[i];
+            document.getElementById('sim-fn-res').textContent = `=> ${sum8}`;
+
+            const aVals = (document.getElementById('sim-conta-a')?.value || '').split(',').map(s => parseInt(s.trim(), 10)).filter(x => !isNaN(x));
+            let ans9 = 0;
+            for (let i = 0; i < aVals.length - 1; i++) ans9 += (aVals[i] === aVals[i + 1]) ? 1 : (aVals[i + 1] - aVals[i]);
+            document.getElementById('sim-conta-res').textContent = `=> ${ans9}`;
+
+            const l = parseInt(document.getElementById('sim-calc-l')?.value, 10) || 8;
+            const r = parseInt(document.getElementById('sim-calc-r')?.value, 10) || 12;
+            let sum10 = 0;
+            for (let i = l; i <= r; i++) if (i > 1) sum10 += 1;
+            document.getElementById('sim-calc-res').textContent = `=> ${sum10}`;
+        }
+
+        function initLab2024() {
+            runNotebooksDP();
+            runZeroSubSim();
+            renderMagicGrid();
+            runCodingFuncs();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            AlgoEngine.initEdition("2024");
+            initLab2024();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,609 @@
+/* ==========================================================================
+   AlgoSolver Hub — Motore Completo Condiviso (engine.js)
+   Supporta sia AlgoEngine.initEdition("2024") sia AlgoEngine.init({...})
+   ========================================================================== */
+
+window.AlgoEngine = (function () {
+    let config = {
+        year: "2024",
+        storageKey: "algosolver_questions_2024_v4",
+        accent: "emerald",
+        initialQuestions: [],
+        onLabOpen: null
+    };
+
+    let questions = [];
+    let filteredQuestions = [];
+    let activePillCategory = "ALL";
+    let isQuizMode = false;
+    let expandedSet = new Set();
+
+    // ----------------------------------------------------------------------
+    // UTILITÀ & TOAST
+    // ----------------------------------------------------------------------
+    function showToast(msg, type = "info") {
+        const container = document.getElementById("toast-container");
+        if (!container) return;
+        const colors = {
+            success: "bg-emerald-600 text-white",
+            error: "bg-rose-600 text-white",
+            warning: "bg-amber-500 text-slate-950",
+            info: "bg-slate-800 text-white dark:bg-slate-700"
+        };
+        const el = document.createElement("div");
+        el.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+        el.innerHTML = `<i class="fa-solid fa-circle-info"></i><span>${msg}</span>`;
+        container.appendChild(el);
+        requestAnimationFrame(() => {
+            el.classList.remove("translate-y-2", "opacity-0");
+        });
+        setTimeout(() => {
+            el.classList.add("opacity-0", "translate-y-2");
+            setTimeout(() => el.remove(), 250);
+        }, 2800);
+    }
+
+    function typesetMath(el) {
+        if (window.MathJax && typeof window.MathJax.typesetPromise === "function") {
+            window.MathJax.typesetPromise(el ? [el] : undefined).catch(() => {});
+        }
+    }
+
+    function escapeHtml(str) {
+        return String(str ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+    }
+
+    // ----------------------------------------------------------------------
+    // PERSISTENZA LOCALSTORAGE
+    // ----------------------------------------------------------------------
+    function loadQuestions() {
+        try {
+            const raw = localStorage.getItem(config.storageKey);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                    return parsed;
+                }
+            }
+        } catch (e) {
+            console.warn("Errore lettura localStorage:", e);
+        }
+        return JSON.parse(JSON.stringify(config.initialQuestions || []));
+    }
+
+    function saveQuestions() {
+        try {
+            localStorage.setItem(config.storageKey, JSON.stringify(questions));
+        } catch (e) {
+            console.warn("Errore salvataggio localStorage:", e);
+        }
+    }
+
+    // ----------------------------------------------------------------------
+    // TEMA CHIARO / SCURO
+    // ----------------------------------------------------------------------
+    function updateThemeIcon() {
+        const isLight = document.documentElement.classList.contains("light");
+        const icon = document.getElementById("theme-icon");
+        if (icon) {
+            icon.className = isLight ? "fa-solid fa-moon text-slate-700" : "fa-solid fa-sun text-amber-400";
+        }
+    }
+
+    function toggleTheme() {
+        const html = document.documentElement;
+        const willBeLight = !html.classList.contains("light");
+        html.classList.toggle("light", willBeLight);
+        html.classList.toggle("dark", !willBeLight);
+        localStorage.setItem("algosolver_theme", willBeLight ? "light" : "dark");
+        updateThemeIcon();
+    }
+
+    // ----------------------------------------------------------------------
+    // MODALITÀ ALLENAMENTO / QUIZ (OSCURA RISPOSTE)
+    // ----------------------------------------------------------------------
+    function renderQuizButton() {
+        const btn = document.getElementById("quiz-mode-btn") || document.getElementById("training-mode-btn");
+        if (!btn) return;
+        if (isQuizMode) {
+            btn.className = "inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20 transition-all cursor-pointer";
+            btn.innerHTML = `<i class="fa-solid fa-eye-slash"></i><span class="hidden sm:inline">Allenamento ON</span>`;
+        } else {
+            btn.className = "inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-all cursor-pointer";
+            btn.innerHTML = `<i class="fa-solid fa-graduation-cap text-amber-500"></i><span class="hidden sm:inline">Allenamento</span>`;
+        }
+    }
+
+    function toggleQuizMode() {
+        isQuizMode = !isQuizMode;
+        if (isQuizMode) {
+            expandedSet.clear();
+        }
+        renderQuizButton();
+        renderCards();
+        renderSummaryTable();
+        showToast(isQuizMode ? "Modalità Allenamento attiva: soluzioni nascoste" : "Modalità Allenamento disattivata", "info");
+    }
+
+    function toggleTrainingMode() {
+        toggleQuizMode();
+    }
+
+    // ----------------------------------------------------------------------
+    // MENU DROPDOWN DATI / BACKUP
+    // ----------------------------------------------------------------------
+    function toggleExportMenu() {
+        const dd = document.getElementById("export-dropdown");
+        if (dd) dd.classList.toggle("hidden");
+    }
+
+    document.addEventListener("click", (e) => {
+        const wrapper = document.getElementById("export-menu-wrapper");
+        const dd = document.getElementById("export-dropdown");
+        if (wrapper && dd && !wrapper.contains(e.target)) {
+            dd.classList.add("hidden");
+        }
+    });
+
+    // ----------------------------------------------------------------------
+    // TABS PRINCIPALI (SCHEDE / TABELLA / SIMULATORE)
+    // ----------------------------------------------------------------------
+    function switchMainTab(tabName, callback) {
+        const views = ["cards", "summary", "lab"];
+        const accentBg = config.accent === "indigo" ? "bg-indigo-600" : "bg-emerald-600";
+
+        views.forEach((v) => {
+            const viewEl = document.getElementById(`view-${v}`);
+            const btnEl = document.getElementById(`tab-btn-${v}`);
+            if (viewEl) viewEl.classList.toggle("hidden", v !== tabName);
+            if (btnEl) {
+                if (v === tabName) {
+                    btnEl.className = `px-4 py-2 rounded-xl text-sm font-semibold ${accentBg} text-white shadow-sm transition-all flex items-center gap-2`;
+                } else {
+                    btnEl.className = "px-4 py-2 rounded-xl text-sm font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 transition-all flex items-center gap-2";
+                }
+            }
+        });
+
+        const bulk = document.getElementById("bulk-actions");
+        if (bulk) bulk.classList.toggle("hidden", tabName !== "cards");
+
+        if (tabName === "summary") {
+            renderSummaryTable();
+        } else if (tabName === "lab") {
+            if (typeof callback === "function") callback();
+            if (typeof config.onLabOpen === "function") config.onLabOpen();
+        }
+        typesetMath();
+    }
+
+    // ----------------------------------------------------------------------
+    // KPI & FILTRI
+    // ----------------------------------------------------------------------
+    function updateStats() {
+        const total = questions.length;
+        const sec1 = questions.filter((q) => (q.section || "").includes("1")).length;
+        const sec2 = questions.filter((q) => (q.section || "").includes("2")).length;
+        const topics = new Set(questions.map((q) => q.category).filter(Boolean)).size;
+
+        const elTotal = document.getElementById("stat-total");
+        const elSec1 = document.getElementById("stat-sec1");
+        const elSec2 = document.getElementById("stat-sec2");
+        const elTopics = document.getElementById("stat-topics");
+
+        if (elTotal) elTotal.textContent = total;
+        if (elSec1) elSec1.textContent = sec1;
+        if (elSec2) elSec2.textContent = sec2;
+        if (elTopics) elTopics.textContent = topics;
+    }
+
+    function populateCategoryControls() {
+        const cats = [...new Set(questions.map((q) => q.category).filter(Boolean))];
+        const select = document.getElementById("category-filter");
+        if (select) {
+            const prev = select.value;
+            select.innerHTML = `<option value="ALL">Tutte le Categorie</option>` +
+                cats.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+            if (cats.includes(prev)) select.value = prev;
+        }
+
+        const pills = document.getElementById("category-pills");
+        if (pills) {
+            const accentClass = config.accent === "indigo"
+                ? "bg-indigo-600 text-white border-indigo-600"
+                : "bg-emerald-600 text-white border-emerald-600";
+            const allPills = ["ALL", ...cats];
+            pills.innerHTML = allPills.map((c) => {
+                const active = activePillCategory === c;
+                const label = c === "ALL" ? "Tutte" : c;
+                return `<button type="button" data-pill="${escapeHtml(c)}" class="px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors ${
+                    active
+                        ? accentClass
+                        : "bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800"
+                }">${escapeHtml(label)}</button>`;
+            }).join("");
+
+            pills.querySelectorAll("button[data-pill]").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    activePillCategory = btn.getAttribute("data-pill");
+                    if (select) select.value = activePillCategory;
+                    applyFilters();
+                });
+            });
+        }
+    }
+
+    function applyFilters() {
+        const query = (document.getElementById("search-input")?.value || "").trim().toLowerCase();
+        const secVal = document.getElementById("section-filter")?.value || "ALL";
+        const catSelect = document.getElementById("category-filter");
+        const catVal = catSelect ? catSelect.value : activePillCategory;
+        activePillCategory = catVal;
+
+        filteredQuestions = questions.filter((q) => {
+            if (secVal !== "ALL" && !(q.section || "").includes(secVal)) return false;
+            if (catVal !== "ALL" && q.category !== catVal) return false;
+            if (!query) return true;
+            const hay = [
+                q.id, q.title, q.category, q.section,
+                q.techName, q.descName, q.problem,
+                q.classification, q.logic, q.answer
+            ].join(" ").toLowerCase();
+            return hay.includes(query);
+        });
+
+        populateCategoryControls();
+        renderCards();
+    }
+
+    // ----------------------------------------------------------------------
+    // RENDER SCHEDE ANALITICHE & TABELLA RIASSUNTIVA
+    // ----------------------------------------------------------------------
+    function toggleCard(id) {
+        if (expandedSet.has(id)) {
+            expandedSet.delete(id);
+        } else {
+            expandedSet.add(id);
+        }
+        renderCards();
+    }
+
+    function toggleAllCards(expand) {
+        if (expand) {
+            filteredQuestions.forEach((q) => expandedSet.add(q.id));
+        } else {
+            expandedSet.clear();
+        }
+        renderCards();
+    }
+
+    function renderCards() {
+        const container = document.getElementById("questions-container");
+        const countEl = document.getElementById("results-count");
+        if (countEl) {
+            countEl.textContent = `Visualizzati ${filteredQuestions.length} su ${questions.length} quesiti`;
+        }
+        if (!container) return;
+
+        if (filteredQuestions.length === 0) {
+            container.innerHTML = `<div class="p-8 text-center rounded-2xl bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 text-slate-500">Nessun quesito corrisponde ai criteri di ricerca.</div>`;
+            return;
+        }
+
+        const isIndigo = config.accent === "indigo";
+        const badgeAccent = isIndigo
+            ? "bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/30"
+            : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30";
+        const btnAccent = isIndigo
+            ? "bg-indigo-600 hover:bg-indigo-500"
+            : "bg-emerald-600 hover:bg-emerald-500";
+
+        container.innerHTML = filteredQuestions.map((q) => {
+            const realIndex = questions.findIndex((item) => item.id === q.id);
+            const isOpen = expandedSet.has(q.id);
+            const stepsHtml = (q.steps || []).map((st) => `<li>${st}</li>`).join("");
+
+            return `
+            <article class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden transition-all">
+                <div class="p-5 sm:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold border ${badgeAccent}">Quesito ${escapeHtml(q.id)}</span>
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${escapeHtml(q.category)}</span>
+                            <span class="text-xs text-slate-400 hidden sm:inline">${escapeHtml(q.section || "")}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="AlgoEngine.openEditModal(${realIndex})" title="Modifica quesito" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                                <i class="fa-solid fa-pen-to-square text-xs"></i>
+                            </button>
+                            <button type="button" onclick="AlgoEngine.deleteQuestion(${realIndex})" title="Elimina quesito" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                                <i class="fa-solid fa-trash text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <h3 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mb-1.5">${escapeHtml(q.title)}</h3>
+                    ${q.techName ? `<div class="text-xs font-semibold ${isIndigo ? "text-indigo-600 dark:text-indigo-400" : "text-emerald-600 dark:text-emerald-400"} mb-3"><i class="fa-solid fa-microchip mr-1"></i>${escapeHtml(q.techName)}</div>` : ""}
+
+                    <div class="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed space-y-2">${q.fullText || escapeHtml(q.problem)}</div>
+
+                    <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                        <button type="button" onclick="AlgoEngine.toggleCard('${escapeHtml(q.id)}')" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold ${btnAccent} text-white shadow-sm transition-all">
+                            <i class="fa-solid ${isOpen ? "fa-eye-slash" : "fa-lightbulb"}"></i>
+                            <span>${isOpen ? "Nascondi Analisi & Soluzione" : "Mostra Analisi & Soluzione"}</span>
+                        </button>
+                        ${q.descName ? `<span class="text-xs text-slate-400 italic">${escapeHtml(q.descName)}</span>` : ""}
+                    </div>
+
+                    ${isOpen ? `
+                    <div class="mt-4 p-4 sm:p-5 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 space-y-3 text-sm">
+                        <div>
+                            <span class="font-bold text-slate-900 dark:text-white">1. Classificazione:</span>
+                            <span class="text-slate-700 dark:text-slate-300">${q.classification || ""}</span>
+                        </div>
+                        <div>
+                            <span class="font-bold text-slate-900 dark:text-white">2. Logica Risolutiva:</span>
+                            <span class="text-slate-700 dark:text-slate-300">${q.logic || ""}</span>
+                        </div>
+                        <div>
+                            <div class="font-bold text-slate-900 dark:text-white mb-1">3. Passaggi Risolutivi:</div>
+                            <ol class="list-decimal list-inside space-y-1 text-slate-700 dark:text-slate-300">${stepsHtml}</ol>
+                        </div>
+                        <div class="pt-3 border-t border-slate-200 dark:border-slate-700 flex items-center justify-between">
+                            <span class="font-bold text-slate-900 dark:text-white">Risposta Esatta:</span>
+                            <span class="px-3 py-1 rounded-lg font-mono font-extrabold text-sm bg-emerald-600 text-white shadow-sm">${escapeHtml(q.answer)}</span>
+                        </div>
+                    </div>` : ""}
+                </div>
+            </article>`;
+        }).join("");
+
+        typesetMath(container);
+    }
+
+    function renderSummaryTable() {
+        const tbody = document.getElementById("summary-table-body");
+        if (!tbody) return;
+        tbody.innerHTML = questions.map((q) => `
+            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                <td class="py-3 px-4 font-mono font-bold text-xs">${escapeHtml(q.id)}</td>
+                <td class="py-3 px-4 font-semibold text-slate-900 dark:text-white">${escapeHtml(q.title)}</td>
+                <td class="py-3 px-4 text-xs text-slate-600 dark:text-slate-300">${escapeHtml(q.category)}</td>
+                <td class="py-3 px-4 text-xs text-slate-500 dark:text-slate-400">${escapeHtml(q.techName || q.classification || "")}</td>
+                <td class="py-3 px-4 text-right font-mono font-bold">
+                    ${isQuizMode
+                        ? `<span class="px-2.5 py-1 rounded bg-slate-200 dark:bg-slate-800 text-slate-400 text-xs">Nascosta</span>`
+                        : `<span class="px-2.5 py-1 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">${escapeHtml(q.answer)}</span>`}
+                </td>
+            </tr>`).join("");
+        typesetMath(tbody);
+    }
+
+    // ----------------------------------------------------------------------
+    // MODALE AGGIUNGI / MODIFICA / ELIMINA QUESITO
+    // ----------------------------------------------------------------------
+    function openAddModal() {
+        const modal = document.getElementById("question-modal");
+        const form = document.getElementById("question-form");
+        const titleEl = document.getElementById("modal-title");
+        const idxEl = document.getElementById("form-edit-index");
+        if (form) form.reset();
+        if (idxEl) idxEl.value = "-1";
+        if (titleEl) titleEl.innerHTML = `<i class="fa-solid fa-circle-plus text-emerald-500"></i> Aggiungi Nuovo Quesito (${config.year})`;
+        if (modal) modal.classList.remove("hidden");
+    }
+
+    function openEditModal(index) {
+        const q = questions[index];
+        if (!q) return;
+        const modal = document.getElementById("question-modal");
+        document.getElementById("form-edit-index").value = String(index);
+        document.getElementById("modal-title").innerHTML = `<i class="fa-solid fa-pen-to-square text-amber-500"></i> Modifica Quesito ${escapeHtml(q.id)}`;
+        document.getElementById("form-id").value = q.id || "";
+        document.getElementById("form-title").value = q.title || "";
+        document.getElementById("form-section").value = q.section || "Sezione 1: Logico-Algoritmico";
+        document.getElementById("form-category").value = q.category || "";
+        document.getElementById("form-problem").value = q.problem || "";
+        document.getElementById("form-classification").value = q.classification || "";
+        document.getElementById("form-logic").value = q.logic || "";
+        document.getElementById("form-solution-steps").value = (q.steps || []).join("\n");
+        document.getElementById("form-answer").value = q.answer || "";
+        if (modal) modal.classList.remove("hidden");
+    }
+
+    function closeAddModal() {
+        const modal = document.getElementById("question-modal");
+        if (modal) modal.classList.add("hidden");
+    }
+
+    function saveQuestionForm(e) {
+        e.preventDefault();
+        const idx = parseInt(document.getElementById("form-edit-index").value, 10);
+        const stepsRaw = document.getElementById("form-solution-steps").value
+            .split("\n").map((s) => s.trim()).filter(Boolean);
+        const problemText = document.getElementById("form-problem").value.trim();
+
+        const obj = {
+            id: document.getElementById("form-id").value.trim(),
+            title: document.getElementById("form-title").value.trim(),
+            section: document.getElementById("form-section").value,
+            category: document.getElementById("form-category").value.trim(),
+            techName: idx >= 0 && questions[idx] ? (questions[idx].techName || "") : "",
+            descName: idx >= 0 && questions[idx] ? (questions[idx].descName || "") : "",
+            problem: problemText,
+            fullText: (idx >= 0 && questions[idx] && questions[idx].fullText) ? questions[idx].fullText : escapeHtml(problemText),
+            classification: document.getElementById("form-classification").value.trim(),
+            logic: document.getElementById("form-logic").value.trim(),
+            steps: stepsRaw,
+            answer: document.getElementById("form-answer").value.trim()
+        };
+
+        if (idx >= 0 && questions[idx]) {
+            questions[idx] = obj;
+            showToast(`Quesito ${obj.id} aggiornato`, "success");
+        } else {
+            questions.push(obj);
+            showToast(`Quesito ${obj.id} aggiunto`, "success");
+        }
+
+        saveQuestions();
+        updateStats();
+        applyFilters();
+        closeAddModal();
+    }
+
+    function deleteQuestion(index) {
+        const q = questions[index];
+        if (!q) return;
+        if (!confirm(`Vuoi eliminare il quesito ${q.id} (${q.title})?`)) return;
+        questions.splice(index, 1);
+        saveQuestions();
+        updateStats();
+        applyFilters();
+        showToast(`Quesito ${q.id} eliminato`, "warning");
+    }
+
+    // ----------------------------------------------------------------------
+    // EXPORT / IMPORT / RESET
+    // ----------------------------------------------------------------------
+    function downloadBlob(content, filename, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+    }
+
+    function exportCSV() {
+        const headers = ["ID", "Sezione", "Categoria", "Titolo", "Tecnica", "Risposta"];
+        const rows = questions.map((q) => [
+            q.id, q.section, q.category, q.title, q.techName || "", q.answer
+        ].map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","));
+        downloadBlob("\uFEFF" + [headers.join(","), ...rows].join("\n"), `olinfo-${config.year}.csv`, "text/csv;charset=utf-8;");
+        toggleExportMenu();
+        showToast("File CSV esportato!", "success");
+    }
+
+    function exportJSON() {
+        downloadBlob(JSON.stringify(questions, null, 2), `olinfo-${config.year}.json`, "application/json");
+        toggleExportMenu();
+        showToast("Backup JSON scaricato!", "success");
+    }
+
+    function triggerImportJSON() {
+        const inp = document.getElementById("import-json-input") || document.getElementById("json-import-input");
+        if (inp) inp.click();
+        toggleExportMenu();
+    }
+
+    function handleImportJSON(event) {
+        const file = event.target?.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            try {
+                const imported = JSON.parse(ev.target.result);
+                if (!Array.isArray(imported)) throw new Error("Formato non valido");
+                questions = imported;
+                saveQuestions();
+                updateStats();
+                applyFilters();
+                showToast(`Importati ${questions.length} quesiti!`, "success");
+            } catch (err) {
+                showToast("Errore durante l'importazione JSON", "error");
+            }
+        };
+        reader.readAsText(file);
+        event.target.value = "";
+    }
+
+    function copySummaryToClipboard() {
+        const text = questions.map((q) => `${q.id} — ${q.title}: ${q.answer}`).join("\n");
+        navigator.clipboard?.writeText(text).then(() => {
+            showToast("Tabella risposte copiata negli appunti!", "success");
+        }).catch(() => {
+            showToast("Impossibile accedere agli appunti", "error");
+        });
+        toggleExportMenu();
+    }
+
+    function resetDatabase() {
+        if (!confirm("Ripristinare tutti i quesiti originali di questa edizione?")) return;
+        localStorage.removeItem(config.storageKey);
+        questions = JSON.parse(JSON.stringify(config.initialQuestions || []));
+        saveQuestions();
+        updateStats();
+        applyFilters();
+        toggleExportMenu();
+        showToast("Database originale ripristinato!", "success");
+    }
+
+    // ----------------------------------------------------------------------
+    // INIZIALIZZAZIONE (COMPATIBILE SIA CON initEdition CHE CON init)
+    // ----------------------------------------------------------------------
+    function init(opts = {}) {
+        if (typeof opts === "string") {
+            return initEdition(opts);
+        }
+        const ed = window.ALGOSOLVER_EDITIONS?.[opts.year] || {};
+        config = {
+            year: opts.year || "2024",
+            storageKey: opts.storageKey || ed.storageKey || `algosolver_questions_${opts.year || "2024"}`,
+            accent: opts.accent || ed.accent || "emerald",
+            initialQuestions: (opts.initialQuestions && opts.initialQuestions.length) ? opts.initialQuestions : (ed.questions || []),
+            onLabOpen: opts.onLabOpen || null
+        };
+
+        questions = loadQuestions();
+        updateThemeIcon();
+        renderQuizButton();
+        updateStats();
+        applyFilters();
+    }
+
+    function initEdition(year) {
+        const ed = window.ALGOSOLVER_EDITIONS?.[year];
+        if (!ed) {
+            console.error("Edizione non trovata:", year);
+            return;
+        }
+        init({
+            year: year,
+            storageKey: ed.storageKey,
+            accent: ed.accent,
+            initialQuestions: ed.questions
+        });
+    }
+
+    return {
+        init,
+        initEdition,
+        toggleTheme,
+        toggleQuizMode,
+        toggleTrainingMode,
+        toggleExportMenu,
+        switchMainTab,
+        applyFilters,
+        toggleCard,
+        toggleAllCards,
+        openAddModal,
+        openEditModal,
+        closeAddModal,
+        saveQuestionForm,
+        deleteQuestion,
+        exportCSV,
+        exportJSON,
+        triggerImportJSON,
+        handleImportJSON,
+        copySummaryToClipboard,
+        resetDatabase
+    };
+})();
