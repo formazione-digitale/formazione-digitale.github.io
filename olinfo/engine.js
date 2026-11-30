@@ -6,7 +6,7 @@
 window.AlgoEngine = (function () {
     let config = {
         year: "2024",
-        storageKey: "algosolver_questions_2024_v4",
+        storageKey: "algosolver_questions_2024_v5",
         accent: "emerald",
         initialQuestions: [],
         onLabOpen: null
@@ -234,16 +234,19 @@ window.AlgoEngine = (function () {
         const total = questions.length;
         const sec1 = questions.filter((q) => (q.section || "").includes("1")).length;
         const sec2 = questions.filter((q) => (q.section || "").includes("2")).length;
+        const sec3 = questions.filter((q) => (q.section || "").includes("3")).length; // solo edizioni con la Sezione 3 (2023)
         const topics = new Set(questions.map((q) => q.category).filter(Boolean)).size;
 
         const elTotal = document.getElementById("stat-total");
         const elSec1 = document.getElementById("stat-sec1");
         const elSec2 = document.getElementById("stat-sec2");
+        const elSec3 = document.getElementById("stat-sec3");
         const elTopics = document.getElementById("stat-topics");
 
         if (elTotal) elTotal.textContent = total;
         if (elSec1) elSec1.textContent = sec1;
         if (elSec2) elSec2.textContent = sec2;
+        if (elSec3) elSec3.textContent = sec3;
         if (elTopics) elTopics.textContent = topics;
     }
 

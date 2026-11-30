@@ -5,7 +5,7 @@ window.ALGOSOLVER_EDITIONS["2024"] = {
     title: "Olinfo / Fibonacci 2024",
     subtitle: "Selezione Scolastica & Allenamento 2024",
     file: "olinfo-2024.html",
-    storageKey: "algosolver_questions_2024_v4",
+    storageKey: "algosolver_questions_2024_v5", // v5: invalida le copie salvate nei browser con le vecchie risposte errate
     accent: "emerald",
     description: "20 quesiti completi con focus su combinatoria discreta, programmazione dinamica su cammino, invarianza XOR su griglie 4×4, distanza di Manhattan, grafi di Olinfolandia e analisi di algoritmi.",
     highlights: ["Combinatoria & Binomiali", "Programmazione Dinamica", "Invariante XOR Griglie", "Distanza di Manhattan"],
@@ -24,7 +24,8 @@ window.ALGOSOLVER_EDITIONS["2024"] = {
             steps: [
                 "$m = 0$: $7198 \\to 7 + 1 + 9 + 8 = 25$ mosse.",
                 "$m = 1$: $7198 - 2691 = 4507 \\to 1 + (4 + 5 + 0 + 7) = 17$ mosse.",
-                "$m = 2$: $7198 - 5382 = 1816 \\to 2 + (1 + 8 + 1 + 6) = 18$ mosse. Minimo assoluto: $17$."
+                "$m = 2$: $7198 - 5382 = 1816 \\to 2 + (1 + 8 + 1 + 6) = 18$ mosse. Minimo assoluto: $17$.",
+                "<strong>Metodo generale:</strong> togliere un pezzo da $10^k$ abbassa di uno una sola cifra del numero. Prova a mano con un numero piccolo: i pezzi da $10^k$ si 'mangiano' le cifre una alla volta, quindi il loro costo è la somma delle cifre. Poi scegli quante volte usare $b$ e prova tutte le possibilità, tenendo il costo più basso. <em>Per approfondire: si chiama 'ricerca esaustiva' (provare tutti i casi).</em>"
             ],
             answer: "17"
         },
@@ -42,7 +43,8 @@ window.ALGOSOLVER_EDITIONS["2024"] = {
             steps: [
                 "Partiamo da $7198$: con $7$ sottrazioni da $1000$ scendiamo a $198$ ($7$ mosse).",
                 "Con $1$ sottrazione da $100$ scendiamo a $98$ ($1$ mossa).",
-                "Con $5$ sottrazioni da $19$ ($5 \\times 19 = 95$) scendiamo a $3$, poi $3$ mosse da $1$: totale $7 + 1 + 5 + 3 = 16$ mosse."
+                "Con $5$ sottrazioni da $19$ ($5 \\times 19 = 95$) scendiamo a $3$, poi $3$ mosse da $1$: totale $7 + 1 + 5 + 3 = 16$ mosse.",
+                "<strong>Metodo generale:</strong> stessa idea del caso grande ma con numeri piccoli: scrivi a mano le mosse, prova a usare $b$ una volta, due volte, tre volte… e per ciascun caso conta i pezzi da $10^k$ che servono per il resto. Si sceglie il caso con meno mosse. <em>Per approfondire: ricerca esaustiva.</em>"
             ],
             answer: "16"
         },
@@ -60,7 +62,8 @@ window.ALGOSOLVER_EDITIONS["2024"] = {
             steps: [
                 "Individuiamo i segmenti unitari possibili: $[0,1], [1,2], \\dots, [24,25]$, in totale $25$ posizioni.",
                 "Dobbiamo scegliere $2$ posizioni distinte senza contare l'ordine.",
-                "Applichiamo $\\binom{25}{2} = \\frac{25 \\times 24}{2} = 300$."
+                "Applichiamo $\\binom{25}{2} = \\frac{25 \\times 24}{2} = 300$.",
+                "<strong>Metodo generale:</strong> con pochi elementi (4 o 5) scrivi tutte le coppie possibili: ne vengono $n \\times (n-1)/2$, perché ogni coppia è contata due volte se conti 'prima uno, poi l'altro'. Poi applica la formula al numero vero. <em>Per approfondire: si chiama 'coefficiente binomiale'.</em>"
             ],
             answer: "300"
         },
@@ -78,7 +81,8 @@ window.ALGOSOLVER_EDITIONS["2024"] = {
             steps: [
                 "Le posizioni iniziali valide per un singolo segmento lungo $2$ vanno da $0$ a $23$ ($24$ posizioni).",
                 "Escludendo le coppie con inizio consecutivo ($x_2 = x_1 + 1$), usiamo $\\binom{23}{2} = \\frac{23 \\times 22}{2}$.",
-                "Calcoliamo: $\\frac{23 \\times 22}{2} = 253$."
+                "Calcoliamo: $\\frac{23 \\times 22}{2} = 253$.",
+                "<strong>Metodo generale:</strong> disegna una linea corta e due segmenti lunghi $L$: il primo occupa $L$ posti, quindi il secondo può partire solo dopo. Togli lo spazio occupato dal primo segmento e ti ritrovi a scegliere due posizioni diverse tra quelle rimaste. <em>Per approfondire: ancora i coefficienti binomiali.</em>"
             ],
             answer: "253"
         },
@@ -95,7 +99,8 @@ window.ALGOSOLVER_EDITIONS["2024"] = {
             logic: "Gli zeri separano la sequenza in blocchi contigui di $1$: da un blocco lungo $L$ si prendono al massimo $\\lceil L / 2 \\rceil$ elementi.",
             steps: [
                 "Blocchi di <code>1</code>: <code>[1, 1, 1]</code> ($L=3$), <code>[1]</code> ($L=1$), <code>[1, 1, 1, 1]</code> ($L=4$).",
-                "Contributo massimo: $\\lceil 3/2 \\rceil + \\lceil 1/2 \\rceil + \\lceil 4/2 \\rceil = 2 + 1 + 2 = 5$."
+                "Contributo massimo: $\\lceil 3/2 \\rceil + \\lceil 1/2 \\rceil + \\lceil 4/2 \\rceil = 2 + 1 + 2 = 5$.",
+                "<strong>Metodo generale:</strong> i numeri $0$ spezzano la fila in gruppi di $1$ consecutivi. In ogni gruppo non puoi prendere due vicini: prendi uno sì e uno no, partendo dal primo. Conta quanti ne prendi per gruppo e somma."
             ],
             answer: "5"
         },
@@ -111,10 +116,11 @@ window.ALGOSOLVER_EDITIONS["2024"] = {
             classification: "Programmazione Dinamica Lineare 1D ($dp[i] = \\max(dp[i-1], dp[i-2] + v[i])$).",
             logic: "Ad ogni passo decidiamo se saltare il quaderno corrente mantenendo $dp[i-1]$ oppure prenderlo sommandolo a $dp[i-2]$.",
             steps: [
-                "Sequenza $dp$: $[10, 10, 10, 28, 29, 34, 34, 40, 40, 57, 57, 69, 69, 72]$ — attenzione: controlliamo ogni coppia!",
-                "Scelta ottimale: $10 + 19 + 6 + 17 + 12 + 3 = 67$ ($10$ (idx 0), $19$ (idx 4), $6$ (idx 7), $17$ (idx 9), $12$ (idx 11), $3$ (idx 13))."
+                "Sequenza $dp$: $[10, 10, 10, 28, 29, 34, 34, 40, 40, 57, 57, 69, 69, 72]$; l'ultimo valore è la risposta.",
+                "Una scelta che vale $72$: $10 + 18 + 6 + 6 + 17 + 12 + 3 = 72$ (indici $0, 3, 5, 7, 9, 11, 13$, mai due vicini).",
+                "<strong>Metodo generale:</strong> parti da 1 quaderno, poi 2, poi 3 e scrivi il miglior totale possibile fin lì. Per ogni quaderno nuovo hai due scelte: lo salti (il totale resta quello di prima) o lo prendi (lo sommi al totale ottenuto due quaderni prima). Tieni il valore più alto e vai avanti. <em>Per approfondire: si chiama 'programmazione dinamica'.</em>"
             ],
-            answer: "67"
+            answer: "72"
         },
         {
             id: "4.1",
@@ -129,10 +135,13 @@ window.ALGOSOLVER_EDITIONS["2024"] = {
             logic: "Invertire una riga sostituisce il vettore riga $r_i$ con il suo complemento $\\overline{r_i}$. Ogni riga della griglia finale deve quindi essere identica oppure completamente opposta a quella iniziale.",
             steps: [
                 "Griglia iniziale: R1=<code>[0,1,1,0]</code>, R2=<code>[0,0,0,0]</code>, R3=<code>[0,0,1,0]</code>, R4=<code>[1,1,1,1]</code>.",
-                "<strong>Griglia 3</strong> coincide esattamente con la griglia iniziale (0 inversioni); <strong>Griglia 6</strong> si ottiene invertendo la riga 3.",
-                "Tutte le altre griglie alterano singole celle all'interno di una riga. Risposta: <code>36</code>."
+                "Confrontiamo riga per riga: ogni riga della griglia finale deve essere uguale alla riga iniziale oppure il suo esatto contrario.",
+                "<strong>Griglia 3</strong> e <strong>Griglia 6</strong> coincidono con la griglia iniziale (0 inversioni).",
+                "<strong>Griglia 4</strong> si ottiene invertendo le righe 2 e 3: R1=<code>[0,1,1,0]</code>, R2=<code>[1,1,1,1]</code>, R3=<code>[1,1,0,1]</code>, R4=<code>[1,1,1,1]</code>.",
+                "Le griglie 1, 2, 5 e 7 hanno almeno una riga che non è né uguale né opposta a quella iniziale. Risposta: <code>346</code>.",
+                "<strong>Metodo generale:</strong> ragiona su una riga sola: o la lasci com'è, o la giri e diventa l'opposto di prima (nero↔bianco). Quindi una griglia è raggiungibile solo se ogni sua riga è uguale a quella di partenza oppure è il suo opposto. Controlla riga per riga."
             ],
-            answer: "36"
+            answer: "346"
         },
         {
             id: "4.2",
@@ -146,10 +155,12 @@ window.ALGOSOLVER_EDITIONS["2024"] = {
             classification: "Invariante di parità sulle sottomatrici $2 \\times 2$ sotto inversioni di righe e colonne.",
             logic: "Invertire una riga o una colonna cambia contemporaneamente $2$ celle in ogni blocco $2 \\times 2$, lasciando invariato lo XOR di ogni sottomatrice $2 \\times 2$.",
             steps: [
-                "Oltre alle griglie <strong>3</strong> e <strong>6</strong>, partendo dall'iniziale e invertendo le colonne 2 e 3 (ottenendo R1=<code>[0,0,0,0]</code>, R2=<code>[0,1,1,0]</code>, R3=<code>[0,1,0,0]</code>, R4=<code>[1,0,0,1]</code>) e poi invertendo R2, R3 e R4 si ottiene esattamente la <strong>Griglia 4</strong>.",
-                "Le griglie 1, 2, 5 e 7 violano l'invariante di parità $2 \\times 2$. Risposta: <code>346</code>."
+                "Le griglie <strong>3</strong>, <strong>4</strong> e <strong>6</strong> si ottengono già con le sole righe (vedi domanda 4.1).",
+                "<strong>Griglia 1</strong>: partendo dall'iniziale, inverti le righe 3 e 4 e poi le colonne 1 e 4. Ottieni R1=<code>[1,1,1,1]</code>, R2=<code>[1,0,0,1]</code>, R3=<code>[0,1,0,0]</code>, R4=<code>[1,0,0,1]</code>, cioè esattamente la griglia 1.",
+                "Le griglie 2, 5 e 7 violano l'invariante $2 \\times 2$ (in qualche quadrato $2 \\times 2$ cambia la parità delle caselle nere). Risposta: <code>1346</code>.",
+                "<strong>Metodo generale:</strong> ogni mossa (riga o colonna) cambia due celle in ogni quadratino $2 \\times 2$, quindi la 'parità' dei neri nel quadratino non cambia mai. Se una griglia la cambia, è impossibile. Verifica tutti i quadratini $2 \\times 2$ della griglia da controllare. <em>Per approfondire: si chiama 'invariante'.</em>"
             ],
-            answer: "346"
+            answer: "1346"
         },
         {
             id: "5.1",
@@ -164,7 +175,8 @@ window.ALGOSOLVER_EDITIONS["2024"] = {
             logic: "Potendo anche stare fermo, Carlo può rappresentare in binario puro tutti gli interi tra $-(2^{17}-1)$ e $+(2^{17}-1)$, coprendo l'intero intervallo richiesto.",
             steps: [
                 "Ogni intero positivo in $[0, 2023]$ e negativo in $[-2024, -1]$ è raggiungibile.",
-                "Numero totale di interi nell'intervallo: $2023 - (-2024) + 1 = 4048$."
+                "Numero totale di interi nell'intervallo: $2023 - (-2024) + 1 = 4048$.",
+                "<strong>Metodo generale:</strong> prova con 2, 3, 4 salti: con salti di $1, 2, 4, 8, \\dots$ ottieni tutti i numeri, come con i pesi di una bilancia a due piatti. Con $17$ salti copri tutto l'intervallo richiesto; conta poi quanti numeri ci sono. <em>Per approfondire: rappresentazione binaria.</em>"
             ],
             answer: "4048"
         },
@@ -181,7 +193,8 @@ window.ALGOSOLVER_EDITIONS["2024"] = {
             logic: "Al passo $k = 0$ salta di $\\pm 1$ (dispari) e poi sempre di potenze pari $\\pm 2^k$: la posizione finale è sempre dispari.",
             steps: [
                 "Nell'intervallo $[-2024, 2023]$ ci sono $4048$ interi consecutivi, metà pari e metà dispari.",
-                "I numeri dispari raggiungibili sono $4048 / 2 = 2024$."
+                "I numeri dispari raggiungibili sono $4048 / 2 = 2024$.",
+                "<strong>Metodo generale:</strong> guarda cosa fa ogni salto alla parità: il primo salto ($\\pm 1$) rende il numero dispari, tutti i salti successivi sono pari e non cambiano la parità. Quindi arrivi solo su numeri dispari: conta i dispari dell'intervallo. <em>Per approfondire: ragionamento sulla parità.</em>"
             ],
             answer: "2024"
         },
@@ -199,7 +212,8 @@ window.ALGOSOLVER_EDITIONS["2024"] = {
             steps: [
                 "Mettiamo $A=(0,0)$ e $B=(2136, 2136)$, ottenendo $d(A,B) = 2136 + 2136 = 4272$.",
                 "Poiché $A, B, C$ devono essere <strong>distinti</strong>, mettiamo $C=(1,0)$ subito accanto ad $A$.",
-                "La distanza $d(B,C)$ vale $(2136 - 1) + 2136 = 4271$. Somma totale: $4272 + 4271 = 8543$."
+                "La distanza $d(B,C)$ vale $(2136 - 1) + 2136 = 4271$. Somma totale: $4272 + 4271 = 8543$.",
+                "<strong>Metodo generale:</strong> su una griglia piccola (es. $3 \\times 3$) prova a mano: per allungare il percorso metti $A$ e $B$ agli angoli opposti. Poi $C$ non può coincidere con $A$ o $B$, quindi lo metti subito accanto ad $A$. <em>Per approfondire: si chiama 'distanza di Manhattan'.</em>"
             ],
             answer: "8543"
         },
@@ -213,13 +227,14 @@ window.ALGOSOLVER_EDITIONS["2024"] = {
             problem: "Valerio ora permette a Davide di scegliere l'ordine in cui attraversare i 3 punti A, B, C su una griglia 2136 × 2136 per rendere il percorso il più corto possibile. Qual è la massima lunghezza che Valerio riesce comunque a imporgli?",
             fullText: `<strong>Testo integrale:</strong><br>Valerio ora permette a Davide di scegliere l'ordine in cui attraversare i punti, che lo sceglie in modo che il percorso risultante sia il più corto possibile. <em>Qual è la lunghezza del percorso più lungo che potrebbe dover scegliere Davide su una griglia $2136 \\times 2136$, scegliendo in modo ottimale l'ordine in cui attraversare i punti?</em><br>• <strong>Opzioni:</strong> <code>5340</code> | <code>8543</code> | <code>8544</code> | <code>4272</code> | <code>5696</code>`,
             classification: "Problema Min-Max (Traveling Salesperson Path su 3 punti in metrica $L_1$).",
-            logic: "Nel caso peggiore su quadrato $[0, N]^2$, due punti stanno agli estremi di un lato e il terzo al centro del lato opposto, imponendo un percorso minimo pari a $\\frac{5}{2} N$.",
+            logic: "Davide, potendo scegliere l'ordine, percorre sempre i due collegamenti più corti tra i tre punti (salta il più lungo). Valerio vuole quindi che i tre collegamenti siano il più possibile uguali tra loro: il massimo che riesce a ottenere è $\\frac{8}{3} N$.",
             steps: [
-                "Configurazione peggiore su $[0, N]^2$ con $N = 2136$: $P_1 = (0, 0)$, $P_2 = (0, 2136)$, $P_3 = (2136, 1068)$.",
-                "Distanze: $d(P_1, P_2) = 2136$; $d(P_1, P_3) = 3204$; $d(P_2, P_3) = 3204$.",
-                "Percorso minimo su qualsiasi ordine: $2136 + 3204 = 5340$."
+                "Disposizione di Valerio su $[0, N]^2$ con $N = 2136$ (e $N/3 = 712$): $A = (0, 0)$, $B = (2136, 712)$, $C = (712, 2136)$.",
+                "Distanze: $d(A, B) = 2136 + 712 = 2848$; $d(A, C) = 712 + 2136 = 2848$; $d(B, C) = 1424 + 1424 = 2848$. Sono tutte uguali.",
+                "Davide percorre due collegamenti: $2848 + 2848 = 5696$. Non si può fare meglio: su griglie piccole ($3 \\times 3$, $6 \\times 6$, $9 \\times 9$, $12 \\times 12$), provando tutte le disposizioni, il massimo è sempre $\\frac{8}{3} N$.",
+                "<strong>Metodo generale:</strong> ora Davide salta il collegamento più lungo, quindi a Valerio conviene che i tre collegamenti siano il più possibile uguali. Prova con una griglia $3 \\times 3$ (il massimo è $8$), poi $6 \\times 6$: ottieni sempre $\\frac{8}{3}$ del lato. Applica la regola alla griglia vera."
             ],
-            answer: "5340"
+            answer: "5696"
         },
         {
             id: "7.1",
@@ -235,7 +250,8 @@ window.ALGOSOLVER_EDITIONS["2024"] = {
             steps: [
                 "Costo interno: $120 \\times 9 \\times 1 = 1080$.",
                 "Costo tra Stati: $119 \\times 2 = 238$.",
-                "Spesa totale: $1080 + 238 = 1318$."
+                "Spesa totale: $1080 + 238 = 1318$.",
+                "<strong>Metodo generale:</strong> per collegare tutte le città senza sprecare strade ne servono una in meno rispetto al numero di città (come i rami di un albero). Scegli sempre quelle che costano meno e aggiungi solo i collegamenti necessari. <em>Per approfondire: 'albero di copertura minimo'.</em>"
             ],
             answer: "1318"
         },
@@ -253,7 +269,8 @@ window.ALGOSOLVER_EDITIONS["2024"] = {
             steps: [
                 "Strade interne: $120 \\times 9 \\times 1 = 1080$.",
                 "Strade tra Stati (anello di 120 archi): $120 \\times 2 = 240$.",
-                "Spesa totale: $1080 + 240 = 1320$."
+                "Spesa totale: $1080 + 240 = 1320$.",
+                "<strong>Metodo generale:</strong> con le strade a senso unico non basta un albero: serve un giro che passi per tutte le città e torni al punto di partenza. Conta le strade di quel giro (quelle interne a ogni Stato più quelle che collegano gli Stati) con i rispettivi costi. <em>Per approfondire: 'ciclo hamiltoniano'.</em>"
             ],
             answer: "1320"
         },
@@ -266,22 +283,23 @@ window.ALGOSOLVER_EDITIONS["2024"] = {
             descName: "Simulare i cicli multipli di 2 e 3, propagare il massimo da sinistra e sommare gli scarti",
             problem: "Considera la funzione f(n) che riempie arr con multipli di 2 e poi di 3 (fino a i < n), calcola il massimo prefisso arr[i] = max(arr[i-1], arr[i]) e restituisce sum(i - arr[i]). Cosa restituisce f(8)?",
             fullText: `<strong>Testo integrale e Codice:</strong><br><pre class="mt-2 p-3 rounded-xl bg-slate-900 text-slate-100 font-mono text-xs overflow-x-auto">function f(n: integer) -> integer
-  for i in [1..n] do arr[i] &larr; 0
+  for i in [1..n) do arr[i] &larr; 0
   i &larr; 0; while i &lt; n do arr[i] &larr; i; i &larr; i + 2
   i &larr; 0; while i &lt; n do arr[i] &larr; i; i &larr; i + 3
-  for i in [1..n] do arr[i] &larr; max(arr[i-1], arr[i])
+  for i in [1..n) do arr[i] &larr; max(arr[i-1], arr[i])
   sum &larr; 0
-  for i in [0..n] do sum &larr; sum + i - arr[i]
+  for i in [0..n) do sum &larr; sum + i - arr[i]
   return sum
 end function</pre><br><em>Cosa viene restituito da <code>f(8)</code>?</em><br>• <strong>Opzioni:</strong> <code>4</code> | <code>8</code> | <code>3</code> | <code>28</code> | <code>1</code>`,
             classification: "Analisi esatta di funzione su array con massimi prefissi.",
-            logic: "Tracciamo i valori di <code>arr[0..n]</code> dopo i cicli di marcatura dei multipli ($i < n$) e dopo il massimo prefisso.",
+            logic: "Tracciamo i valori di <code>arr[0..n-1]</code> dopo i cicli di marcatura dei multipli ($i < n$) e dopo il massimo prefisso. Nota: le notazioni <code>[1..n)</code> e <code>[0..n)</code> escludono $n$ (l'ultimo indice è $n-1$).",
             steps: [
-                "Dopo i cicli multipli ($i < 8$): <code>arr[0..8] = [0, 0, 2, 3, 4, 0, 6, 0, 0]</code>.",
-                "Dopo il massimo prefisso: <code>arr[0..8] = [0, 0, 2, 3, 4, 4, 6, 6, 6]</code>.",
-                "Differenze $i - \\text{arr}[i]$: $(0-0)+(1-0)+(2-2)+(3-3)+(4-4)+(5-4)+(6-6)+(7-6)+(8-6) = 1 + 1 + 2 = 4$."
+                "Dopo i cicli multipli ($i < 8$): <code>arr[0..7] = [0, 0, 2, 3, 4, 0, 6, 0]</code>.",
+                "Dopo il massimo prefisso: <code>arr[0..7] = [0, 0, 2, 3, 4, 4, 6, 6]</code>.",
+                "Differenze $i - \\text{arr}[i]$: $(0-0)+(1-0)+(2-2)+(3-3)+(4-4)+(5-4)+(6-6)+(7-6) = 1 + 1 + 1 = 3$.",
+                "<strong>Metodo generale:</strong> non cercare formule: esegui il codice a mano con $n$ piccolo, scrivendo in una riga i valori dell'array dopo ogni ciclo. Fai attenzione agli estremi dei cicli (dove partono e dove si fermano)."
             ],
-            answer: "4"
+            answer: "3"
         },
         {
             id: "8.2",
@@ -295,8 +313,9 @@ end function</pre><br><em>Cosa viene restituito da <code>f(8)</code>?</em><br>�
             classification: "Periodicità aritmetica modulo $\\text{mcm}(2, 3) = 6$.",
             logic: "In ogni blocco di $6$ numeri consecutivi $[6k .. 6k+5]$, solo gli indici $6k+1$ e $6k+5$ non sono multipli né di $2$ né di $3$ ($+1$ ciascuno, $+2$ per blocco).",
             steps: [
-                "$690$ è divisibile per $6$: ci sono $690 / 6 = 115$ blocchi completi $[0..689]$.",
-                "Ogni blocco contribuisce con $+2 \\implies 115 \\times 2 = 230$."
+                "Gli indici sono $0, \\dots, 689$ (il ciclo si ferma prima di $n$). $690$ è divisibile per $6$: ci sono $690 / 6 = 115$ blocchi completi.",
+                "Ogni blocco contribuisce con $+2 \\implies 115 \\times 2 = 230$.",
+                "<strong>Metodo generale:</strong> esegui a mano il caso piccolo, poi guarda se i risultati si ripetono a gruppi (qui gruppi di $6$ numeri). Se il comportamento si ripete, conta i gruppi e moltiplica per quanto vale ciascuno, aggiungendo il resto finale. <em>Per approfondire: ricerca di una 'periodicità'.</em>"
             ],
             answer: "230"
         },
@@ -320,7 +339,8 @@ end function</pre><br><em>Che valore viene restituito da <code>conta([3, 4, 1, 6
             logic: "La somma restituita equivale sempre a $(a[n-1] - a[0]) + E$, dove $E$ è il numero di coppie adiacenti uguali.",
             steps: [
                 "$a[9] - a[0] = 0 - 3 = -3$.",
-                "Ci sono $2$ coppie adiacenti uguali (<code>1 == 1</code> e <code>1 == 1</code>) $\\implies E = 2$. Risultato: $-3 + 2 = -1$."
+                "Ci sono $2$ coppie adiacenti uguali (<code>1 == 1</code> e <code>1 == 1</code>) $\\implies E = 2$. Risultato: $-3 + 2 = -1$.",
+                "<strong>Metodo generale:</strong> scrivi la somma per 4 o 5 numeri: ogni numero compare una volta con il segno più e una con il segno meno, quindi quasi tutto si annulla e restano solo l'inizio, la fine e i casi speciali. <em>Per approfondire: 'somma telescopica'.</em>"
             ],
             answer: "-1"
         },
@@ -337,7 +357,8 @@ end function</pre><br><em>Che valore viene restituito da <code>conta([3, 4, 1, 6
             logic: "Con cifre in $[0, 9]$ su $n = 11$ elementi ($10$ coppie adiacenti), il minimo è $(0 - 9) + 0 = -9$ e il massimo è $(9 - 0) + 9 = 18$.",
             steps: [
                 "Minimo: $-9$; Massimo: $+18$.",
-                "Tutti gli interi compresi sono realizzabili: $18 - (-9) + 1 = 28$ valori distinti."
+                "Tutti gli interi compresi sono realizzabili: $18 - (-9) + 1 = 28$ valori distinti.",
+                "<strong>Metodo generale:</strong> chiediti qual è il valore più piccolo e quello più grande che la funzione può restituire. Se tutti i valori in mezzo sono raggiungibili, il numero di valori distinti è il più grande meno il più piccolo, più uno."
             ],
             answer: "28"
         },
@@ -363,7 +384,8 @@ end function</pre><br><em>Che valore viene restituito da <code>calcola(8, 12)</c
             logic: "Poiché non c'è alcuna condizione sul resto dentro il ciclo <code>while j > 1</code>, <code>a[i]</code> diventa $1$ per qualunque $i > 1$.",
             steps: [
                 "Nell'intervallo $[8, 12]$ ci sono $5$ numeri ($8, 9, 10, 11, 12$), tutti $> 1$.",
-                "La somma finale è $5$."
+                "La somma finale è $5$.",
+                "<strong>Metodo generale:</strong> non fidarti dei nomi delle variabili: leggi cosa fa davvero il ciclo con un caso piccolo. Se a ogni giro il risultato diventa sempre lo stesso valore, il codice è molto più semplice di quanto sembri."
             ],
             answer: "5"
         },
@@ -380,7 +402,8 @@ end function</pre><br><em>Che valore viene restituito da <code>calcola(8, 12)</c
             logic: "Ogni elemento maggiore di $1$ contribuisce con $+1$ alla somma: nell'intervallo chiuso $[l, r]$ ci sono esattamente $r - l + 1$ interi.",
             steps: [
                 "Tutti gli interi in $[512, 836]$ sono maggiori di $1$.",
-                "Cardinalità dell'intervallo chiuso: $836 - 512 + 1 = 325$."
+                "Cardinalità dell'intervallo chiuso: $836 - 512 + 1 = 325$.",
+                "<strong>Metodo generale:</strong> dopo aver capito cosa succede con pochi numeri, chiediti quanti numeri dell'intervallo si comportano allo stesso modo. Con $l$ e $r$ estremi inclusi, i numeri sono $r - l + 1$."
             ],
             answer: "325"
         }

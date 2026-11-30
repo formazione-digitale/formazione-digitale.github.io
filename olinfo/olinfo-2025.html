@@ -36,6 +36,13 @@
     <script src="questions-2025.js"></script>
 	<script src="svg-2025.js"></script>
 	
+    <!-- Configurazione MathJax: deve precedere il caricamento della libreria. Senza di essa le formule $...$ restano testo grezzo. Identica a olinfo-2024.html -->
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] },
+            chtml: { displayAlign: 'left', scale: 1 }
+        };
+    </script>
     <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 selection:bg-indigo-500 selection:text-white">
@@ -63,6 +70,10 @@
                         <a href="olinfo-2024.html" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:hover:bg-emerald-900/70 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 transition-colors">
                             <i class="fa-solid fa-arrow-left text-[10px]"></i>
                             <span>Edizione 2024</span>
+                        </a>
+                        <a href="olinfo-2023.html" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-50 hover:bg-sky-100 text-sky-700 dark:bg-sky-950/70 dark:hover:bg-sky-900/70 dark:text-sky-300 border border-sky-200 dark:border-sky-800 transition-colors">
+                            <i class="fa-solid fa-arrow-left text-[10px]"></i>
+                            <span>Edizione 2023</span>
                         </a>
                     </h1>
                     <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">Archivio Dinamico & Analisi Algoritmica (OIS / Fibonacci 2025)</p>
@@ -270,7 +281,7 @@
                                 <i class="fa-solid fa-robot"></i>
                             </div>
                             <div>
-                                <h3 class="font-bold text-base">Simulatore Robot Tuttofare (Q8.1 & Q8.2)</h3>
+                                <h3 class="font-bold text-base">Simulatore Robot Tuttofare (Q9.1 & Q9.2)</h3>
                                 <p class="text-xs text-slate-500 dark:text-slate-400">Verifica il comportamento del robot nelle stanze</p>
                             </div>
                         </div>
@@ -278,10 +289,10 @@
                     </div>
                     <div class="flex flex-wrap gap-2">
                         <button onclick="runRobotSim('8.1')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition-colors">
-                            Simula Codice Q8.1
+                            Simula Codice Q9.1
                         </button>
                         <button onclick="runRobotSim('8.2')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition-colors">
-                            Simula Soluzione Ottima Q8.2
+                            Simula Soluzione Ottima Q9.2
                         </button>
                     </div>
                     <div id="robot-sim-output" class="p-4 rounded-xl bg-slate-950 text-slate-100 font-mono text-xs space-y-1.5 border border-slate-800 min-h-[165px]">
@@ -297,8 +308,8 @@
                                 <i class="fa-solid fa-microchip"></i>
                             </div>
                             <div>
-                                <h3 class="font-bold text-base">Calcolatore Bit-Reversal (Q7.1 & Q7.2)</h3>
-                                <p class="text-xs text-slate-500 dark:text-slate-400">Calcola la posizione finale dopo l'inversione dei bit</p>
+                                <h3 class="font-bold text-base">Calcolatore Codice Segreto (Q7.1 & Q7.2)</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">Calcola il numero che finisce in array[idx] al termine del procedimento</p>
                             </div>
                         </div>
                         <span class="px-2.5 py-1 rounded-lg text-xs font-mono bg-violet-500/10 text-violet-400">O(log N)</span>
@@ -313,8 +324,8 @@
                             </select>
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Valore / Posizione (1-based)</label>
-                            <input type="number" id="sim-bit-val" value="576" min="1" max="1024" oninput="runBitReversalSim()" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 font-mono">
+                            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Indice idx (0-based)</label>
+                            <input type="number" id="sim-bit-val" value="556" min="0" max="1023" oninput="runBitReversalSim()" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 font-mono">
                         </div>
                     </div>
                     <div id="bit-sim-output" class="p-4 rounded-xl bg-slate-950 text-slate-100 font-mono text-xs space-y-2 border border-slate-800"></div>
@@ -327,7 +338,7 @@
                             <i class="fa-solid fa-layer-group"></i>
                         </div>
                         <div>
-                            <h3 class="font-bold text-base">Bilanciamento Pile di Libri (Q3.1 & Q3.2)</h3>
+                            <h3 class="font-bold text-base">Bilanciamento Pile di Libri (Q5.1 & Q5.2)</h3>
                             <p class="text-xs text-slate-500 dark:text-slate-400">Confronto tra sola aggiunta e spostamento+aggiunta</p>
                         </div>
                     </div>
@@ -345,7 +356,7 @@
                             <i class="fa-solid fa-door-open"></i>
                         </div>
                         <div>
-                            <h3 class="font-bold text-base">WallMars: Test Lineare vs Sensore (Q6.1 & Q6.2)</h3>
+                            <h3 class="font-bold text-base">WallMars: Test Lineare vs Sensore (Q4.1 & Q4.2)</h3>
                             <p class="text-xs text-slate-500 dark:text-slate-400">Calcola i test necessari nel caso peggiore per N porte</p>
                         </div>
                     </div>
@@ -430,14 +441,14 @@
             if (!out) return;
             if (mode === '8.1') {
                 out.innerHTML = `
-                    <div class="text-amber-400 font-bold">[Simulazione Codice Q8.1]</div>
+                    <div class="text-amber-400 font-bold">[Simulazione Codice Q9.1]</div>
                     <div>1. Stanza A (Luce OFF, Chiusa) -> Accende A, apre porta, avanza in B.</div>
                     <div>2. Stanza B (Luce ON, Chiusa) -> Apre porta, avanza in C.</div>
                     <div>3. Stanza C (Luce ON, Aperta) -> Avanza in D.</div>
                     <div class="text-rose-400 font-bold">4. Stanza D -> Esce dal ciclo lasciando luce spenta.</div>`;
             } else {
                 out.innerHTML = `
-                    <div class="text-emerald-400 font-bold">[Simulazione Ottima Q8.2]</div>
+                    <div class="text-emerald-400 font-bold">[Simulazione Ottima Q9.2]</div>
                     <div>Ciclo su ogni stanza: Apri porta -> Avanza -> Chiudi porta alle spalle -> Se buio accendi luce.</div>
                     <div class="text-sky-400">Risultato garantito: Tutte le stanze illuminate e tutte le porte chiuse!</div>`;
             }
@@ -450,15 +461,19 @@
             if (!tEl || !valEl || !out) return;
             const t = parseInt(tEl.value, 10) || 1024;
             const k = Math.round(Math.log2(t));
-            const val = Math.max(1, Math.min(t, parseInt(valEl.value, 10) || 1));
-            const idx0 = val - 1;
-            const bin = idx0.toString(2).padStart(k, '0');
-            const revBin = bin.split('').reverse().join('');
-            const revIdx0 = parseInt(revBin, 2);
+            // L'indice è quello del testo (0-based): array[idx] con idx in [0, t-1]
+            const idx = Math.max(0, Math.min(t - 1, parseInt(valEl.value, 10) || 0));
+            // Maschera: la cifra in posizione p (da sinistra, p = 1..k) viene rovesciata p volte -> vale 1 se p è dispari
+            let maskBin = '';
+            for (let p = 1; p <= k; p++) maskBin += (p % 2 === 1) ? '1' : '0';
+            const mask = parseInt(maskBin, 2);
+            const bin = idx.toString(2).padStart(k, '0');
+            const res = idx ^ mask;
+            const resBin = res.toString(2).padStart(k, '0');
             out.innerHTML = `
-                <div>Indice 0-based: <span class="text-sky-400">${idx0}</span> -> Binario (${k} bit): <span class="text-amber-400">${bin}</span></div>
-                <div>Bit invertiti: <span class="text-violet-400">${revBin}</span> -> Indice finale 0-based: <span class="text-sky-400">${revIdx0}</span></div>
-                <div class="pt-1 border-t border-slate-800 text-emerald-400 font-bold">Posizione finale (1-based) = ${revIdx0 + 1}</div>`;
+                <div>Indice: <span class="text-sky-400">${idx}</span> -> Binario (${k} cifre): <span class="text-amber-400">${bin}</span></div>
+                <div>Cifre rovesciate (maschera ${maskBin} = ${mask}): <span class="text-violet-400">${resBin}</span></div>
+                <div class="pt-1 border-t border-slate-800 text-emerald-400 font-bold">array[${idx}] = ${res}</div>`;
         }
 
         function runPilesSim() {
@@ -479,8 +494,8 @@
             const movesAbove = arr.filter(x => x > targetH).reduce((acc, x) => acc + (x - targetH), 0);
             out.innerHTML = `
                 <div>Somma = ${sum}, Pile = ${n}, Max = ${maxH}, Altezza target = ${targetH}</div>
-                <div class="text-amber-400">Q3.1 (Solo aggiunta fino a ${maxH}): <span class="font-bold">${movesOnlyAdd} mosse</span></div>
-                <div class="text-emerald-400">Q3.2 (Spostamento + aggiunta fino a ${targetH}): <span class="font-bold">${movesAbove + addsNeeded} mosse</span></div>`;
+                <div class="text-amber-400">Q5.1 (Solo aggiunta fino a ${maxH}): <span class="font-bold">${movesOnlyAdd} mosse</span></div>
+                <div class="text-emerald-400">Q5.2 (Spostamento + aggiunta fino a ${targetH}): <span class="font-bold">${movesAbove + addsNeeded} mosse</span></div>`;
         }
 
         function runDoorsSim() {
@@ -490,15 +505,15 @@
             const n = Math.max(2, parseInt(inp.value, 10) || 128);
             out.innerHTML = `
                 <div>Numero porte N = <span class="text-sky-400">${n}</span></div>
-                <div class="text-amber-400">Q6.1 (Test singolo lineare, caso peggiore): <span class="font-bold">${n - 1} controlli</span></div>
-                <div class="text-emerald-400">Q6.2 (Sensore cumulativo / Ricerca binaria): <span class="font-bold">${Math.ceil(Math.log2(n))} controlli</span></div>`;
+                <div class="text-amber-400">Q4.1 (Test singolo lineare, caso peggiore): <span class="font-bold">${n - 1} controlli</span></div>
+                <div class="text-emerald-400">Q4.2 (Sensore cumulativo / Ricerca binaria): <span class="font-bold">${Math.ceil(Math.log2(n))} controlli</span></div>`;
         }
 
         window.addEventListener('DOMContentLoaded', () => {
 			const ed2025 = window.ALGOSOLVER_EDITIONS?.["2025"] || {};
 			AlgoEngine.init({
 				year: '2025',
-				storageKey: ed2025.storageKey || 'algosolver_questions_2025_v6',
+				storageKey: ed2025.storageKey || 'algosolver_questions_2025_v8',
 				accent: 'indigo',
 				initialQuestions: ed2025.questions || [],
 				onLabOpen: () => {

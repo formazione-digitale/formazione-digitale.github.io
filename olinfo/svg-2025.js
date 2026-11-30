@@ -509,7 +509,8 @@
             <rect x="14" y="128" width="652" height="14" rx="4" fill="#bbf7d0" stroke="#16a34a" stroke-width="1.5"/>
             ${(() => {
                 const lit = new Set([1, 2, 4, 8, 9, 10]);
-                const openDoors = new Set([2, 4, 7, 8, 10]);
+                // Porte CHIUSE (lastra verticale sul bordo): quelle dopo le stanze 2, 4, 7, 8, 10. Le altre sono aperte (ante girate).
+                const closedDoors = new Set([2, 4, 7, 8, 10]);
                 let html = "";
                 for (let s = 1; s <= 10; s++) {
                     const x = 20 + (s - 1) * 63;
@@ -530,7 +531,7 @@
                     </g>`;
                 for (let s = 1; s <= 10; s++) {
                     const bx = 20 + s * 63;
-                    if (openDoors.has(s)) {
+                    if (closedDoors.has(s)) {
                         html += `<polygon points="${bx},88 ${bx + 10},82 ${bx + 10},138 ${bx},144" fill="#b91c1c" stroke="#450a0a" stroke-width="1.2"/>`;
                         html += `<circle cx="${bx + 2}" cy="116" r="1.8" fill="#facc15"/>`;
                     } else {
@@ -701,7 +702,7 @@
 
         ed.questions.forEach(applySvgBlock);
 
-        const key = ed.storageKey || "algosolver_questions_2025_v7";
+        const key = ed.storageKey || "algosolver_questions_2025_v8";
         try {
             const raw = localStorage.getItem(key);
             if (raw) {

@@ -132,13 +132,15 @@
     const G0 = [[0,1,1,0],[0,0,0,0],[0,0,1,0],[1,1,1,1]];
     const G_R3 = [[0,1,1,0],[0,0,0,0],[1,1,0,1],[1,1,1,1]];
     const CAND_GRIDS = [
-        { label: "1", m: [[1,1,1,1],[1,0,0,1],[1,0,1,0],[1,1,0,1]] },
+        // Matrici lette dai pixel dello screenshot originale (1 = nero, 0 = bianco).
+        // Nota: nell'originale la griglia 6 è identica alla 3 e alla griglia iniziale.
+        { label: "1", m: [[1,1,1,1],[1,0,0,1],[0,1,0,0],[1,0,0,1]] },
         { label: "2", m: [[1,0,0,0],[0,0,1,1],[0,1,0,1],[1,1,1,1]] },
         { label: "3", m: [[0,1,1,0],[0,0,0,0],[0,0,1,0],[1,1,1,1]] },
         { label: "4", m: [[0,1,1,0],[1,1,1,1],[1,1,0,1],[1,1,1,1]] },
-        { label: "5", m: [[1,0,1,0],[1,1,1,0],[0,0,0,1],[1,1,0,1]] },
-        { label: "6", m: [[0,1,1,0],[0,0,0,0],[1,1,0,1],[1,1,1,1]] },
-        { label: "7", m: [[1,0,1,0],[1,1,1,0],[1,0,1,0],[0,1,0,0]] }
+        { label: "5", m: [[1,0,1,1],[1,1,1,0],[0,0,0,1],[1,1,0,1]] },
+        { label: "6", m: [[0,1,1,0],[0,0,0,0],[0,0,1,0],[1,1,1,1]] },
+        { label: "7", m: [[1,0,1,0],[1,1,1,1],[1,0,1,0],[0,1,0,0]] }
     ];
 
     const SVG_4_1 = wrapSVG("Griglia Magica 4×4 — Stato Iniziale, Esempio Riga 3 e 7 Griglie Candidate", `
@@ -177,7 +179,9 @@
             <!-- Strade inter-statali rosse tratteggiate (costo 2) -->
             <line x1="145" y1="74" x2="495" y2="76" stroke="#dc2626" stroke-width="3" stroke-dasharray="3,6" stroke-linecap="round"/>
             <line x1="92" y1="176" x2="282" y2="160" stroke="#dc2626" stroke-width="3" stroke-dasharray="3,6" stroke-linecap="round"/>
-            <line x1="92" y1="174" x2="495" y2="79" stroke="#dc2626" stroke-width="3" stroke-dasharray="3,6" stroke-linecap="round"/>
+            <!-- Nell'originale ci sono 4 strade rosse (costo 2): la città grigia in basso si collega alla città blu in alto, che a sua volta va alla città verde in alto -->
+            <line x1="92" y1="174" x2="334" y2="130" stroke="#dc2626" stroke-width="3" stroke-dasharray="3,6" stroke-linecap="round"/>
+            <line x1="356" y1="122" x2="495" y2="79" stroke="#dc2626" stroke-width="3" stroke-dasharray="3,6" stroke-linecap="round"/>
             ${drawHouse(145, 74, "#65a30d", "#365314")}
             ${drawHouse(82, 176, "#65a30d", "#365314")}
             ${drawHouse(295, 160, "#1d4ed8", "#1e3a8a")}
@@ -249,7 +253,7 @@
 
         ed.questions.forEach(applySvgBlock);
 
-        const key = ed.storageKey || "algosolver_questions_2024_v4";
+        const key = ed.storageKey || "algosolver_questions_2024_v5";
         try {
             const raw = localStorage.getItem(key);
             if (raw) {
