@@ -155,7 +155,7 @@
     .box-info { background: rgba(86,207,178,0.08); border-color: var(--prog-accent2); }
     .box-warn { background: rgba(249,160,63,0.08); border-color: var(--prog-accent3); }
     .box-tip  { background: rgba(124,92,252,0.08); border-color: var(--prog-accent); }
-    .box strong { display: block; margin-bottom: 0.35rem; font-size: 0.8rem; letter-spacing: 0.05em; text-transform: uppercase; opacity: 0.8; }
+    .box > strong:first-child { display: block; margin-bottom: 0.35rem; font-size: 0.8rem; letter-spacing: 0.05em; text-transform: uppercase; opacity: 0.8; }
 
     /* ── CODICE ── */
     .code-block { background: var(--prog-code-bg); border: 1px solid var(--prog-border); border-radius: 8px; margin: 1.5rem 0; overflow: hidden; }
@@ -180,7 +180,7 @@
     .complexity-table tr:last-child td { border-bottom: none; }
     .complexity-table tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
     .o-good { color: var(--prog-accent2); font-family: 'Space Mono', monospace; font-weight: 700; }
-    .o-mid  { color: var(--prog-accent3); font-family: 'Space Mono', monospace; font-weight: 700; }
+    
     .o-bad  { color: var(--prog-red);     font-family: 'Space Mono', monospace; font-weight: 700; }
 
     /* ════════════════════════════════════════════════════

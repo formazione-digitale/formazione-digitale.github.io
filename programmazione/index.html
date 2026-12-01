@@ -346,7 +346,7 @@
       background: var(--hub-surface);
       border: 1px solid var(--hub-border);
       border-radius: 12px; overflow: hidden;
-      height: 580px; position: relative;
+      height: 640px; position: relative;
     }
     #hub-map-svg { width: 100%; height: 100%; }
 
@@ -752,13 +752,16 @@
     const svg       = d3.select('#hub-map-svg');
     const tooltip   = document.getElementById('hub-tooltip');
     const W = container.clientWidth  || 900;
+    /* schermi stretti: nodi e distanze ridotti per restare nel riquadro */
+    const compact = W < 600;
+    const R_HUB = compact ? 34 : 44, R_NODE = compact ? 26 : 34;
     const H = container.clientHeight || 480;
 
     svg.selectAll('*').remove();
 
     /* nodo centrale hub — ancorato al centro, non si muove */
     const nodes = [
-      { id: '__hub__', label: 'Programmazione\nC++', type: 'hub', r: 36,
+      { id: '__hub__', label: 'Programmazione\nC++', type: 'hub', r: R_HUB,
         x: W / 2, y: H / 2, fx: W / 2, fy: H / 2 },
       ...risorse.map(r => ({
         id:    r.path,
@@ -770,7 +773,7 @@
         /* numero del passo nel percorso consigliato: order + 1 */
         num:   (typeof r.order === 'number') ? r.order + 1 : null,
         type:  'risorsa',
-        r:     28,
+        r:     R_NODE,
         /* posizione iniziale vicino al centro per convergenza più rapida */
         x: W / 2 + (Math.random() - 0.5) * 80,
         y: H / 2 + (Math.random() - 0.5) * 80
@@ -784,10 +787,10 @@
 
     /* simulazione */
     const sim = d3.forceSimulation(nodes)
-      .force('link',   d3.forceLink(links).id(d => d.id).distance(140).strength(0.8))
-      .force('charge', d3.forceManyBody().strength(-320))
+      .force('link',   d3.forceLink(links).id(d => d.id).distance(compact ? 110 : 175).strength(0.8))
+      .force('charge', d3.forceManyBody().strength(compact ? -200 : -420))
       .force('center', d3.forceCenter(W / 2, H / 2))
-      .force('collide', d3.forceCollide(d => d.r + 18));
+      .force('collide', d3.forceCollide(d => d.r + (compact ? 14 : 30)));
 
     const g = svg.append('g');
 
@@ -850,12 +853,12 @@
     /* pallino con il numero del passo (in alto a sinistra del nodo) */
     const numbered = node.filter(d => d.type === 'risorsa' && d.num !== null);
     numbered.append('circle')
-      .attr('cx', d => -d.r * 0.72).attr('cy', d => -d.r * 0.72).attr('r', 10)
+      .attr('cx', d => -d.r * 0.72).attr('cy', d => -d.r * 0.72).attr('r', 12)
       .attr('fill', '#7c5cfc').attr('stroke', '#1a1d27').attr('stroke-width', 2);
     numbered.append('text')
       .attr('x', d => -d.r * 0.72).attr('y', d => -d.r * 0.72)
       .attr('text-anchor', 'middle').attr('dy', '0.35em')
-      .attr('fill', '#fff').attr('font-size', '0.62rem').attr('font-weight', '700')
+      .attr('fill', '#fff').attr('font-size', '0.74rem').attr('font-weight', '700')
       .attr('font-family', 'Sora, sans-serif')
       .text(d => d.num);
 
@@ -864,7 +867,7 @@
       .append('text')
       .attr('text-anchor', 'middle')
       .attr('dy', '-0.2em')
-      .attr('font-size', '1.2rem')
+      .attr('font-size', '1.45rem')
       .text(d => d.emoji || '📄');
 
     /* testo nodi */
@@ -872,7 +875,7 @@
       .attr('text-anchor', 'middle')
       .attr('dy', d => d.type === 'hub' ? '0.35em' : '1.6em')
       .attr('fill', '#d4d8f0')
-      .attr('font-size', d => d.type === 'hub' ? '0.72rem' : '0.65rem')
+      .attr('font-size', d => d.type === 'hub' ? '0.85rem' : '0.78rem')
       .attr('font-weight', d => d.type === 'hub' ? '700' : '500')
       .attr('font-family', 'Sora, sans-serif')
       .each(function(d) {
@@ -894,6 +897,11 @@
 
     /* tick */
     sim.on('tick', () => {
+      /* i nodi restano dentro il riquadro (margine per l'etichetta) */
+      nodes.forEach(d => {
+        d.x = Math.max(d.r + 40, Math.min(W - d.r - 40, d.x));
+        d.y = Math.max(d.r + 6,  Math.min(H - d.r - 22, d.y));
+      });
       link
         .attr('x1', d => d.source.x).attr('y1', d => d.source.y)
         .attr('x2', d => d.target.x).attr('y2', d => d.target.y);

@@ -197,7 +197,7 @@
     .box-warn { background: rgba(249,160,63,0.08);  border-color: var(--prog-accent3); }
     .box-tip  { background: rgba(124,92,252,0.08);  border-color: var(--prog-accent);  }
     /* Titolo del box in maiuscoletto, corpo con <b> per non attivare display:block */
-    .box strong { display: block; margin-bottom: 0.35rem; font-size: 0.8rem; letter-spacing: 0.05em; text-transform: uppercase; opacity: 0.8; }
+    .box > strong:first-child { display: block; margin-bottom: 0.35rem; font-size: 0.8rem; letter-spacing: 0.05em; text-transform: uppercase; opacity: 0.8; }
 
     /* ── PIPELINE STEP (ciclo-wrap riusato dal template) ── */
     .cycle-wrap {
@@ -270,10 +270,6 @@
     .page-nav a:hover { background: rgba(124,92,252,.15); border-color: var(--prog-accent); }
     .header-deco-svg { position: absolute; right: 1.5rem; top: 50%; transform: translateY(-50%); opacity: .4; pointer-events: none; }
     @media(max-width:780px) { .header-deco-svg { display: none; } }
-
-    /* ════════════════════════════════════════════════════════
-       COMPONENTI LOCALI — non presenti nel template base
-    ════════════════════════════════════════════════════════ */
 
     /* ── GRIGLIA DI CONCETTI (4 proprietà dell'algoritmo) ── */
     .concept-grid {

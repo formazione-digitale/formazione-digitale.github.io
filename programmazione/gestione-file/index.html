@@ -206,7 +206,7 @@
     .box-info { background: rgba(86,207,178,0.08); border-color: var(--prog-accent2); }
     .box-warn { background: rgba(249,160,63,0.08);  border-color: var(--prog-accent3); }
     .box-tip  { background: rgba(124,92,252,0.08);  border-color: var(--prog-accent); }
-    .box strong { display: block; margin-bottom: 0.35rem; font-size: 0.8rem; letter-spacing: 0.05em; text-transform: uppercase; opacity: 0.8; }
+    .box > strong:first-child { display: block; margin-bottom: 0.35rem; font-size: 0.8rem; letter-spacing: 0.05em; text-transform: uppercase; opacity: 0.8; }
 
     /* ── BLOCCO CODICE ── */
     .code-block {
@@ -239,141 +239,6 @@
     .st { color: var(--kw-string); }
     .pp { color: #ff9f43; }
 
-    /* ── TABELLA COMPLESSITÀ ── */
-    .complexity-table {
-      width: 100%; border-collapse: collapse;
-      margin: 1.25rem 0; font-size: 0.88rem;
-      border-radius: 8px; overflow: hidden;
-      border: 1px solid var(--prog-border);
-    }
-    .complexity-table th {
-      background: var(--prog-card); color: var(--prog-accent);
-      padding: 0.65rem 1rem; text-align: left;
-      font-family: 'Space Mono', monospace; font-size: 0.75rem;
-      letter-spacing: 0.05em; text-transform: uppercase;
-      border-bottom: 2px solid var(--prog-border);
-    }
-    .complexity-table td { padding: 0.6rem 1rem; border-bottom: 1px solid var(--prog-border); vertical-align: middle; }
-    .complexity-table tr:last-child td { border-bottom: none; }
-    .complexity-table tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
-    .o-good { color: var(--prog-accent2); font-family: 'Space Mono', monospace; font-weight: 700; }
-    .o-mid  { color: var(--prog-accent3); font-family: 'Space Mono', monospace; font-weight: 700; }
-    .o-bad  { color: var(--prog-red);     font-family: 'Space Mono', monospace; font-weight: 700; }
-
-    /* ════════════════════════════════════════════════════════
-       VISUALIZZATORE — componente riutilizzabile
-       Ogni istanza è un .viz-section con data-viz-id univoco
-    ════════════════════════════════════════════════════════ */
-    .viz-section {
-      background: var(--prog-surface);
-      border: 1px solid var(--prog-border);
-      border-radius: 12px; overflow: hidden; margin: 2rem 0;
-    }
-    .viz-toolbar {
-      display: flex; align-items: center; gap: 0.75rem;
-      padding: 0.75rem 1.25rem;
-      background: var(--prog-card);
-      border-bottom: 1px solid var(--prog-border);
-      flex-wrap: wrap;
-    }
-    .viz-btn {
-      display: inline-flex; align-items: center; gap: 5px;
-      padding: 6px 14px; border-radius: 6px;
-      border: 1px solid var(--prog-border);
-      background: var(--prog-surface); color: var(--prog-text);
-      font-family: 'Sora', sans-serif; font-size: 0.82rem;
-      font-weight: 500; cursor: pointer; transition: all 0.18s;
-    }
-    .viz-btn:hover { border-color: var(--prog-accent); color: var(--prog-accent); }
-    .viz-btn:disabled { opacity: 0.35; cursor: not-allowed; }
-    .viz-btn.primary { background: var(--prog-accent); border-color: var(--prog-accent); color: white; }
-    .viz-btn.primary:hover { background: #6a4ee0; }
-    .viz-style-tabs { display: flex; gap: 0.5rem; align-items: center; }
-    .viz-style-btn {
-      padding: 4px 12px; border-radius: 20px;
-      border: 1px solid var(--prog-border);
-      background: transparent; color: var(--prog-muted);
-      font-family: 'Sora', sans-serif; font-size: 0.78rem;
-      cursor: pointer; transition: all 0.18s;
-    }
-    .viz-style-btn.active { background: var(--prog-accent); color: white; border-color: var(--prog-accent); }
-    .viz-speed {
-      display: flex; align-items: center; gap: 0.5rem;
-      margin-left: auto; font-size: 0.78rem; color: var(--prog-muted);
-    }
-    .viz-speed input[type=range] { width: 80px; accent-color: var(--prog-accent); }
-
-    /* Canvas */
-    .viz-canvas {
-      min-height: 260px; padding: 1.5rem 1.5rem 2rem;
-      display: flex; align-items: flex-end;
-      justify-content: center; gap: 5px; position: relative;
-    }
-    .viz-canvas.blocks-mode { align-items: center; }
-
-    /* Barre */
-    .bar-wrap {
-      display: flex; align-items: flex-end; justify-content: center;
-      gap: 4px; width: 100%; height: 240px;   /* AUMENTATE da 160 a 240 */
-    }
-    .bar {
-      flex: 1; max-width: 48px;
-      border-radius: 4px 4px 0 0;
-      background: var(--prog-accent);
-      transition: height 0.28s cubic-bezier(.4,0,.2,1), background 0.18s;
-      position: relative;
-    }
-    .bar .bar-label {
-      position: absolute; bottom: -22px; left: 50%;
-      transform: translateX(-50%);
-      font-family: 'Space Mono', monospace; font-size: 0.7rem;
-      color: var(--prog-muted);
-    }
-    .bar.comparing { background: var(--prog-accent3); }
-    .bar.swapping  { background: var(--prog-red); }
-    .bar.sorted    { background: var(--prog-accent2); }
-    .bar.pivot     { background: #f0c040; }
-
-    /* Blocchi numerici */
-    .blocks-wrap {
-      display: flex; align-items: center; justify-content: center;
-      flex-wrap: wrap; gap: 8px; width: 100%; padding: 1rem 0;
-    }
-    .num-block {
-      width: 52px; height: 52px; border-radius: 8px;
-      border: 2px solid var(--prog-border);
-      background: var(--prog-card);
-      display: flex; align-items: center; justify-content: center;
-      font-family: 'Space Mono', monospace; font-size: 1.1rem;
-      font-weight: 700; color: var(--prog-text);
-      transition: all 0.28s cubic-bezier(.4,0,.2,1);
-    }
-    .num-block.comparing { border-color: var(--prog-accent3); background: rgba(249,160,63,0.15); color: var(--prog-accent3); transform: translateY(-6px); }
-    .num-block.swapping  { border-color: var(--prog-red);     background: rgba(224,92,92,0.15);  color: var(--prog-red);     transform: translateY(-10px) scale(1.1); }
-    .num-block.sorted    { border-color: var(--prog-accent2); background: rgba(86,207,178,0.12); color: var(--prog-accent2); }
-    .num-block.pivot     { border-color: #f0c040; background: rgba(240,192,64,0.12); color: #f0c040; }
-    .compare-arrow { font-size: 1.2rem; color: var(--prog-accent3); opacity: 0; transition: opacity 0.2s; align-self: center; }
-    .compare-arrow.visible { opacity: 1; }
-
-    /* Status + legenda */
-    .viz-status {
-      padding: 0.75rem 1.25rem;
-      border-top: 1px solid var(--prog-border);
-      display: flex; align-items: center; justify-content: space-between;
-      flex-wrap: wrap; gap: 0.5rem;
-    }
-    .viz-status-msg { font-size: 0.85rem; color: var(--prog-accent2); font-family: 'Space Mono', monospace; }
-    .viz-counters   { display: flex; gap: 1rem; font-size: 0.78rem; color: var(--prog-muted); font-family: 'Space Mono', monospace; }
-    .viz-counters span b { color: var(--prog-text); }
-    .viz-legend {
-      display: flex; flex-wrap: wrap; gap: 0.75rem;
-      padding: 0.6rem 1.25rem;
-      border-top: 1px solid var(--prog-border);
-      background: rgba(0,0,0,0.15);
-    }
-    .legend-item { display: flex; align-items: center; gap: 5px; font-size: 0.75rem; color: var(--prog-muted); }
-    .legend-dot  { width: 10px; height: 10px; border-radius: 2px; }
-
     /* ── FOOTER ── */
     footer {
       text-align: center; padding: 2.5rem 1rem;
@@ -395,19 +260,13 @@
     .back-to-top.visible { opacity: 1; transform: translateY(0); }
 
     /* ── RESPONSIVE ── */
-    @media (max-width: 600px) {
-      .viz-toolbar { gap: 0.4rem; }
-      .viz-speed   { margin-left: 0; width: 100%; }
-      .num-block   { width: 42px; height: 42px; font-size: 0.95rem; }
-    }
-  
+
     .page-nav{display:flex;gap:1rem;align-items:center;margin-top:1rem;font-size:.8rem;flex-wrap:wrap}
     .page-nav a{color:var(--prog-accent);text-decoration:none;border:1px solid rgba(124,92,252,.3);padding:4px 12px;border-radius:20px;transition:all .18s}
     .page-nav a:hover{background:rgba(124,92,252,.15);border-color:var(--prog-accent)}
     .header-deco-svg{position:absolute;right:1.5rem;top:50%;transform:translateY(-50%);opacity:.45;pointer-events:none}
     @media(max-width:780px){.header-deco-svg{display:none}}
-      .footer-nav{margin-bottom:.75rem;font-size:.82rem}
-  
+
     /* ── TABELLA ADT ── */
     .adt-table {
       width: 100%;
@@ -649,7 +508,6 @@
 
     /* ── FOOTER NAV ── */
     .footer-nav { margin-bottom: 0.75rem; font-size: 0.82rem; }
-    .page-nav-sep { color: var(--prog-border); }
 
     /* ── RESPONSIVE — componenti specifici ── */
     @media (max-width: 640px) {
@@ -724,8 +582,8 @@
 
   <div class="box box-info">
     <strong>&#128204; Due categorie di file in C++</strong>
-    <strong style="display:inline;font-size:inherit;letter-spacing:0;text-transform:none;opacity:1">File di testo</strong> &mdash; contenuto leggibile con qualsiasi editor, ogni dato &egrave; convertito in caratteri ASCII. Adatti per log, configurazioni, scambio di dati semplici.<br><br>
-    <strong style="display:inline;font-size:inherit;letter-spacing:0;text-transform:none;opacity:1">File binari</strong> &mdash; contenuto scritto byte per byte, identico alla rappresentazione in memoria. Pi&ugrave; compatti e veloci da leggere/scrivere, non leggibili direttamente. Adatti per struct, array numerici, dati strutturati.
+    <strong>File di testo</strong> &mdash; contenuto leggibile con qualsiasi editor, ogni dato &egrave; convertito in caratteri ASCII. Adatti per log, configurazioni, scambio di dati semplici.<br><br>
+    <strong>File binari</strong> &mdash; contenuto scritto byte per byte, identico alla rappresentazione in memoria. Pi&ugrave; compatti e veloci da leggere/scrivere, non leggibili direttamente. Adatti per struct, array numerici, dati strutturati.
   </div>
 
   <h3>Le tre classi stream</h3>
@@ -975,13 +833,19 @@ cout &lt;&lt; <span class="st">"Dati aggiunti con successo."</span> &lt;&lt; end
 
   <p>Il caso d&apos;uso pi&ugrave; comune in ambito SIA: salvare su file un intero array di struct e rileggerlo in un&apos;altra esecuzione. Ogni struct &egrave; un <strong>record a dimensione fissa</strong>, il che permette l&apos;<strong>accesso diretto</strong> per posizione senza leggere tutto il file.</p>
 
+  <div class="box box-info">
+    <strong>&#128204; Perch&eacute; qui il nome ha lunghezza fissa</strong>
+    Nella pagina <a href="/programmazione/struct-record/" style="color:var(--prog-accent2)">Struct e Record</a> il nome &egrave; una <code>string</code>, che si allunga e si accorcia da sola. Per scrivere un record su file binario, invece, ogni record deve occupare <strong>sempre lo stesso numero di byte</strong>: solo cos&igrave; si pu&ograve; calcolare dove inizia il record numero <em>k</em> e raggiungerlo direttamente. Una <code>string</code> contiene al suo interno un indirizzo di memoria, non i caratteri: scriverla su file salverebbe quell&apos;indirizzo, inutile alla lettura successiva. Per questo qui si usa <code>char nome[30]</code>, a lunghezza fissa &mdash; esattamente come un campo <code>VARCHAR(30)</code> in un database.
+  </div>
+
   <h3>Scrittura e lettura sequenziale</h3>
   <div class="code-block">
     <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; record_base.cpp</span></div>
-    <pre><span class="pp">#include &lt;fstream&gt;</span>
+    <pre><span class="pp">#include &lt;iostream&gt;</span>
+<span class="pp">#include &lt;fstream&gt;</span>
 <span class="kw">using namespace</span> std;
 
-<span class="kw">typedef struct</span> { <span class="tp">int</span> matricola; <span class="tp">char</span> nome[<span class="nm">30</span>]; <span class="tp">float</span> media; } <span class="tp">Studente</span>;
+<span class="kw">struct</span> <span class="tp">Studente</span> { <span class="tp">int</span> matricola; <span class="tp">char</span> nome[<span class="nm">30</span>]; <span class="tp">float</span> media; };
 
 <span class="tp">int</span> <span class="fn">main</span>() {
     <span class="tp">Studente</span> classe[<span class="nm">3</span>] = {
@@ -1015,7 +879,7 @@ cout &lt;&lt; <span class="st">"Dati aggiunti con successo."</span> &lt;&lt; end
 <span class="pp">#include &lt;fstream&gt;</span>
 <span class="kw">using namespace</span> std;
 
-<span class="kw">typedef struct</span> { <span class="tp">int</span> matricola; <span class="tp">char</span> nome[<span class="nm">30</span>]; <span class="tp">float</span> media; } <span class="tp">Studente</span>;
+<span class="kw">struct</span> <span class="tp">Studente</span> { <span class="tp">int</span> matricola; <span class="tp">char</span> nome[<span class="nm">30</span>]; <span class="tp">float</span> media; };
 
 <span class="cm">// legge il record in posizione n (indice base 0)</span>
 <span class="tp">bool</span> <span class="fn">leggiRecord</span>(<span class="tp">ifstream</span>&amp; in, <span class="tp">int</span> n, <span class="tp">Studente</span>&amp; s) {

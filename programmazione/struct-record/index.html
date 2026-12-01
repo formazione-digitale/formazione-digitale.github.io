@@ -60,21 +60,8 @@
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-    body {
-      font-family: 'Sora', sans-serif;
-      background: var(--prog-bg);
-      color: var(--prog-text);
-      line-height: 1.75;
-    }
-
     /* ── HEADER ── */
-    header {
-      background: var(--prog-surface);
-      border-bottom: 3px solid var(--prog-accent);
-      padding: 2.5rem 2rem 2rem;
-      position: relative;
-      overflow: hidden;
-    }
+    
     header::before {
       content: '';
       position: absolute;
@@ -167,11 +154,8 @@
       nav.toc::-webkit-scrollbar { display: none; }
     }
 
-    /* ── LAYOUT ── */
-    main { max-width: 980px; margin: 0 auto; padding: 2.5rem 1.5rem 5rem; }
-
     /* ── SEZIONI ── */
-    section { margin-bottom: 4.5rem; scroll-margin-top: 70px; }
+    
     .section-label {
       font-family: 'Space Mono', monospace;
       font-size: 0.82rem; font-weight: 700;
@@ -179,13 +163,6 @@
       letter-spacing: 0.12em; text-transform: uppercase;
       margin-bottom: 0.5rem;
     }
-    h2 {
-      font-size: 1.65rem; font-weight: 700;
-      color: #ffffff; letter-spacing: -0.02em;
-      border-bottom: 2px solid var(--prog-border);
-      padding-bottom: 0.6rem; margin-bottom: 1.5rem;
-    }
-    h3 { font-size: 1.1rem; font-weight: 600; color: var(--prog-accent2); margin: 2rem 0 0.8rem; }
 
     /* ── PARAGRAFI — leggibilità migliorata ── */
     p {
@@ -197,16 +174,10 @@
     }
 
     /* ── CALLOUT BOX ── */
-    .box {
-      border-radius: 6px; padding: 1rem 1.25rem;
-      margin: 1.25rem 0; font-size: 0.92rem;
-      border-left: 3px solid;
-      line-height: 1.75;
-    }
+    
     .box-info { background: rgba(86,207,178,0.08); border-color: var(--prog-accent2); }
     .box-warn { background: rgba(249,160,63,0.08);  border-color: var(--prog-accent3); }
     .box-tip  { background: rgba(124,92,252,0.08);  border-color: var(--prog-accent); }
-    .box > strong:first-child { display: block; margin-bottom: 0.35rem; font-size: 0.8rem; letter-spacing: 0.05em; text-transform: uppercase; opacity: 0.8; }
 
     /* ── BLOCCO CODICE ── */
     .code-block {
@@ -225,26 +196,9 @@
     .dot-r { background: #e05c5c; }
     .dot-y { background: #f9a03f; }
     .dot-g { background: #56cfb2; }
-    pre {
-      padding: 1.25rem 1.5rem; overflow-x: auto;
-      font-family: 'Space Mono', monospace;
-      font-size: 0.83rem; line-height: 1.65;
-      tab-size: 4; color: var(--prog-text);
-    }
-    .kw { color: var(--kw-keyword); font-weight: 700; }
-    .tp { color: var(--kw-type); }
-    .fn { color: var(--kw-func); }
-    .cm { color: var(--kw-comment); font-style: italic; }
-    .nm { color: var(--kw-number); }
-    .st { color: var(--kw-string); }
-    .pp { color: #ff9f43; }
 
     /* ── FOOTER ── */
-    footer {
-      text-align: center; padding: 2.5rem 1rem;
-      color: var(--prog-muted); font-size: 0.85rem;
-      border-top: 1px solid var(--prog-border); margin-top: 2rem;
-    }
+    
     footer a { color: var(--prog-accent); text-decoration: none; }
     footer a:hover { text-decoration: underline; }
 
@@ -261,7 +215,6 @@
 
     /* ── RESPONSIVE ── */
 
-    .page-nav{display:flex;gap:1rem;align-items:center;margin-top:1rem;font-size:.8rem;flex-wrap:wrap}
     .page-nav a{color:var(--prog-accent);text-decoration:none;border:1px solid rgba(124,92,252,.3);padding:4px 12px;border-radius:20px;transition:all .18s}
     .page-nav a:hover{background:rgba(124,92,252,.15);border-color:var(--prog-accent)}
     .header-deco-svg{position:absolute;right:1.5rem;top:50%;transform:translateY(-50%);opacity:.45;pointer-events:none}
