@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Struct e Record in C++ — Formazione Digitale</title>
+  <meta name="description" content="Struct e array di struct in C++: record con campi eterogenei, operatore punto, inserimento, iterazione e ricerca. Terzo anno ITIS/SIA.">
+  <meta name="author" content="Cristiano De Pasquale">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://formazione-digitale.it/programmazione/struct-record/">
+  <link rel="icon" type="image/png" href="https://formazione-digitale.it/img/favicon.png">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="dns-prefetch" href="//gc.zgo.at">
+  <link rel="dns-prefetch" href="//fonts.googleapis.com">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#7c5cfc">
+  <meta property="og:title" content="Struct e Record in C++ — Formazione Digitale">
+  <meta property="og:description" content="Struct e array di struct in C++: il record come tabella di database in memoria. Gratis.">
+  <meta property="og:url" content="https://formazione-digitale.it/programmazione/struct-record/">
+  <meta property="og:type" content="article">
+  <meta property="og:image" content="https://formazione-digitale.it/img/formazione-digitale-logo.png">
+  <meta property="og:locale" content="it_IT">
+  <meta property="og:site_name" content="Formazione Digitale">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Struct e Record in C++ — Formazione Digitale">
+  <meta name="twitter:description" content="Struct e array di struct in C++: il record come tabella di database in memoria. Gratis.">
+  <meta name="twitter:image" content="https://formazione-digitale.it/img/formazione-digitale-logo.png">
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "LearningResource", "name": "Struct e Record in C++", "description": "Struct e array di struct in C++. Teoria e codice commentato riga per riga.", "url": "https://formazione-digitale.it/programmazione/struct-record/", "inLanguage": "it", "educationalLevel": "beginner", "teaches": ["Struct", "Record", "Array di struct", "C++"], "author": {"@type": "Person", "name": "Cristiano De Pasquale"}, "publisher": {"@type": "Organization", "name": "Formazione Digitale", "url": "https://formazione-digitale.it"}, "isPartOf": {"@type": "WebSite", "name": "Formazione Digitale", "url": "https://formazione-digitale.it"}}
+  </script>
+  <script data-goatcounter="https://formazionedigitale.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/shared-extended.css?v=1">
+  <style>
+
+    /* ══════════════════════════════════════════════════════════
+       PALETTE PROGRAMMAZIONE — override locale su shared-extended
+       Accent viola/indaco per distinguere dalla sezione database
+    ══════════════════════════════════════════════════════════ */
+    :root {
+      --prog-bg:      #0f1117;
+      --prog-surface: #1a1d27;
+      --prog-card:    #21253a;
+      --prog-border:  #2e3350;
+      --prog-accent:  #7c5cfc;
+      --prog-accent2: #56cfb2;
+      --prog-accent3: #f9a03f;
+      --prog-red:     #e05c5c;
+      --prog-text:    #d4d8f0;
+      --prog-muted:   #7a7f9a;
+      --prog-code-bg: #131620;
+      --kw-type:    #79b8ff;
+      --kw-keyword: #f97583;
+      --kw-comment: #6a737d;
+      --kw-string:  #9ecbff;
+      --kw-number:  #b392f0;
+      --kw-func:    #56cfb2;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Sora', sans-serif;
+      background: var(--prog-bg);
+      color: var(--prog-text);
+      line-height: 1.75;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--prog-surface);
+      border-bottom: 3px solid var(--prog-accent);
+      padding: 2.5rem 2rem 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    header::before {
+      content: '';
+      position: absolute;
+      top: -80px; right: -80px;
+      width: 320px; height: 320px;
+      border-radius: 50%;
+      background: var(--prog-accent);
+      opacity: 0.07;
+      pointer-events: none;
+    }
+    .header-back-link {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 0.78rem; color: var(--prog-muted);
+      text-decoration: none; transition: color 0.2s;
+      position: absolute; top: 1rem; left: 1.5rem;
+    }
+    .header-back-link:hover { color: var(--prog-text); }
+    .header-badge {
+      display: inline-block;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.68rem;
+      background: var(--prog-accent);
+      color: white;
+      padding: 3px 10px;
+      border-radius: 3px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+    header h1 {
+      font-size: clamp(1.7rem, 4vw, 2.6rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: #ffffff;
+    }
+    header h1 span { color: var(--prog-accent); }
+    header p {
+      margin-top: 0.75rem;
+      color: var(--prog-muted);
+      font-size: 0.95rem;
+      max-width: 620px;
+    }
+    .header-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.25rem; }
+    .header-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 4px 12px; border-radius: 20px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.72rem; color: var(--prog-muted);
+    }
+
+    /* ── TOC — palette da shared-extended (ink/accent) ── */
+    .toc-wrap {
+      position: sticky; top: 0; z-index: 100;
+      background: #1a1a18;                    /* --ink di shared-extended */
+      border-bottom: 3px solid var(--prog-accent);
+    }
+    nav.toc {
+      padding: 0.7rem 1.5rem;
+      display: flex; flex-wrap: wrap; gap: 0.25rem;
+      align-items: center; justify-content: center;
+      max-width: 980px; margin: 0 auto;
+    }
+    nav.toc a {
+      font-size: 0.82rem;
+      font-family: 'Sora', sans-serif;
+      font-weight: 500;
+      color: #aaa9a0;                          /* muted di shared-extended */
+      text-decoration: none;
+      padding: 5px 13px; border-radius: 20px;
+      border: 1px solid transparent;
+      transition: all 0.18s; white-space: nowrap;
+      letter-spacing: 0.01em;
+    }
+    nav.toc a:hover {
+      background: rgba(255,255,255,0.1);
+      color: white;
+      border-color: rgba(255,255,255,0.2);
+    }
+    nav.toc a.active {
+      background: var(--prog-accent);          /* accent viola sezione */
+      color: white;
+      border-color: var(--prog-accent);
+      font-weight: 700;
+    }
+    @media (max-width: 600px) {
+      nav.toc { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; scrollbar-width: none; }
+      nav.toc::-webkit-scrollbar { display: none; }
+    }
+
+    /* ── LAYOUT ── */
+    main { max-width: 980px; margin: 0 auto; padding: 2.5rem 1.5rem 5rem; }
+
+    /* ── SEZIONI ── */
+    section { margin-bottom: 4.5rem; scroll-margin-top: 70px; }
+    .section-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.82rem; font-weight: 700;
+      color: var(--prog-accent);
+      letter-spacing: 0.12em; text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+    h2 {
+      font-size: 1.65rem; font-weight: 700;
+      color: #ffffff; letter-spacing: -0.02em;
+      border-bottom: 2px solid var(--prog-border);
+      padding-bottom: 0.6rem; margin-bottom: 1.5rem;
+    }
+    h3 { font-size: 1.1rem; font-weight: 600; color: var(--prog-accent2); margin: 2rem 0 0.8rem; }
+
+    /* ── PARAGRAFI — leggibilità migliorata ── */
+    p {
+      margin-bottom: 1rem;
+      color: var(--prog-text);
+      font-size: 0.97rem;
+      line-height: 1.85;
+      letter-spacing: 0.01em;
+    }
+
+    /* ── CALLOUT BOX ── */
+    .box {
+      border-radius: 6px; padding: 1rem 1.25rem;
+      margin: 1.25rem 0; font-size: 0.92rem;
+      border-left: 3px solid;
+      line-height: 1.75;
+    }
+    .box-info { background: rgba(86,207,178,0.08); border-color: var(--prog-accent2); }
+    .box-warn { background: rgba(249,160,63,0.08);  border-color: var(--prog-accent3); }
+    .box-tip  { background: rgba(124,92,252,0.08);  border-color: var(--prog-accent); }
+    .box > strong:first-child { display: block; margin-bottom: 0.35rem; font-size: 0.8rem; letter-spacing: 0.05em; text-transform: uppercase; opacity: 0.8; }
+
+    /* ── BLOCCO CODICE ── */
+    .code-block {
+      background: var(--prog-code-bg);
+      border: 1px solid var(--prog-border);
+      border-radius: 8px; margin: 1.5rem 0; overflow: hidden;
+    }
+    .code-header {
+      background: var(--prog-card); padding: 0.5rem 1rem;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--prog-border);
+    }
+    .code-lang { font-family: 'Space Mono', monospace; font-size: 0.7rem; color: var(--prog-muted); letter-spacing: 0.1em; text-transform: uppercase; }
+    .code-dots { display: flex; gap: 5px; }
+    .code-dot  { width: 10px; height: 10px; border-radius: 50%; }
+    .dot-r { background: #e05c5c; }
+    .dot-y { background: #f9a03f; }
+    .dot-g { background: #56cfb2; }
+    pre {
+      padding: 1.25rem 1.5rem; overflow-x: auto;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.83rem; line-height: 1.65;
+      tab-size: 4; color: var(--prog-text);
+    }
+    .kw { color: var(--kw-keyword); font-weight: 700; }
+    .tp { color: var(--kw-type); }
+    .fn { color: var(--kw-func); }
+    .cm { color: var(--kw-comment); font-style: italic; }
+    .nm { color: var(--kw-number); }
+    .st { color: var(--kw-string); }
+    .pp { color: #ff9f43; }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center; padding: 2.5rem 1rem;
+      color: var(--prog-muted); font-size: 0.85rem;
+      border-top: 1px solid var(--prog-border); margin-top: 2rem;
+    }
+    footer a { color: var(--prog-accent); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    /* ── BACK TO TOP ── */
+    .back-to-top {
+      position: fixed; bottom: 1.5rem; right: 1.5rem;
+      width: 40px; height: 40px; border-radius: 50%;
+      background: var(--prog-accent); color: white; border: none;
+      font-size: 1.1rem; cursor: pointer;
+      opacity: 0; transform: translateY(10px);
+      transition: all 0.25s; z-index: 200;
+    }
+    .back-to-top.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── RESPONSIVE ── */
+
+    .page-nav{display:flex;gap:1rem;align-items:center;margin-top:1rem;font-size:.8rem;flex-wrap:wrap}
+    .page-nav a{color:var(--prog-accent);text-decoration:none;border:1px solid rgba(124,92,252,.3);padding:4px 12px;border-radius:20px;transition:all .18s}
+    .page-nav a:hover{background:rgba(124,92,252,.15);border-color:var(--prog-accent)}
+    .header-deco-svg{position:absolute;right:1.5rem;top:50%;transform:translateY(-50%);opacity:.45;pointer-events:none}
+    @media(max-width:780px){.header-deco-svg{display:none}}
+      .footer-nav{margin-bottom:.75rem;font-size:.82rem}
+
+    /* copy button */
+    .copy-btn {
+      font-family:'Space Mono',monospace;
+      font-size:.68rem;
+      color:var(--prog-muted);
+      background:none;
+      border:1px solid var(--prog-border);
+      border-radius:4px;
+      padding:2px 8px;
+      cursor:pointer;
+      transition:all .18s;
+      white-space:nowrap;
+    }
+    .copy-btn:hover { color:var(--prog-accent2); border-color:var(--prog-accent2); }
+    .copy-btn.copied { color:var(--prog-accent2); border-color:var(--prog-accent2); }
+
+    /* adt table */
+    .adt-table {
+      width:100%;
+      border-collapse:collapse;
+      margin:1.25rem 0;
+      font-size:.88rem;
+      border-radius:8px;
+      overflow:hidden;
+      border:1px solid var(--prog-border);
+    }
+    .adt-table th {
+      background:var(--prog-card);
+      color:var(--prog-accent);
+      padding:.65rem 1rem;
+      text-align:left;
+      font-family:'Space Mono',monospace;
+      font-size:.75rem;
+      letter-spacing:.05em;
+      text-transform:uppercase;
+      border-bottom:2px solid var(--prog-border);
+    }
+    .adt-table td {
+      padding:.6rem 1rem;
+      border-bottom:1px solid var(--prog-border);
+      vertical-align:middle;
+      color:var(--prog-text);
+    }
+    .adt-table tr:last-child td { border-bottom:none; }
+    /* mobile: la tabella scorre al suo interno invece di allargare la pagina */
+    @media(max-width:600px){ .adt-table { display:block; overflow-x:auto; } }
+    .adt-table tr:nth-child(even) td { background:rgba(255,255,255,.02); }
+    .adt-table td:first-child {
+      font-family:'Space Mono',monospace;
+      color:var(--prog-accent2);
+      font-weight:700;
+      white-space:nowrap;
+    }
+
+    /* struct card */
+    .struct-record-card {
+      background:var(--prog-card);
+      border:1px solid var(--prog-border);
+      border-radius:8px;
+      overflow:hidden;
+      margin:1.25rem 0;
+      max-width:420px;
+    }
+    .src-header {
+      background:var(--prog-surface);
+      padding:.55rem 1rem;
+      border-bottom:1px solid var(--prog-border);
+      font-family:'Space Mono',monospace;
+      font-size:.75rem;
+      color:var(--prog-accent);
+      letter-spacing:.08em;
+    }
+    .src-field {
+      display:grid;
+      grid-template-columns:90px 110px 1fr;
+      padding:.5rem 1rem;
+      border-bottom:1px solid var(--prog-border);
+      font-family:'Space Mono',monospace;
+      font-size:.82rem;
+    }
+    .src-field:last-child { border-bottom:none; }
+    .src-type { color:var(--kw-type); }
+    .src-name { color:var(--prog-text); font-weight:600; }
+    .src-val { color:var(--prog-accent3); }
+
+    /* array di struct visivo */
+    .as-vis-wrap { overflow-x:auto; margin:1.25rem 0; }
+    .as-vis-top {
+      display:flex;
+      gap:0;
+      margin-bottom:4px;
+    }
+    .as-vis-idx-lbl {
+      width:130px;
+      flex-shrink:0;
+      text-align:center;
+      font-family:'Space Mono',monospace;
+      font-size:.72rem;
+      color:var(--prog-muted);
+    }
+    .as-vis-cells { display:flex; gap:0; }
+    .as-vis-cell {
+      width:130px;
+      min-height:130px;
+      flex-shrink:0;
+      background:var(--prog-card);
+      border:2px solid var(--prog-border);
+      border-right:none;
+      display:flex;
+      flex-direction:column;
+      overflow:hidden;
+    }
+    .as-vis-cells .as-vis-cell:last-child { border-right:2px solid var(--prog-border); }
+    .as-vis-empty {
+      background:transparent;
+      border-style:dashed;
+      opacity:.5;
+      align-items:center;
+      justify-content:center;
+    }
+    .as-empty-lbl {
+      font-family:'Space Mono',monospace;
+      font-size:.7rem;
+      color:var(--prog-muted);
+      font-style:italic;
+      text-align:center;
+      padding:.5rem;
+    }
+    .as-field {
+      flex:1;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      padding:.2rem .55rem;
+      border-bottom:1px solid var(--prog-border);
+    }
+    .as-field:last-child { border-bottom:none; }
+    .as-fname {
+      font-family:'Space Mono',monospace;
+      font-size:.58rem;
+      color:var(--prog-muted);
+      letter-spacing:.04em;
+    }
+    .as-fval {
+      font-family:'Space Mono',monospace;
+      font-size:.85rem;
+      font-weight:700;
+      color:var(--prog-text);
+      margin-top:1px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+
+    /* ── VARIE ── */
+    body {
+      font-family:'Sora',sans-serif;
+      background:var(--prog-bg);
+      color:var(--prog-text);
+      line-height:1.75;
+    }
+    header {
+      background:var(--prog-surface);
+      border-bottom:3px solid var(--prog-accent);
+      padding:2.5rem 2rem 2rem;
+      position:relative;
+      overflow:hidden;
+    }
+    main {
+      max-width:980px;
+      margin:0 auto;
+      padding:2.5rem 1.5rem 5rem;
+    }
+    section { margin-bottom:4.5rem; scroll-margin-top:70px; }
+    h2 {
+      font-size:1.65rem;
+      font-weight:700;
+      color:#fff;
+      letter-spacing:-.02em;
+      border-bottom:2px solid var(--prog-border);
+      padding-bottom:.6rem;
+      margin-bottom:1.5rem;
+    }
+    h3 {
+      font-size:1.1rem;
+      font-weight:600;
+      color:var(--prog-accent2);
+      margin:2rem 0 .8rem;
+    }
+    p {
+      margin-bottom:1rem;
+      color:var(--prog-text);
+      font-size:.97rem;
+      line-height:1.85;
+    }
+    code {
+      font-family:'Space Mono',monospace;
+      font-size:.85em;
+      color:var(--prog-accent2);
+    }
+    .box {
+      border-radius:6px;
+      padding:1rem 1.25rem;
+      margin:1.25rem 0;
+      font-size:.92rem;
+      border-left:3px solid;
+      line-height:1.75;
+    }
+    .box > strong:first-child {
+      display:block;
+      margin-bottom:.35rem;
+      font-size:.8rem;
+      letter-spacing:.05em;
+      text-transform:uppercase;
+      opacity:.8;
+    }
+    pre {
+      padding:1.25rem 1.5rem;
+      overflow-x:auto;
+      font-family:'Space Mono',monospace;
+      font-size:.83rem;
+      line-height:1.65;
+      tab-size:4;
+      color:var(--prog-text);
+    }
+    .kw { color:var(--kw-keyword); font-weight:700; }
+    .tp { color:var(--kw-type); }
+    .fn { color:var(--kw-func); }
+    .cm { color:var(--kw-comment); font-style:italic; }
+    .nm { color:var(--kw-number); }
+    .st { color:var(--kw-string); }
+    .pp { color:#ff9f43; }
+
+    /* array di struct table */
+
+    .as-table-caption {
+      font-size:.78rem;
+      color:var(--prog-muted);
+      margin-top:.5rem;
+      font-style:italic;
+    }
+    footer {
+      text-align:center;
+      padding:2.5rem 1rem;
+      color:var(--prog-muted);
+      font-size:.85rem;
+      border-top:1px solid var(--prog-border);
+      margin-top:2rem;
+    }
+    /* page-nav */
+    .page-nav {
+      display:flex;
+      gap:1rem;
+      align-items:center;
+      margin-top:1rem;
+      font-size:.8rem;
+      flex-wrap:wrap;
+    }
+
+    /* ── RESPONSIVE — componenti specifici ── */
+    @media(max-width:600px) {
+      nav.toc { flex-wrap:nowrap; overflow-x:auto; justify-content:flex-start; scrollbar-width:none; }
+      nav.toc::-webkit-scrollbar { display:none; }
+      main { max-width:980px; margin:0 auto; padding:2.5rem 1.5rem 5rem; }
+      section { margin-bottom:4.5rem; scroll-margin-top:70px; }
+    }
+
+    /* ── RESPONSIVE — componenti specifici ── */
+    @media(max-width:600px) {
+      
+      /* adt table */
+    .adt-table { width:100%; border-collapse:collapse; margin:1.25rem 0; font-size:.88rem; border-radius:8px; overflow:hidden; border:1px solid var(--prog-border); }
+    }
+
+    /* ── REGOLA GETLINE: confronto sbagliato / corretto ── */
+    .rule-list { margin:.5rem 0 0 1.1rem; padding:0; }
+    .rule-list li { margin:.35rem 0; line-height:1.6; }
+    .cmp-grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin:1rem 0; }
+    .cmp-grid > div { min-width:0; }
+    .cmp-title { font-weight:700; font-size:.9rem; margin:0 0 .4rem; }
+    .cmp-no { color:var(--prog-red); }
+    .cmp-si { color:var(--prog-accent2); }
+    .cmp-note { font-size:.82rem; color:var(--prog-muted); margin:.4rem 0 0; }
+    .term-out { color:var(--prog-accent2); }
+    @media(max-width:700px){ .cmp-grid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+
+<header>
+  <a href="/programmazione/" class="header-back-link">&#x2190; Programmazione</a>
+  <div class="header-badge">C++ &middot; Strutture Dati Statiche</div>
+  <h1>Struct e <span>Record</span></h1>
+  <p>Struct e array di struct &mdash; raccogliere dati di tipo diverso in un unico record e gestire una tabella in memoria.</p>
+  <div class="header-pills">
+    <span class="header-pill">&#127891; 3&deg; anno ITIS/SIA</span>
+    <span class="header-pill">&#127959; Allocazione statica</span>
+    <span class="header-pill">&#9200; ~45 min</span>
+    <span class="header-pill">&#128451; Record e campi</span>
+  </div>
+  <div class="page-nav">
+    <a href="/programmazione/array-matrici/">&#8592; Array e Matrici</a>
+    &nbsp;&middot;&nbsp;
+    <a href="/programmazione/stack-coda/">&#8594; Stack e Coda</a>
+  </div>
+  <!-- SVG decorativo: record con tre campi -->
+  <svg class="header-deco-svg" viewBox="0 0 252 96" width="340" height="130" xmlns="http://www.w3.org/2000/svg">
+    <rect x="1" y="1" width="250" height="94" rx="6" fill="#21253a" stroke="#2e3350" stroke-width="2"/>
+    <text x="14" y="20" fill="#7c5cfc" font-family="Space Mono,monospace" font-size="10" font-weight="700">Studente s1</text>
+    <line x1="1" y1="30" x2="251" y2="30" stroke="#2e3350" stroke-width="2"/>
+    <text x="14" y="50" fill="#7a7f9a" font-family="Space Mono,monospace" font-size="9">matricola</text>
+    <text x="236" y="50" fill="#d4d8f0" font-family="Space Mono,monospace" font-size="11" font-weight="700" text-anchor="end">101</text>
+    <text x="14" y="68" fill="#7a7f9a" font-family="Space Mono,monospace" font-size="9">nome</text>
+    <text x="236" y="68" fill="#56cfb2" font-family="Space Mono,monospace" font-size="11" font-weight="700" text-anchor="end">"Anna Bianchi"</text>
+    <text x="14" y="86" fill="#7a7f9a" font-family="Space Mono,monospace" font-size="9">media</text>
+    <text x="236" y="86" fill="#d4d8f0" font-family="Space Mono,monospace" font-size="11" font-weight="700" text-anchor="end">8.5</text>
+  </svg>
+</header>
+
+<div class="toc-wrap">
+  <nav class="toc" id="toc">
+    <a href="#intro" class="active">Introduzione</a>
+    <a href="#struct">Struct</a>
+    <a href="#array-struct">Array di struct</a>
+  </nav>
+</div>
+
+<main>
+
+<section id="intro">
+  <div class="section-label">00 &mdash; Perch&eacute;</div>
+  <h2>Dati diversi, una sola entit&agrave;</h2>
+  <p>Un array raccoglie molti valori <strong>dello stesso tipo</strong>: 30 voti, 30 temperature. Ma uno studente non &egrave; un solo numero: ha una matricola, un nome, una media &mdash; dati di tipo diverso che descrivono la stessa entit&agrave;. Per tenerli insieme in un&apos;unica variabile serve la <strong>struct</strong>.</p>
+  <p>Questa pagina copre: <strong>struct</strong> e <strong>array di struct</strong>. Prerequisito: <a href="/programmazione/array-matrici/" style="color:var(--prog-accent2)">Array e Matrici</a>. Le struct servono anche nella pagina successiva, per costruire stack e coda.</p>
+</section>
+
+<section id="struct">
+  <div class="section-label">01 &mdash; Struttura</div>
+  <h2>Struct (record)</h2>
+  <p>In informatica, un <strong>record</strong> &egrave; una struttura dati che raccoglie informazioni di tipo diverso (eterogenee) relative a una singola entit&agrave;. In C++ il record si chiama <strong>struct</strong>. Il concetto &egrave; identico a quello di record in un database: ogni campo ha un nome e un tipo, e insieme descrivono un oggetto del mondo reale.</p>
+  <table class="adt-table" style="max-width:500px">
+    <thead><tr><th>Database (tabella Studenti)</th><th>C++ struct Studente</th></tr></thead>
+    <tbody>
+      <tr><td>Campo <code>matricola INT</code></td><td><code>int matricola;</code></td></tr>
+      <tr><td>Campo <code>nome VARCHAR(30)</code></td><td><code>string nome;</code></td></tr>
+      <tr><td>Campo <code>media FLOAT</code></td><td><code>float media;</code></td></tr>
+      <tr><td>Un record = una riga della tabella</td><td>Una variabile di tipo <code>Studente</code></td></tr>
+    </tbody>
+  </table>
+  <div class="box box-info">
+    <strong>&#128204; string: una semplificazione voluta</strong>
+    In un database ogni campo ha una <strong>lunghezza fissa</strong>, decisa in fase di progettazione: <code>VARCHAR(30)</code> significa al massimo 30 caratteri, e ogni record occupa uno spazio prevedibile. Una <code>string</code> C++ invece si allunga e si accorcia da sola, senza limite.<br><br>
+    Il parallelo esatto con il database sarebbe <code>char nome[30]</code>, un array di 30 caratteri: pi&ugrave; scomodo, perch&eacute; non si assegna con <code>=</code> (serve <code>strcpy</code>) e bisogna stare attenti a non superare la lunghezza. Qui usiamo <code>string</code> per concentrarci sulla struct.<br><br>
+    Lo ritroverai quando salverai i record su file: un record scritto su file binario deve avere lunghezza fissa, e l&igrave; servir&agrave; <code>char nome[30]</code> &mdash; vedi <a href="/programmazione/gestione-file/" style="color:var(--prog-accent2)">Gestione File</a>.
+  </div>
+
+  <h3>Definizione</h3>
+  <p>La definizione crea un <strong>nuovo tipo</strong>: <code>Studente</code> si usa poi come <code>int</code> o <code>float</code> per dichiarare variabili. Il punto e virgola dopo la graffa chiusa &egrave; obbligatorio.</p>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; definizione</span></div>
+    <pre><span class="cm">// richiede #include &lt;string&gt;</span>
+<span class="kw">struct</span> <span class="tp">Studente</span> {
+    <span class="tp">int</span>    matricola;
+    <span class="tp">string</span> nome;
+    <span class="tp">float</span>  media;
+};</pre>
+  </div>
+  <div class="box box-tip">
+    <strong>&#128214; Sul libro potresti trovare typedef struct</strong>
+    &Egrave; la forma del linguaggio C, dove senza <code>typedef</code> bisognava scrivere ogni volta <code>struct Studente s1;</code>. In C++ non serve: con <code>struct Studente {...};</code> il nome <code>Studente</code> si usa gi&agrave; da solo. Se la incontri, il funzionamento &egrave; identico &mdash; con una differenza:
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; typedef struct</span></div>
+    <pre><span class="cm">// forma che puoi trovare sul libro: typedef struct (stile C)</span>
+<span class="kw">typedef</span> <span class="kw">struct</span> {
+    <span class="tp">int</span>    matricola;
+    <span class="tp">string</span> nome;
+    <span class="tp">float</span>  media;
+} <span class="tp">Studente</span>;           <span class="cm">// "Studente" &egrave; un alias del tipo senza nome</span>
+
+<span class="tp">Studente</span> s1;          <span class="cm">// &#10004; valido</span>
+<span class="kw">struct</span> <span class="tp">Studente</span> s2;   <span class="cm">// &#10060; errore: non esiste "struct Studente"</span></pre>
+  </div>
+  </div>
+
+  <h3>Dichiarazione, operatore punto e accesso ai campi</h3>
+  <p>L&apos;<strong>operatore punto</strong> (<code>.</code>) &egrave; il modo per accedere ai singoli campi di una variabile struct. Si legge come &ldquo;della variabile, il campo&rdquo;: <code>s1.media</code> &egrave; &ldquo;di s1, la media&rdquo;. Ogni campo si usa come una variabile normale del suo tipo.</p>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; accesso ai campi</span></div>
+    <pre><span class="tp">Studente</span> s1;                      <span class="cm">// dichiarazione: un record con tre campi</span>
+<span class="cm">// operatore punto: variabile.campo</span>
+s1.matricola = <span class="nm">101</span>;
+s1.nome      = <span class="st">"Anna Bianchi"</span>;    <span class="cm">// con string si assegna con =</span>
+s1.media     = <span class="nm">8.5f</span>;
+
+<span class="cm">// inizializzazione diretta (stesso ordine dei campi)</span>
+<span class="tp">Studente</span> s2 = {<span class="nm">102</span>, <span class="st">"Mario Rossi"</span>, <span class="nm">7.2f</span>};
+cout &lt;&lt; s2.matricola &lt;&lt; <span class="st">" "</span> &lt;&lt; s2.nome &lt;&lt; <span class="st">" "</span> &lt;&lt; s2.media &lt;&lt; endl;</pre>
+  </div>
+  <p>Cos&igrave; appare in memoria la variabile <code>s1</code> dopo le assegnazioni:</p>
+  <div class="struct-record-card">
+    <div class="src-header">Studente s1 &mdash; una variabile, tre campi</div>
+    <div class="src-field"><span class="src-type">int</span><span class="src-name">matricola</span><span class="src-val">101</span></div>
+    <div class="src-field"><span class="src-type">string</span><span class="src-name">nome</span><span class="src-val">"Anna Bianchi"</span></div>
+    <div class="src-field"><span class="src-type">float</span><span class="src-name">media</span><span class="src-val">8.5</span></div>
+  </div>
+
+  <h3>Struct e funzioni</h3>
+  <p>Una struct si passa a una funzione come un <code>int</code>: <strong>senza <code>&amp;</code> la funzione riceve una copia</strong> dell&apos;intero record, e le modifiche fatte dentro la funzione si perdono. Se la funzione deve modificare il record, si passa <strong>per riferimento</strong> con <code>&amp;</code>.</p>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; struct come parametro</span></div>
+    <pre><span class="cm">// per valore: la funzione riceve una COPIA del record</span>
+<span class="tp">void</span> <span class="fn">stampa</span>(<span class="tp">Studente</span> s) {
+    cout &lt;&lt; s.matricola &lt;&lt; <span class="st">" | "</span> &lt;&lt; s.nome &lt;&lt; <span class="st">" | "</span> &lt;&lt; s.media &lt;&lt; endl;
+}
+
+<span class="cm">// per riferimento (&amp;): la funzione lavora sul record ORIGINALE</span>
+<span class="tp">void</span> <span class="fn">inserisciMedia</span>(<span class="tp">Studente</span> &amp;s) {
+    cout &lt;&lt; <span class="st">"Inserisci la media aggiornata: "</span>;
+    cin &gt;&gt; s.media;
+}</pre>
+  </div>
+  <table class="adt-table">
+    <thead><tr><th>Cosa passi</th><th>Cosa riceve la funzione</th><th>Le modifiche restano?</th></tr></thead>
+    <tbody>
+      <tr><td>int, float</td><td>una copia del valore</td><td>No</td></tr>
+      <tr><td>Studente s</td><td>una copia dell&apos;intero record</td><td>No &mdash; si modifica la copia</td></tr>
+      <tr><td>Studente &amp;s</td><td>il record originale</td><td>S&igrave;</td></tr>
+      <tr><td>int arr[]</td><td>l&apos;indirizzo del primo elemento (mai una copia)</td><td>S&igrave;, sempre</td></tr>
+      <tr><td>Studente classe[]</td><td>l&apos;indirizzo del primo record (mai una copia)</td><td>S&igrave;, sempre</td></tr>
+    </tbody>
+  </table>
+  <p>Attenzione alla differenza: una struct da sola viene <strong>copiata</strong>, un array <strong>mai</strong> &mdash; qualunque sia il tipo dei suoi elementi, anche se sono struct. La funzione riceve sempre l&apos;indirizzo dell&apos;array e lavora sugli elementi originali, come in un passaggio per riferimento, senza bisogno della <code>&amp;</code>.</p>
+
+  <h3>Leggere un nome con lo spazio</h3>
+  <div class="box box-warn">
+    <strong>&#128204; Leggere un testo con gli spazi: la regola</strong>
+    <ol class="rule-list">
+      <li><code>cin &gt;&gt; variabile</code> legge <strong>una sola parola</strong>: si ferma al primo spazio. Con &ldquo;Mario Rossi&rdquo; legge solo &ldquo;Mario&rdquo;; &ldquo;Rossi&rdquo; resta in attesa e finisce nella lettura successiva.</li>
+      <li>Per leggere <strong>una riga intera</strong>, spazi compresi, si usa <code>getline(cin, variabile)</code>.</li>
+      <li><strong>Regola:</strong> se prima di un <code>getline</code> c&apos;&egrave; stato un <code>cin &gt;&gt;</code>, si scrive <code>cin.ignore();</code> subito prima del <code>getline</code>.</li>
+      <li><strong>Perch&eacute;:</strong> quando premi Invio dopo la matricola, <code>cin &gt;&gt;</code> prende il numero ma lascia l&apos;Invio nel buffer. <code>getline</code> legge fino al primo Invio che trova: lo trova subito e restituisce una riga <strong>vuota</strong>. <code>cin.ignore()</code> butta via quell&apos;Invio.</li>
+    </ol>
+  </div>
+  <div class="cmp-grid">
+    <div>
+      <p class="cmp-title cmp-no">&#10060; Senza cin.ignore()</p>
+      <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; sbagliato</span></div>
+    <pre>cout &lt;&lt; <span class="st">"Matricola: "</span>;
+cin &gt;&gt; s.matricola;
+cout &lt;&lt; <span class="st">"Nome: "</span>;
+<span class="fn">getline</span>(cin, s.nome);   <span class="cm">// &#10060; legge l'Invio</span>
+cout &lt;&lt; <span class="st">"Media: "</span>;
+cin &gt;&gt; s.media;</pre>
+  </div>
+      <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">Terminale</span></div>
+    <pre class="term-out">Matricola: 101
+Nome: Media: _</pre>
+  </div>
+      <p class="cmp-note">Il programma salta il nome: <code>getline</code> ha letto l&apos;Invio rimasto e il nome &egrave; vuoto.</p>
+    </div>
+    <div>
+      <p class="cmp-title cmp-si">&#10004; Con cin.ignore()</p>
+      <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; corretto</span></div>
+    <pre>cout &lt;&lt; <span class="st">"Matricola: "</span>;
+cin &gt;&gt; s.matricola;
+cout &lt;&lt; <span class="st">"Nome: "</span>;
+cin.<span class="fn">ignore</span>();           <span class="cm">// &#10004; scarta l'Invio</span>
+<span class="fn">getline</span>(cin, s.nome);
+cout &lt;&lt; <span class="st">"Media: "</span>;
+cin &gt;&gt; s.media;</pre>
+  </div>
+      <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">Terminale</span></div>
+    <pre class="term-out">Matricola: 101
+Nome: Mario Rossi
+Media: 7.5</pre>
+  </div>
+      <p class="cmp-note"><code>cin.ignore()</code> sta subito prima del <code>getline</code>, come dice la regola: scarta l&apos;Invio e <code>getline</code> aspetta il nome.</p>
+    </div>
+  </div>
+
+  <h3>Esempio completo</h3>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; struct_studente.cpp</span></div>
+    <pre><span class="pp">#include &lt;iostream&gt;</span>
+<span class="pp">#include &lt;string&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="kw">struct</span> <span class="tp">Studente</span> {
+    <span class="tp">int</span>    matricola;
+    <span class="tp">string</span> nome;
+    <span class="tp">float</span>  media;
+};
+
+<span class="cm">// per valore: riceve una copia, la usa solo per leggere</span>
+<span class="tp">void</span> <span class="fn">stampa</span>(<span class="tp">Studente</span> s) {
+    cout &lt;&lt; s.matricola &lt;&lt; <span class="st">" | "</span> &lt;&lt; s.nome &lt;&lt; <span class="st">" | "</span> &lt;&lt; s.media &lt;&lt; endl;
+}
+
+<span class="cm">// per riferimento: la modifica resta nel record originale</span>
+<span class="tp">void</span> <span class="fn">inserisciMedia</span>(<span class="tp">Studente</span> &amp;s) {
+    cout &lt;&lt; <span class="st">"Inserisci la media aggiornata: "</span>;
+    cin &gt;&gt; s.media;
+}
+
+<span class="tp">int</span> <span class="fn">main</span>() {
+    <span class="tp">Studente</span> s1 = {<span class="nm">101</span>, <span class="st">"Anna Bianchi"</span>, <span class="nm">8.5f</span>};
+    <span class="tp">Studente</span> s2 = {<span class="nm">102</span>, <span class="st">"Mario Rossi"</span>,  <span class="nm">7.2f</span>};
+
+    <span class="fn">stampa</span>(s1);
+    <span class="fn">inserisciMedia</span>(s2);   <span class="cm">// s2 cambia davvero</span>
+    <span class="fn">stampa</span>(s2);           <span class="cm">// stampa la media aggiornata</span>
+    <span class="kw">return</span> <span class="nm">0</span>;
+}</pre>
+  </div>
+</section>
+
+<section id="array-struct">
+  <div class="section-label">02 &mdash; Struttura</div>
+  <h2>Array di struct</h2>
+  <p>Combinando array e struct si ottiene una struttura dati potente: un array in cui ogni cella contiene un record completo. &Egrave; l&apos;equivalente diretto di una <strong>tabella di database in memoria</strong> &mdash; righe di dati strutturati, accessibili per indice in O(1).</p>
+  <h3>Rappresentazione visiva</h3>
+  <p>Ogni cella dell&apos;array contiene un record completo. Le celle sono affiancate orizzontalmente con gli indici sopra &mdash; esattamente come un array semplice, ma ogni slot &egrave; una struct con tre campi.</p>
+  <div class="as-vis-wrap">
+    <!-- indici sopra -->
+    <div class="as-vis-top">
+      <div class="as-vis-idx-lbl">[0]</div>
+      <div class="as-vis-idx-lbl">[1]</div>
+      <div class="as-vis-idx-lbl">[2]</div>
+      <div class="as-vis-idx-lbl">[3]</div>
+      <div class="as-vis-idx-lbl">[4]</div>
+    </div>
+    <!-- celle -->
+    <div class="as-vis-cells">
+      <div class="as-vis-cell">
+        <div class="as-field"><span class="as-fname">matricola</span><span class="as-fval">101</span></div>
+        <div class="as-field"><span class="as-fname">nome</span><span class="as-fval">Anna Bianchi</span></div>
+        <div class="as-field"><span class="as-fname">media</span><span class="as-fval">8.5</span></div>
+      </div>
+      <div class="as-vis-cell">
+        <div class="as-field"><span class="as-fname">matricola</span><span class="as-fval">102</span></div>
+        <div class="as-field"><span class="as-fname">nome</span><span class="as-fval">Mario Rossi</span></div>
+        <div class="as-field"><span class="as-fname">media</span><span class="as-fval">7.2</span></div>
+      </div>
+      <div class="as-vis-cell">
+        <div class="as-field"><span class="as-fname">matricola</span><span class="as-fval">103</span></div>
+        <div class="as-field"><span class="as-fname">nome</span><span class="as-fval">Luca Verdi</span></div>
+        <div class="as-field"><span class="as-fname">media</span><span class="as-fval">9.1</span></div>
+      </div>
+      <div class="as-vis-cell as-vis-empty"><div class="as-empty-lbl">slot<br>libero</div></div>
+      <div class="as-vis-cell as-vis-empty"><div class="as-empty-lbl">slot<br>libero</div></div>
+    </div>
+    <p class="as-table-caption">Ogni cella = una variabile <code>Studente</code> &middot; Ogni campo visibile separatamente &middot; <code>classe[1].nome</code> &rarr; "Mario Rossi"</p>
+  </div>
+
+  <h3>Dichiarazione e accesso</h3>
+  <p>Si accede a un campo indicando prima la <strong>cella</strong> e poi il <strong>campo</strong>: <code>classe[0].nome</code> &egrave; &ldquo;il nome dello studente in posizione 0&rdquo;.</p>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; array di struct</span></div>
+    <pre><span class="kw">const</span> <span class="tp">int</span> MAX = <span class="nm">30</span>;
+<span class="tp">Studente</span> classe[MAX];             <span class="cm">// spazio per 30 record</span>
+<span class="tp">int</span> numStud = <span class="nm">0</span>;                  <span class="cm">// record effettivamente inseriti</span>
+
+<span class="cm">// accesso: array[indice].campo</span>
+classe[<span class="nm">0</span>].matricola = <span class="nm">101</span>;
+classe[<span class="nm">0</span>].nome      = <span class="st">"Mario Rossi"</span>;
+classe[<span class="nm">0</span>].media     = <span class="nm">7.5f</span>;
+numStud++;                        <span class="cm">// ora c'&egrave; 1 studente</span>
+
+cout &lt;&lt; classe[<span class="nm">0</span>].nome;           <span class="cm">// "Mario Rossi"</span></pre>
+  </div>
+
+  <h3>Il contatore numStud</h3>
+  <p>L&apos;array ha spazio per <code>MAX</code> record, ma all&apos;inizio &egrave; vuoto e si riempie un po&apos; alla volta. Serve quindi un secondo numero, il <strong>contatore</strong> <code>numStud</code>, che dice quanti record sono stati davvero inseriti.</p>
+  <table class="adt-table">
+    <thead><tr><th>Valore</th><th>Significato</th></tr></thead>
+    <tbody>
+      <tr><td>MAX</td><td>Capacit&agrave;: quanti record ci stanno al massimo. Non cambia mai.</td></tr>
+      <tr><td>numStud</td><td>Quanti record sono pieni. Parte da 0 e cresce a ogni inserimento.</td></tr>
+      <tr><td>0 &hellip; numStud-1</td><td>Gli indici dei record validi: i cicli si fermano a <code>numStud</code>, non a <code>MAX</code>.</td></tr>
+      <tr><td>classe[numStud]</td><td>La prima cella libera: &egrave; l&igrave; che si inserisce il prossimo studente.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Programma completo</h3>
+  <p>Ogni operazione &egrave; una funzione che riceve l&apos;array e il contatore. <code>inserisciStudente</code> riceve <code>numStud</code> per riferimento, perch&eacute; deve incrementarlo; le altre funzioni lo ricevono per valore, perch&eacute; lo leggono soltanto.</p>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; array_struct.cpp</span></div>
+    <pre><span class="pp">#include &lt;iostream&gt;</span>
+<span class="pp">#include &lt;string&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="kw">const</span> <span class="tp">int</span> MAX = <span class="nm">30</span>;
+
+<span class="kw">struct</span> <span class="tp">Studente</span> {
+    <span class="tp">int</span>    matricola;
+    <span class="tp">string</span> nome;
+    <span class="tp">float</span>  media;
+};
+
+<span class="cm">// inserisce un nuovo studente nella prima posizione libera: classe[numStud]</span>
+<span class="cm">// numStud per riferimento (&amp;): l'incremento deve restare nel main</span>
+<span class="tp">void</span> <span class="fn">inserisciStudente</span>(<span class="tp">Studente</span> classe[], <span class="tp">int</span> &amp;numStud) {
+    <span class="kw">if</span> (numStud &gt;= MAX) {
+        cout &lt;&lt; <span class="st">"Classe piena!"</span> &lt;&lt; endl;
+        <span class="kw">return</span>;
+    }
+    cout &lt;&lt; <span class="st">"Matricola: "</span>;
+    cin &gt;&gt; classe[numStud].matricola;
+    cout &lt;&lt; <span class="st">"Nome: "</span>;
+    cin.<span class="fn">ignore</span>();                              <span class="cm">// regola: c'&egrave; stato un cin &gt;&gt;, quindi prima del getline</span>
+    <span class="fn">getline</span>(cin, classe[numStud].nome);
+    cout &lt;&lt; <span class="st">"Media: "</span>;
+    cin &gt;&gt; classe[numStud].media;
+    numStud++;
+}
+
+<span class="cm">// stampa solo i record inseriti: da 0 a numStud-1</span>
+<span class="tp">void</span> <span class="fn">stampaClasse</span>(<span class="tp">Studente</span> classe[], <span class="tp">int</span> numStud) {
+    <span class="kw">for</span> (<span class="tp">int</span> i = <span class="nm">0</span>; i &lt; numStud; i++)
+        cout &lt;&lt; classe[i].matricola &lt;&lt; <span class="st">" | "</span> &lt;&lt; classe[i].nome &lt;&lt; <span class="st">" | "</span> &lt;&lt; classe[i].media &lt;&lt; endl;
+}
+
+<span class="cm">// media dei voti di tutta la classe</span>
+<span class="tp">float</span> <span class="fn">calcolaMedia</span>(<span class="tp">Studente</span> classe[], <span class="tp">int</span> numStud) {
+    <span class="kw">if</span> (numStud == <span class="nm">0</span>) <span class="kw">return</span> <span class="nm">0</span>;               <span class="cm">// evita la divisione per zero</span>
+    <span class="tp">float</span> somma = <span class="nm">0</span>;
+    <span class="kw">for</span> (<span class="tp">int</span> i = <span class="nm">0</span>; i &lt; numStud; i++)
+        somma += classe[i].media;
+    <span class="kw">return</span> somma / numStud;
+}
+
+<span class="cm">// ricerca per matricola: restituisce l'indice, oppure -1 se non c'&egrave;</span>
+<span class="tp">int</span> <span class="fn">cercaStudente</span>(<span class="tp">Studente</span> classe[], <span class="tp">int</span> numStud, <span class="tp">int</span> matricola) {
+    <span class="kw">for</span> (<span class="tp">int</span> i = <span class="nm">0</span>; i &lt; numStud; i++)
+        <span class="kw">if</span> (classe[i].matricola == matricola)
+            <span class="kw">return</span> i;
+    <span class="kw">return</span> -<span class="nm">1</span>;
+}
+
+<span class="tp">int</span> <span class="fn">main</span>() {
+    <span class="tp">Studente</span> classe[MAX];
+    <span class="tp">int</span> numStud = <span class="nm">0</span>;
+    <span class="tp">string</span> risposta;
+
+    <span class="kw">do</span> {
+        <span class="fn">inserisciStudente</span>(classe, numStud);
+        cout &lt;&lt; <span class="st">"Vuoi inserire un altro studente? (scrivi 'no' per terminare) "</span>;
+        cin &gt;&gt; risposta;
+    } <span class="kw">while</span> (risposta != <span class="st">"no"</span> &amp;&amp; numStud &lt; MAX);
+
+    cout &lt;&lt; <span class="st">"---- Elenco classe ----"</span> &lt;&lt; endl;
+    <span class="fn">stampaClasse</span>(classe, numStud);
+    cout &lt;&lt; <span class="st">"Media della classe: "</span> &lt;&lt; <span class="fn">calcolaMedia</span>(classe, numStud) &lt;&lt; endl;
+
+    <span class="tp">int</span> m;
+    cout &lt;&lt; <span class="st">"Matricola da cercare: "</span>;
+    cin &gt;&gt; m;
+    <span class="tp">int</span> pos = <span class="fn">cercaStudente</span>(classe, numStud, m);
+    <span class="kw">if</span> (pos != -<span class="nm">1</span>)
+        cout &lt;&lt; <span class="st">"Trovato: "</span> &lt;&lt; classe[pos].nome &lt;&lt; endl;
+    <span class="kw">else</span>
+        cout &lt;&lt; <span class="st">"Matricola non presente"</span> &lt;&lt; endl;
+    <span class="kw">return</span> <span class="nm">0</span>;
+}</pre>
+  </div>
+  <p>Esempio di esecuzione:</p>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">Terminale &middot; esecuzione</span></div>
+    <pre class="term-out">Matricola: 101
+Nome: Anna Bianchi
+Media: 8.5
+Vuoi inserire un altro studente? (scrivi 'no' per terminare) si
+Matricola: 102
+Nome: Mario Rossi
+Media: 7
+Vuoi inserire un altro studente? (scrivi 'no' per terminare) no
+---- Elenco classe ----
+101 | Anna Bianchi | 8.5
+102 | Mario Rossi | 7
+Media della classe: 7.75
+Matricola da cercare: 102
+Trovato: Mario Rossi</pre>
+  </div>
+  <div class="box box-tip">
+    <strong>&#128161; Perch&eacute; classe non ha la &amp; e numStud s&igrave;</strong>
+    Come per gli array semplici, passare <code>classe</code> significa passare l&apos;indirizzo del primo elemento: la funzione lavora gi&agrave; sui record originali, senza <code>&amp;</code>. <code>numStud</code> invece &egrave; un semplice <code>int</code>: senza <code>&amp;</code> la funzione ne riceverebbe una copia e l&apos;incremento andrebbe perso. Le funzioni che leggono soltanto possono dichiarare <code>const Studente classe[]</code> per proteggere i dati da modifiche involontarie.
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="footer-nav">
+    <a href="/programmazione/array-matrici/">&#8592; Array e Matrici</a>
+    &nbsp;&middot;&nbsp;
+    <a href="/programmazione/stack-coda/">&#8594; Stack e Coda</a>
+    &nbsp;&middot;&nbsp;
+    <a href="/programmazione/">Hub Programmazione</a>
+    &nbsp;&middot;&nbsp;
+    <a href="/">Home</a>
+  </div>
+  <strong>Formazione Digitale</strong> &mdash; Guida digitale libera e gratuita. Contenuti aggiornati al 2026.
+  <p style="margin-top:.5rem;font-size:.78rem">
+    <a href="/privacy-policy.html">Privacy Policy</a> &nbsp;&middot;&nbsp;
+    <a href="/cookie-policy.html">Cookie Policy</a>
+  </p>
+</footer>
+
+<button class="back-to-top" id="back-to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">&#8593;</button>
+
+<script>
+(function(){
+  'use strict';
+
+
+  /* ═══ COPIA CODICE ═══ */
+  document.querySelectorAll('.code-block').forEach(function(block){
+    var header=block.querySelector('.code-header');
+    var pre=block.querySelector('pre');
+    if(!header||!pre)return;
+    var btn=document.createElement('button');
+    btn.className='copy-btn'; btn.textContent='Copia';
+    btn.addEventListener('click',function(){
+      var text=pre.innerText;
+      navigator.clipboard.writeText(text).then(function(){
+        btn.textContent='\u2713 Copiato'; btn.classList.add('copied');
+        setTimeout(function(){btn.textContent='Copia';btn.classList.remove('copied');},2000);
+      });
+    });
+    header.appendChild(btn);
+  });
+
+  /* ═══ TOC ═══ */
+  var tocLinks=document.querySelectorAll('#toc a');
+  var sections=document.querySelectorAll('section[id]');
+  var obs=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){
+        tocLinks.forEach(function(a){a.classList.remove('active');});
+        var a=document.querySelector('#toc a[href="#'+e.target.id+'"]');
+        if(a) a.classList.add('active');
+      }
+    });
+  },{rootMargin:'-10% 0px -80% 0px',threshold:0});
+  sections.forEach(function(s){obs.observe(s);});
+  tocLinks.forEach(function(a){
+    a.addEventListener('click',function(e){
+      e.preventDefault();
+      var t=document.querySelector(a.getAttribute('href'));
+      if(t) t.scrollIntoView({behavior:'smooth'});
+    });
+  });
+  var btt=document.getElementById('back-to-top');
+  window.addEventListener('scroll',function(){btt.classList.toggle('visible',window.scrollY>300);});
+})();
+</script>
+
+<script src="/scripts/ui.js" defer></script>
+</body>
+</html>

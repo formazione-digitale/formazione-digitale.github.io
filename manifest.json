@@ -1484,30 +1484,104 @@
         ]
     },
     {
-        "path": "/programmazione/strutture-dati-statiche/",
-        "label": "Strutture Dati Statiche in C++",
-        "short": "Strutture Statiche",
+        "path": "/programmazione/array-matrici/",
+        "label": "Array e Matrici in C++",
+        "short": "Array e Matrici",
         "cat": "guide",
         "emoji": "🏛",
         "tags": [
             "c++",
             "array",
+            "vettore",
             "matrice",
-            "struct",
-            "stack",
-            "coda",
+            "array bidimensionale",
+            "indice",
             "strutture dati",
             "allocazione statica",
             "programmazione",
             "itis",
             "sia"
         ],
-        "meta": "7 sezioni · 4 visualizzatori · 3° anno ITIS/SIA",
-        "description": "Array, matrici, struct, stack e coda su array in C++. Visualizzatori interattivi e codice commentato riga per riga.",
+        "meta": "2 sezioni · 2 visualizzatori · 3° anno ITIS/SIA",
+        "description": "Array monodimensionali e matrici in C++: dichiarazione, accesso per indice, scansione e passaggio a funzione. Visualizzatori interattivi.",
         "featured": false,
         "active": true,
         "hub": "/programmazione/",
         "order": 5,
+        "digcomp": [
+            "DC 5.1",
+            "DC 5.2"
+        ],
+        "digcomp_level": "foundation",
+        "digcompedu": [
+            "DCEdu 2.2",
+            "DCEdu 6.5"
+        ]
+    },
+    {
+        "path": "/programmazione/struct-record/",
+        "label": "Struct e Record in C++",
+        "short": "Struct e Record",
+        "cat": "guide",
+        "emoji": "🗂️",
+        "tags": [
+            "c++",
+            "struct",
+            "record",
+            "array di struct",
+            "campi",
+            "operatore punto",
+            "strutture dati",
+            "allocazione statica",
+            "programmazione",
+            "itis",
+            "sia"
+        ],
+        "meta": "2 sezioni · Codice commentato · 3° anno ITIS/SIA",
+        "description": "Struct e array di struct in C++: record con campi eterogenei, operatore punto, inserimento, iterazione e ricerca.",
+        "featured": false,
+        "active": true,
+        "hub": "/programmazione/",
+        "order": 6,
+        "digcomp": [
+            "DC 5.1",
+            "DC 5.2"
+        ],
+        "digcomp_level": "foundation",
+        "digcompedu": [
+            "DCEdu 2.2",
+            "DCEdu 6.5"
+        ]
+    },
+    {
+        "path": "/programmazione/stack-coda/",
+        "label": "Stack e Coda su Array in C++",
+        "short": "Stack e Coda",
+        "cat": "guide",
+        "emoji": "📚",
+        "tags": [
+            "c++",
+            "stack",
+            "pila",
+            "coda",
+            "queue",
+            "lifo",
+            "fifo",
+            "adt",
+            "push",
+            "pop",
+            "strutture dati",
+            "allocazione statica",
+            "programmazione",
+            "itis",
+            "sia"
+        ],
+        "meta": "2 sezioni · 2 simulatori · 3° anno ITIS/SIA",
+        "description": "Stack (LIFO) e coda (FIFO) realizzati su array in C++: operazioni ADT, implementazione e simulatori interattivi.",
+        "featured": false,
+        "active": true,
+        "hub": "/programmazione/",
+        "order": 7,
         "digcomp": [
             "DC 5.1",
             "DC 5.2"
@@ -1543,7 +1617,7 @@
         "featured": false,
         "active": true,
         "hub": "/programmazione/",
-        "order": 6,
+        "order": 8,
         "digcomp": [
             "DC 5.1",
             "DC 5.2"
@@ -1581,7 +1655,7 @@
         "featured": false,
         "active": true,
         "hub": "/programmazione/",
-        "order": 7,
+        "order": 9,
         "digcomp": [
             "DC 5.1",
             "DC 5.2"
@@ -1613,7 +1687,7 @@
         "featured": false,
         "active": true,
         "hub": "/programmazione/",
-        "order": 8,
+        "order": 10,
         "digcomp": [
             "DC 5.1",
             "DC 5.2"
@@ -1644,7 +1718,7 @@
         "featured": false,
         "active": true,
         "hub": "/programmazione/",
-        "order": 9,
+        "order": 10,
         "digcomp": [
             "DC 5.1",
             "DC 5.2"

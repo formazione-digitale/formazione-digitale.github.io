@@ -973,7 +973,7 @@
     <span class="header-pill">&#128295; 3 visualizzatori</span>
   </div>
   <div class="page-nav">
-    <a href="/programmazione/strutture-dati-statiche/">&#8592; Strutture Statiche</a>
+    <a href="/programmazione/stack-coda/">&#8592; Stack e Coda</a>
     <a href="/programmazione/gestione-file/">&#8594; Gestione File</a>
   </div>
   <!-- SVG decorativo: lista concatenata -->
@@ -1296,6 +1296,10 @@ cout &lt;&lt; n1-&gt;next-&gt;valore  &lt;&lt; endl;  <span class="cm">// n1-&gt
   <div class="section-label">04 &mdash; Struttura</div>
   <h2>Stack con nodi</h2>
   <p>Lo stack con allocazione dinamica usa la stessa logica <strong>LIFO</strong> della versione su array, ma ogni elemento &egrave; un nodo allocato con <code>new</code>. <code>push</code> aggiunge un nodo davanti a <code>top</code>, <code>pop</code> lo rimuove e chiama <code>delete</code>. Non esistono <code>MAX</code> n&eacute; <code>isFull()</code>.</p>
+  <div class="box box-info">
+    <strong>&#8592; Versione su array</strong>
+    La stessa ADT realizzata con un array a dimensione fissa (e quindi con capacit&agrave; massima): <a href="/programmazione/stack-coda/#stack" style="color:var(--prog-accent2)">Stack su array</a>.
+  </div>
 
   <h3>Confronto con la versione su array</h3>
   <table class="adt-table">
@@ -1364,6 +1368,10 @@ cout &lt;&lt; n1-&gt;next-&gt;valore  &lt;&lt; endl;  <span class="cm">// n1-&gt
   <div class="section-label">05 &mdash; Struttura</div>
   <h2>Coda con nodi</h2>
   <p>La coda dinamica &egrave; <strong>FIFO</strong>: si inserisce in fondo e si estrae dalla testa. Due puntatori separati (<code>testa</code> e <code>coda</code>) tengono traccia degli estremi della catena di nodi &mdash; non una struct separata, solo due puntatori passati per riferimento alle funzioni.</p>
+  <div class="box box-info">
+    <strong>&#8592; Versione su array</strong>
+    La stessa ADT realizzata con un array a dimensione fissa (e quindi con capacit&agrave; massima): <a href="/programmazione/stack-coda/#coda" style="color:var(--prog-accent2)">Coda su array</a>.
+  </div>
 
   <h3>Confronto con la versione su array</h3>
   <table class="adt-table">
@@ -1468,7 +1476,7 @@ cout &lt;&lt; n1-&gt;next-&gt;valore  &lt;&lt; endl;  <span class="cm">// n1-&gt
 
 <footer>
   <div class="footer-nav">
-    <a href="/programmazione/strutture-dati-statiche/">&#8592; Strutture Statiche</a>
+    <a href="/programmazione/stack-coda/">&#8592; Stack e Coda</a>
     &nbsp;&middot;&nbsp;
     <a href="/programmazione/gestione-file/">&#8594; Gestione File</a>
     &nbsp;&middot;&nbsp;

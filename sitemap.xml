@@ -283,8 +283,20 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://formazione-digitale.it/programmazione/strutture-dati-statiche/</loc>
-    <lastmod>2026-09-02</lastmod>
+    <loc>https://formazione-digitale.it/programmazione/array-matrici/</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://formazione-digitale.it/programmazione/struct-record/</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://formazione-digitale.it/programmazione/stack-coda/</loc>
+    <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>

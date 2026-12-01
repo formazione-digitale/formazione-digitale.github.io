@@ -562,13 +562,29 @@
       <li class="hub-path-item">
         <div class="hub-path-num">6</div>
         <div class="hub-path-label">
-          <a href="/programmazione/strutture-dati-statiche/" style="color:inherit;text-decoration:none;">Strutture Dati Statiche</a>
-          <small>Array, matrici, struct, stack e coda su array</small>
+          <a href="/programmazione/array-matrici/" style="color:inherit;text-decoration:none;">Array e Matrici</a>
+          <small>Array 1D e 2D, indici, scansione, passaggio a funzione</small>
         </div>
       </li>
       <div class="hub-path-arrow">&darr;</div>
       <li class="hub-path-item">
         <div class="hub-path-num">7</div>
+        <div class="hub-path-label">
+          <a href="/programmazione/struct-record/" style="color:inherit;text-decoration:none;">Struct e Record</a>
+          <small>Struct, operatore punto, array di struct</small>
+        </div>
+      </li>
+      <div class="hub-path-arrow">&darr;</div>
+      <li class="hub-path-item">
+        <div class="hub-path-num">8</div>
+        <div class="hub-path-label">
+          <a href="/programmazione/stack-coda/" style="color:inherit;text-decoration:none;">Stack e Coda su Array</a>
+          <small>ADT LIFO e FIFO realizzate con array a dimensione fissa</small>
+        </div>
+      </li>
+      <div class="hub-path-arrow">&darr;</div>
+      <li class="hub-path-item">
+        <div class="hub-path-num">9</div>
         <div class="hub-path-label">
           <a href="/programmazione/strutture-dati-dinamiche/" style="color:inherit;text-decoration:none;">Strutture Dati Dinamiche</a>
           <small>Puntatori, lista concatenata, new e delete</small>
@@ -576,7 +592,7 @@
       </li>
       <div class="hub-path-arrow">&darr;</div>
       <li class="hub-path-item">
-        <div class="hub-path-num">8</div>
+        <div class="hub-path-num">10</div>
         <div class="hub-path-label">
           <a href="/programmazione/gestione-file/" style="color:inherit;text-decoration:none;">Gestione File</a>
           <small>File di testo, binari e record con accesso diretto</small>
@@ -585,10 +601,10 @@
       <div class="hub-path-arrow">&darr;</div>
       <li class="hub-path-item">
         <div style="display:flex;flex-direction:column;gap:.6rem;width:100%">
-          <div style="font-size:.7rem;font-weight:700;color:var(--hub-muted);letter-spacing:.08em;text-transform:uppercase">9 &mdash; in qualsiasi ordine</div>
+          <div style="font-size:.7rem;font-weight:700;color:var(--hub-muted);letter-spacing:.08em;text-transform:uppercase">11 &mdash; in qualsiasi ordine</div>
           <div style="display:flex;gap:1.5rem;flex-wrap:wrap;align-items:center">
             <div style="display:flex;align-items:center;gap:.75rem">
-              <div class="hub-path-num" style="background:rgba(124,92,252,.45)">9</div>
+              <div class="hub-path-num" style="background:rgba(124,92,252,.45)">11</div>
               <div class="hub-path-label">
                 <a href="/programmazione/algoritmi-ordinamento/" style="color:inherit;text-decoration:none;">Algoritmi di Ordinamento</a>
                 <small>Bubble, Selection, Insertion Sort</small>
@@ -596,7 +612,7 @@
             </div>
             <div style="color:var(--hub-muted);font-size:1.1rem;padding:0 .25rem">&harr;</div>
             <div style="display:flex;align-items:center;gap:.75rem">
-              <div class="hub-path-num" style="background:rgba(124,92,252,.45)">9</div>
+              <div class="hub-path-num" style="background:rgba(124,92,252,.45)">11</div>
               <div class="hub-path-label">
                 <a href="/programmazione/algoritmi-ricerca/" style="color:inherit;text-decoration:none;">Algoritmi di Ricerca</a>
                 <small>Ricerca lineare e binaria</small>
@@ -648,37 +664,43 @@
     } catch (e) {
       /* fallback hardcoded per sviluppo locale */
       return [
-        { path: '/programmazione/setup-vscode-cpp/', label: 'Configurare VS Code per C++', short: 'Setup VS Code',
+        { path: '/programmazione/setup-vscode-cpp/', order: -1, label: 'Configurare VS Code per C++', short: 'Setup VS Code',
           cat: 'guide', emoji: '🛠️', meta: '12 screenshot · Guida Word scaricabile · Windows 10/11',
           description: 'Installa VS Code e g++ su Windows con MSYS2. 12 screenshot passo per passo.', active: true },
-        { path: '/programmazione/fondamenti-algoritmi/', label: 'Fondamenti della Programmazione', short: 'Fondamenti',
+        { path: '/programmazione/fondamenti-algoritmi/', order: 0, label: 'Fondamenti della Programmazione', short: 'Fondamenti',
           cat: 'guide', emoji: '🧩', meta: '7 sezioni · Prerequisiti · C++',
           description: 'Algoritmi, variabili, costanti, I/O, condizioni e cicli prima di scrivere codice.', active: true },
-        { path: '/programmazione/introduzione-cpp/', label: 'Introduzione a C++', short: 'Introduzione C++',
+        { path: '/programmazione/introduzione-cpp/', order: 1, label: 'Introduzione a C++', short: 'Introduzione C++',
           cat: 'guide', emoji: '🚀', meta: '5 sezioni · Primo passo · C++',
           description: 'Ciclo di sviluppo, cout, cin, ambienti di sviluppo ed errori comuni.', active: true },
-        { path: '/programmazione/variabili-io/', label: 'Variabili, Costanti e Tipi in C++', short: 'Variabili e Tipi',
+        { path: '/programmazione/variabili-io/', order: 2, label: 'Variabili, Costanti e Tipi in C++', short: 'Variabili e Tipi',
           cat: 'guide', emoji: '📦', meta: '5 sezioni · Tool validatore tipi · C++',
           description: 'Tipi fondamentali, const, operatori e casting con tool interattivo sui range.', active: true },
-        { path: '/programmazione/costrutti/', label: 'Costrutti Logici e Iterativi in C++', short: 'Costrutti',
+        { path: '/programmazione/costrutti/', order: 3, label: 'Costrutti Logici e Iterativi in C++', short: 'Costrutti',
           cat: 'guide', emoji: '🔀', meta: '5 sezioni · Visualizzatore cicli · C++',
           description: 'if/else, switch, for, while, do-while, break e continue.', active: true },
-        { path: '/programmazione/funzioni/', label: 'Funzioni e Passaggio Parametri in C++', short: 'Funzioni',
+        { path: '/programmazione/funzioni/', order: 4, label: 'Funzioni e Passaggio Parametri in C++', short: 'Funzioni',
           cat: 'guide', emoji: '⚙️', meta: '5 sezioni · Simulatore parametri · C++',
           description: 'Passaggio per valore, riferimento, const ref, puntatore e array.', active: true },
-        { path: '/programmazione/strutture-dati-statiche/', label: 'Strutture Dati Statiche in C++', short: 'Strutture Statiche',
-          cat: 'guide', emoji: '🏛', meta: '7 sezioni · 4 visualizzatori · C++',
-          description: 'Array, matrici, struct, stack e coda su array con visualizzatori interattivi.', active: true },
-        { path: '/programmazione/strutture-dati-dinamiche/', label: 'Strutture Dati Dinamiche in C++', short: 'Strutture Dinamiche',
+        { path: '/programmazione/array-matrici/', order: 5, label: 'Array e Matrici in C++', short: 'Array e Matrici',
+          cat: 'guide', emoji: '🏛', meta: '2 sezioni · 2 visualizzatori · C++',
+          description: 'Array monodimensionali e matrici: indici, scansione e passaggio a funzione.', active: true },
+        { path: '/programmazione/struct-record/', order: 6, label: 'Struct e Record in C++', short: 'Struct e Record',
+          cat: 'guide', emoji: '🗂️', meta: '2 sezioni · Codice commentato · C++',
+          description: 'Struct e array di struct: record con campi eterogenei, inserimento e ricerca.', active: true },
+        { path: '/programmazione/stack-coda/', order: 7, label: 'Stack e Coda su Array in C++', short: 'Stack e Coda',
+          cat: 'guide', emoji: '📚', meta: '2 sezioni · 2 simulatori · C++',
+          description: 'Stack (LIFO) e coda (FIFO) realizzati su array con simulatori interattivi.', active: true },
+        { path: '/programmazione/strutture-dati-dinamiche/', order: 8, label: 'Strutture Dati Dinamiche in C++', short: 'Strutture Dinamiche',
           cat: 'guide', emoji: '🔗', meta: '5 sezioni · 3 visualizzatori step-by-step · C++',
           description: 'Puntatori, lista concatenata, stack e coda con nodi. Step-by-step.', active: true },
-        { path: '/programmazione/gestione-file/', label: 'Gestione File in C++', short: 'Gestione File',
+        { path: '/programmazione/gestione-file/', order: 9, label: 'Gestione File in C++', short: 'Gestione File',
           cat: 'guide', emoji: '📂', meta: '4 sezioni · 2 visualizzatori · C++',
           description: 'File di testo, binari e record con accesso diretto e seekg.', active: true },
-        { path: '/programmazione/algoritmi-ordinamento/', label: 'Algoritmi di Ordinamento in C++', short: 'Algoritmi Ordinamento',
+        { path: '/programmazione/algoritmi-ordinamento/', order: 10, label: 'Algoritmi di Ordinamento in C++', short: 'Algoritmi Ordinamento',
           cat: 'guide', emoji: '🔢', meta: '3 algoritmi · Visualizzatore · C++',
           description: 'Bubble Sort, Selection Sort, Insertion Sort con visualizzatore passo-passo.', active: true },
-        { path: '/programmazione/algoritmi-ricerca/', label: 'Algoritmi di Ricerca in C++', short: 'Algoritmi Ricerca',
+        { path: '/programmazione/algoritmi-ricerca/', order: 10, label: 'Algoritmi di Ricerca in C++', short: 'Algoritmi Ricerca',
           cat: 'guide', emoji: '🔍', meta: '2 algoritmi · Visualizzatore · C++',
           description: 'Ricerca Lineare e Ricerca Binaria con visualizzatore passo-passo.', active: true }
       ];
@@ -745,6 +767,8 @@
         cat:   r.cat,
         path:  r.path,
         meta:  r.meta,
+        /* numero del passo nel percorso consigliato: order + 1 */
+        num:   (typeof r.order === 'number') ? r.order + 1 : null,
         type:  'risorsa',
         r:     28,
         /* posizione iniziale vicino al centro per convergenza più rapida */
@@ -822,6 +846,18 @@
         return CAT_COLOR[d.cat] || '#7c5cfc';
       })
       .attr('stroke-width', d => d.type === 'hub' ? 3 : 2);
+
+    /* pallino con il numero del passo (in alto a sinistra del nodo) */
+    const numbered = node.filter(d => d.type === 'risorsa' && d.num !== null);
+    numbered.append('circle')
+      .attr('cx', d => -d.r * 0.72).attr('cy', d => -d.r * 0.72).attr('r', 10)
+      .attr('fill', '#7c5cfc').attr('stroke', '#1a1d27').attr('stroke-width', 2);
+    numbered.append('text')
+      .attr('x', d => -d.r * 0.72).attr('y', d => -d.r * 0.72)
+      .attr('text-anchor', 'middle').attr('dy', '0.35em')
+      .attr('fill', '#fff').attr('font-size', '0.62rem').attr('font-weight', '700')
+      .attr('font-family', 'Sora, sans-serif')
+      .text(d => d.num);
 
     /* emoji nodi risorsa */
     node.filter(d => d.type === 'risorsa')

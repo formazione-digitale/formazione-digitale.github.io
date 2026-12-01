@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Array e Matrici in C++ — Formazione Digitale</title>
+  <meta name="description" content="Array monodimensionali e matrici in C++: dichiarazione, accesso per indice, scansione con for e while, passaggio a funzione. Visualizzatori interattivi. Terzo anno ITIS/SIA.">
+  <meta name="author" content="Cristiano De Pasquale">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://formazione-digitale.it/programmazione/array-matrici/">
+  <link rel="icon" type="image/png" href="https://formazione-digitale.it/img/favicon.png">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="dns-prefetch" href="//gc.zgo.at">
+  <link rel="dns-prefetch" href="//fonts.googleapis.com">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#7c5cfc">
+  <meta property="og:title" content="Array e Matrici in C++ — Formazione Digitale">
+  <meta property="og:description" content="Array e matrici in C++ con visualizzatori interattivi. Gratis.">
+  <meta property="og:url" content="https://formazione-digitale.it/programmazione/array-matrici/">
+  <meta property="og:type" content="article">
+  <meta property="og:image" content="https://formazione-digitale.it/img/formazione-digitale-logo.png">
+  <meta property="og:locale" content="it_IT">
+  <meta property="og:site_name" content="Formazione Digitale">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Array e Matrici in C++ — Formazione Digitale">
+  <meta name="twitter:description" content="Array e matrici in C++ con visualizzatori interattivi. Gratis.">
+  <meta name="twitter:image" content="https://formazione-digitale.it/img/formazione-digitale-logo.png">
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "LearningResource", "name": "Array e Matrici in C++", "description": "Array monodimensionali e matrici in C++. Teoria, codice commentato e visualizzatori interattivi.", "url": "https://formazione-digitale.it/programmazione/array-matrici/", "inLanguage": "it", "educationalLevel": "beginner", "teaches": ["Array", "Matrici", "C++"], "author": {"@type": "Person", "name": "Cristiano De Pasquale"}, "publisher": {"@type": "Organization", "name": "Formazione Digitale", "url": "https://formazione-digitale.it"}, "isPartOf": {"@type": "WebSite", "name": "Formazione Digitale", "url": "https://formazione-digitale.it"}}
+  </script>
+  <script data-goatcounter="https://formazionedigitale.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/shared-extended.css?v=1">
+  <style>
+
+    /* ══════════════════════════════════════════════════════════
+       PALETTE PROGRAMMAZIONE — override locale su shared-extended
+       Accent viola/indaco per distinguere dalla sezione database
+    ══════════════════════════════════════════════════════════ */
+    :root {
+      --prog-bg:      #0f1117;
+      --prog-surface: #1a1d27;
+      --prog-card:    #21253a;
+      --prog-border:  #2e3350;
+      --prog-accent:  #7c5cfc;
+      --prog-accent2: #56cfb2;
+      --prog-accent3: #f9a03f;
+      --prog-red:     #e05c5c;
+      --prog-text:    #d4d8f0;
+      --prog-muted:   #7a7f9a;
+      --prog-code-bg: #131620;
+      --kw-type:    #79b8ff;
+      --kw-keyword: #f97583;
+      --kw-comment: #6a737d;
+      --kw-string:  #9ecbff;
+      --kw-number:  #b392f0;
+      --kw-func:    #56cfb2;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Sora', sans-serif;
+      background: var(--prog-bg);
+      color: var(--prog-text);
+      line-height: 1.75;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--prog-surface);
+      border-bottom: 3px solid var(--prog-accent);
+      padding: 2.5rem 2rem 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    header::before {
+      content: '';
+      position: absolute;
+      top: -80px; right: -80px;
+      width: 320px; height: 320px;
+      border-radius: 50%;
+      background: var(--prog-accent);
+      opacity: 0.07;
+      pointer-events: none;
+    }
+    .header-back-link {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 0.78rem; color: var(--prog-muted);
+      text-decoration: none; transition: color 0.2s;
+      position: absolute; top: 1rem; left: 1.5rem;
+    }
+    .header-back-link:hover { color: var(--prog-text); }
+    .header-badge {
+      display: inline-block;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.68rem;
+      background: var(--prog-accent);
+      color: white;
+      padding: 3px 10px;
+      border-radius: 3px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+    header h1 {
+      font-size: clamp(1.7rem, 4vw, 2.6rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: #ffffff;
+    }
+    header h1 span { color: var(--prog-accent); }
+    header p {
+      margin-top: 0.75rem;
+      color: var(--prog-muted);
+      font-size: 0.95rem;
+      max-width: 620px;
+    }
+    .header-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.25rem; }
+    .header-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 4px 12px; border-radius: 20px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.72rem; color: var(--prog-muted);
+    }
+
+    /* ── TOC — palette da shared-extended (ink/accent) ── */
+    .toc-wrap {
+      position: sticky; top: 0; z-index: 100;
+      background: #1a1a18;                    /* --ink di shared-extended */
+      border-bottom: 3px solid var(--prog-accent);
+    }
+    nav.toc {
+      padding: 0.7rem 1.5rem;
+      display: flex; flex-wrap: wrap; gap: 0.25rem;
+      align-items: center; justify-content: center;
+      max-width: 980px; margin: 0 auto;
+    }
+    nav.toc a {
+      font-size: 0.82rem;
+      font-family: 'Sora', sans-serif;
+      font-weight: 500;
+      color: #aaa9a0;                          /* muted di shared-extended */
+      text-decoration: none;
+      padding: 5px 13px; border-radius: 20px;
+      border: 1px solid transparent;
+      transition: all 0.18s; white-space: nowrap;
+      letter-spacing: 0.01em;
+    }
+    nav.toc a:hover {
+      background: rgba(255,255,255,0.1);
+      color: white;
+      border-color: rgba(255,255,255,0.2);
+    }
+    nav.toc a.active {
+      background: var(--prog-accent);          /* accent viola sezione */
+      color: white;
+      border-color: var(--prog-accent);
+      font-weight: 700;
+    }
+    @media (max-width: 600px) {
+      nav.toc { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; scrollbar-width: none; }
+      nav.toc::-webkit-scrollbar { display: none; }
+    }
+
+    /* ── LAYOUT ── */
+    main { max-width: 980px; margin: 0 auto; padding: 2.5rem 1.5rem 5rem; }
+
+    /* ── SEZIONI ── */
+    section { margin-bottom: 4.5rem; scroll-margin-top: 70px; }
+    .section-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.82rem; font-weight: 700;
+      color: var(--prog-accent);
+      letter-spacing: 0.12em; text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+    h2 {
+      font-size: 1.65rem; font-weight: 700;
+      color: #ffffff; letter-spacing: -0.02em;
+      border-bottom: 2px solid var(--prog-border);
+      padding-bottom: 0.6rem; margin-bottom: 1.5rem;
+    }
+    h3 { font-size: 1.1rem; font-weight: 600; color: var(--prog-accent2); margin: 2rem 0 0.8rem; }
+
+    /* ── PARAGRAFI — leggibilità migliorata ── */
+    p {
+      margin-bottom: 1rem;
+      color: var(--prog-text);
+      font-size: 0.97rem;
+      line-height: 1.85;
+      letter-spacing: 0.01em;
+    }
+
+    /* ── CALLOUT BOX ── */
+    .box {
+      border-radius: 6px; padding: 1rem 1.25rem;
+      margin: 1.25rem 0; font-size: 0.92rem;
+      border-left: 3px solid;
+      line-height: 1.75;
+    }
+    .box-info { background: rgba(86,207,178,0.08); border-color: var(--prog-accent2); }
+    .box-warn { background: rgba(249,160,63,0.08);  border-color: var(--prog-accent3); }
+    .box-tip  { background: rgba(124,92,252,0.08);  border-color: var(--prog-accent); }
+    .box > strong:first-child { display: block; margin-bottom: 0.35rem; font-size: 0.8rem; letter-spacing: 0.05em; text-transform: uppercase; opacity: 0.8; }
+
+    /* ── BLOCCO CODICE ── */
+    .code-block {
+      background: var(--prog-code-bg);
+      border: 1px solid var(--prog-border);
+      border-radius: 8px; margin: 1.5rem 0; overflow: hidden;
+    }
+    .code-header {
+      background: var(--prog-card); padding: 0.5rem 1rem;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--prog-border);
+    }
+    .code-lang { font-family: 'Space Mono', monospace; font-size: 0.7rem; color: var(--prog-muted); letter-spacing: 0.1em; text-transform: uppercase; }
+    .code-dots { display: flex; gap: 5px; }
+    .code-dot  { width: 10px; height: 10px; border-radius: 50%; }
+    .dot-r { background: #e05c5c; }
+    .dot-y { background: #f9a03f; }
+    .dot-g { background: #56cfb2; }
+    pre {
+      padding: 1.25rem 1.5rem; overflow-x: auto;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.83rem; line-height: 1.65;
+      tab-size: 4; color: var(--prog-text);
+    }
+    .kw { color: var(--kw-keyword); font-weight: 700; }
+    .tp { color: var(--kw-type); }
+    .fn { color: var(--kw-func); }
+    .cm { color: var(--kw-comment); font-style: italic; }
+    .nm { color: var(--kw-number); }
+    .st { color: var(--kw-string); }
+    .pp { color: #ff9f43; }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center; padding: 2.5rem 1rem;
+      color: var(--prog-muted); font-size: 0.85rem;
+      border-top: 1px solid var(--prog-border); margin-top: 2rem;
+    }
+    footer a { color: var(--prog-accent); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    /* ── BACK TO TOP ── */
+    .back-to-top {
+      position: fixed; bottom: 1.5rem; right: 1.5rem;
+      width: 40px; height: 40px; border-radius: 50%;
+      background: var(--prog-accent); color: white; border: none;
+      font-size: 1.1rem; cursor: pointer;
+      opacity: 0; transform: translateY(10px);
+      transition: all 0.25s; z-index: 200;
+    }
+    .back-to-top.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── RESPONSIVE ── */
+
+    .page-nav{display:flex;gap:1rem;align-items:center;margin-top:1rem;font-size:.8rem;flex-wrap:wrap}
+    .page-nav a{color:var(--prog-accent);text-decoration:none;border:1px solid rgba(124,92,252,.3);padding:4px 12px;border-radius:20px;transition:all .18s}
+    .page-nav a:hover{background:rgba(124,92,252,.15);border-color:var(--prog-accent)}
+    .header-deco-svg{position:absolute;right:1.5rem;top:50%;transform:translateY(-50%);opacity:.45;pointer-events:none}
+    @media(max-width:780px){.header-deco-svg{display:none}}
+      .footer-nav{margin-bottom:.75rem;font-size:.82rem}
+
+    /* ── BOX AGGIUNTIVO ── */
+    .box-red { background:rgba(224,92,92,.08); border-color:var(--prog-red); }
+
+    /* copy button */
+    .copy-btn {
+      font-family:'Space Mono',monospace;
+      font-size:.68rem;
+      color:var(--prog-muted);
+      background:none;
+      border:1px solid var(--prog-border);
+      border-radius:4px;
+      padding:2px 8px;
+      cursor:pointer;
+      transition:all .18s;
+      white-space:nowrap;
+    }
+    .copy-btn:hover { color:var(--prog-accent2); border-color:var(--prog-accent2); }
+    .copy-btn.copied { color:var(--prog-accent2); border-color:var(--prog-accent2); }
+
+    /* families */
+    .families-grid {
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:1rem;
+      margin:1.25rem 0;
+    }
+    .family-card {
+      background:var(--prog-card);
+      border:1px solid var(--prog-border);
+      border-radius:8px;
+      padding:1rem 1.25rem;
+    }
+    .family-card.active-family { border-color:var(--prog-accent); border-left:3px solid var(--prog-accent); }
+    .family-card h4 {
+      font-size:.88rem;
+      font-weight:700;
+      color:#fff;
+      margin-bottom:.4rem;
+    }
+    .family-card p {
+      font-size:.82rem;
+      color:var(--prog-muted);
+      margin:0;
+      line-height:1.6;
+    }
+    /* card famiglia cliccabile (link alla pagina dinamiche) */
+    a.family-link {
+      display:block;
+      text-decoration:none;
+      color:inherit;
+      transition:transform .2s, border-color .2s, box-shadow .2s;
+    }
+    a.family-link .fam-arrow { display:inline-block; color:var(--prog-accent2); transition:transform .2s; }
+    a.family-link:hover {
+      transform:translateY(-3px);
+      border-color:var(--prog-accent2);
+      box-shadow:0 8px 20px rgba(86,207,178,.12);
+    }
+    a.family-link:hover .fam-arrow { transform:translateX(4px); }
+    a.family-link:focus-visible { outline:2px solid var(--prog-accent2); outline-offset:2px; }
+
+    /* ── RAPPRESENTAZIONE ARRAY ("serpentone") ── */
+    .arr-vis {
+      background:var(--prog-surface);
+      border:1px solid var(--prog-border);
+      border-radius:8px;
+      padding:1.25rem 1.25rem 1rem;
+      margin:1.25rem 0;
+      overflow-x:auto;
+    }
+    .arr-vis-grid {
+      display:grid;
+      grid-template-columns:auto repeat(5, 64px);
+      align-items:center;
+      width:max-content;
+      margin:0 auto;
+    }
+    .arr-vis-lbl {
+      font-size:.75rem;
+      color:var(--prog-muted);
+      text-align:right;
+      padding-right:.85rem;
+      white-space:nowrap;
+    }
+    .arr-vis-lbl strong { color:var(--prog-text); }
+    .arr-vis-idx {
+      text-align:center;
+      font-family:'Space Mono',monospace;
+      font-size:.78rem;
+      font-weight:700;
+      color:var(--prog-accent2);
+      padding-bottom:5px;
+    }
+    .arr-vis-cell {
+      height:56px;
+      background:var(--prog-card);
+      border:2px solid var(--prog-border);
+      border-right:none;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-family:'Space Mono',monospace;
+      font-size:1.1rem;
+      font-weight:700;
+      color:var(--prog-accent3);
+    }
+    .arr-vis-cell.last { border-right:2px solid var(--prog-border); }
+    .arr-vis-cell.hl { background:rgba(86,207,178,.14); border:2px solid var(--prog-accent2); }
+    .arr-vis-addr {
+      text-align:center;
+      font-family:'Space Mono',monospace;
+      font-size:.68rem;
+      color:var(--prog-muted);
+      padding-top:5px;
+    }
+    .arr-vis-brace {
+      grid-column:2 / -1;
+      margin-top:.5rem;
+      border:1px solid var(--prog-muted);
+      border-top:none;
+      height:8px;
+      border-radius:0 0 6px 6px;
+    }
+    .arr-vis-brace-txt {
+      grid-column:2 / -1;
+      text-align:center;
+      font-size:.78rem;
+      color:var(--prog-muted);
+      padding-top:.35rem;
+    }
+    .arr-vis-caption {
+      font-size:.82rem;
+      color:var(--prog-muted);
+      text-align:center;
+      margin:.9rem 0 0;
+    }
+    .arr-vis-note {
+      font-size:.78rem;
+      color:var(--prog-muted);
+      border-top:1px dashed var(--prog-border);
+      margin-top:.9rem;
+      padding-top:.6rem;
+    }
+    .arr-vis-note .tag-itis {
+      font-family:'Space Mono',monospace;
+      font-size:.68rem;
+      color:var(--prog-accent);
+      border:1px solid var(--prog-accent);
+      border-radius:4px;
+      padding:0 5px;
+      margin-right:.35rem;
+    }
+
+    /* ── TOOL BOX ── */
+    .tool-header {
+      background:var(--prog-card);
+      padding:.75rem 1.25rem;
+      border-bottom:1px solid var(--prog-border);
+      display:flex;
+      align-items:center;
+      gap:.75rem;
+    }
+    .tool-title {
+      font-family:'Space Mono',monospace;
+      font-size:.8rem;
+      font-weight:700;
+      color:var(--prog-accent2);
+    }
+    .tool-subtitle { font-size:.78rem; color:var(--prog-muted); }
+    .tool-body { padding:1.5rem; }
+    .tool-msg {
+      font-family:'Space Mono',monospace;
+      font-size:.82rem;
+      color:var(--prog-accent2);
+      padding:.6rem 1.25rem;
+      border-top:1px solid var(--prog-border);
+      background:rgba(0,0,0,.1);
+      min-height:2.4rem;
+    }
+    .tool-hint {
+      font-size:.78rem;
+      color:var(--prog-muted);
+      margin-top:.75rem;
+      font-style:italic;
+    }
+    .tool-btn {
+      display:inline-flex;
+      align-items:center;
+      gap:5px;
+      padding:7px 16px;
+      border-radius:6px;
+      border:1px solid var(--prog-border);
+      background:var(--prog-surface);
+      color:var(--prog-text);
+      font-family:'Sora',sans-serif;
+      font-size:.82rem;
+      font-weight:500;
+      cursor:pointer;
+      transition:all .18s;
+    }
+    .tool-btn:hover { border-color:var(--prog-accent); color:var(--prog-accent); }
+    .tool-btn:disabled { opacity:.35; cursor:not-allowed; }
+    .tool-btn.primary {
+      background:var(--prog-accent);
+      border-color:var(--prog-accent);
+      color:#fff;
+    }
+    .tool-btn.primary:hover { background:#6a4ee0; }
+
+    .tool-input {
+      background:var(--prog-code-bg);
+      border:1px solid var(--prog-border);
+      border-radius:6px;
+      color:var(--prog-accent2);
+      font-family:'Space Mono',monospace;
+      font-size:.95rem;
+      font-weight:700;
+      text-align:center;
+      padding:6px 10px;
+      transition:border-color .18s;
+    }
+    .tool-input:focus { outline:none; border-color:var(--prog-accent); }
+
+    /* vettore visivo */
+    .vv-gen-row {
+      display:flex;
+      align-items:center;
+      gap:.75rem;
+      flex-wrap:wrap;
+      margin-bottom:1.25rem;
+    }
+    .vv-gen-label { font-size:.85rem; color:var(--prog-text); }
+    .vv-wrapper { overflow-x:auto; padding-bottom:.25rem; }
+    .vv-indices-row,.vv-cells-row {
+      display:flex;
+      gap:0;
+      min-width:min-content;
+    }
+    .vv-idx-label {
+      width:60px;
+      text-align:center;
+      font-family:'Space Mono',monospace;
+      font-size:.72rem;
+      color:var(--prog-muted);
+      padding-bottom:4px;
+      flex-shrink:0;
+    }
+    .vv-cell {
+      width:60px;
+      height:60px;
+      background:var(--prog-card);
+      border:2px solid var(--prog-border);
+      border-right:none;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-family:'Space Mono',monospace;
+      font-size:1.05rem;
+      font-weight:700;
+      color:var(--prog-text);
+      cursor:pointer;
+      transition:all .2s;
+      user-select:none;
+      flex-shrink:0;
+    }
+    .vv-cell:last-child { border-right:2px solid var(--prog-border); }
+    .vv-cell:hover {
+      background:rgba(124,92,252,.15);
+      border-color:var(--prog-accent);
+      color:#fff;
+      position:relative;
+      z-index:1;
+    }
+    .vv-cell.active {
+      background:rgba(86,207,178,.18);
+      border:2px solid var(--prog-accent2);
+      color:var(--prog-accent2);
+      transform:translateY(-4px);
+      box-shadow:0 8px 20px rgba(86,207,178,.15);
+      position:relative;
+      z-index:2;
+    }
+    .vv-cell.editing {
+      background:rgba(86,207,178,.10);
+      border:2px solid var(--prog-accent2);
+      padding:0;
+      transform:translateY(-4px);
+    }
+    .vv-cell-input {
+      width:100%;
+      height:100%;
+      background:transparent;
+      border:none;
+      color:var(--prog-accent2);
+      font-family:'Space Mono',monospace;
+      font-size:1.05rem;
+      font-weight:700;
+      text-align:center;
+      outline:none;
+      -webkit-appearance:none;
+      -moz-appearance:textfield;
+    }
+    .vv-cell-input::-webkit-inner-spin-button,.vv-cell-input::-webkit-outer-spin-button { -webkit-appearance:none; margin:0; }
+    .vv-controls {
+      display:flex;
+      align-items:center;
+      gap:1rem;
+      flex-wrap:wrap;
+      margin-top:1.25rem;
+    }
+    .vv-input-group {
+      display:flex;
+      align-items:center;
+      gap:.4rem;
+      font-family:'Space Mono',monospace;
+      font-size:1rem;
+      color:var(--prog-text);
+    }
+    .vv-result {
+      font-family:'Space Mono',monospace;
+      font-size:1.05rem;
+      padding:6px 14px;
+      background:var(--prog-code-bg);
+      border:1px solid var(--prog-border);
+      border-radius:6px;
+      min-width:200px;
+      text-align:center;
+    }
+    .vv-err {
+      font-family:'Space Mono',monospace;
+      font-size:.8rem;
+      color:var(--prog-red);
+      display:none;
+      margin-top:.4rem;
+    }
+
+    /* ── VISUALIZZATORE MATRICE ── */
+    .grid2d-wrapper { overflow-x:auto; }
+    .grid2d-col-header,.grid2d-row { display:flex; gap:0; }
+    .grid2d-corner {
+      width:52px;
+      height:36px;
+      flex-shrink:0;
+    }
+    .grid2d-col-label {
+      width:68px;
+      height:32px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-family:'Space Mono',monospace;
+      font-size:.7rem;
+      color:var(--prog-muted);
+      flex-shrink:0;
+    }
+    .grid2d-row-label {
+      width:52px;
+      height:54px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-family:'Space Mono',monospace;
+      font-size:.7rem;
+      color:var(--prog-muted);
+      flex-shrink:0;
+    }
+    .grid2d-cell {
+      width:68px;
+      height:54px;
+      background:var(--prog-card);
+      border:1px solid var(--prog-border);
+      border-right:none;
+      border-bottom:none;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-family:'Space Mono',monospace;
+      font-size:.9rem;
+      font-weight:700;
+      color:var(--prog-text);
+      cursor:pointer;
+      transition:all .18s;
+      flex-shrink:0;
+    }
+    .grid2d-cell.last-col { border-right:1px solid var(--prog-border); }
+    .grid2d-cell.last-row { border-bottom:1px solid var(--prog-border); }
+    .grid2d-cell:hover { background:rgba(124,92,252,.1); border-color:var(--prog-accent); }
+    .grid2d-cell.active {
+      background:rgba(86,207,178,.25);
+      color:var(--prog-accent2);
+      border:2px solid var(--prog-accent2)!important;
+    }
+    .grid2d-cell.hi-row { background:rgba(86,207,178,.07); }
+    .grid2d-cell.hi-col { background:rgba(124,92,252,.07); }
+    .grid2d-info {
+      margin-top:1rem;
+      font-family:'Space Mono',monospace;
+      font-size:1rem;
+      padding:8px 16px;
+      background:var(--prog-code-bg);
+      border:1px solid var(--prog-border);
+      border-radius:6px;
+      min-height:2.2rem;
+      color:var(--prog-text);
+    }
+    .grid2d-info .gi-row { color:var(--prog-accent2); }
+    .grid2d-info .gi-col { color:var(--prog-accent3); }
+    .grid2d-info .gi-val { color:#fff; font-size:1.1rem; }
+
+    /* ── VARIE ── */
+    body {
+      font-family:'Sora',sans-serif;
+      background:var(--prog-bg);
+      color:var(--prog-text);
+      line-height:1.75;
+    }
+    header {
+      background:var(--prog-surface);
+      border-bottom:3px solid var(--prog-accent);
+      padding:2.5rem 2rem 2rem;
+      position:relative;
+      overflow:hidden;
+    }
+    main {
+      max-width:980px;
+      margin:0 auto;
+      padding:2.5rem 1.5rem 5rem;
+    }
+    section { margin-bottom:4.5rem; scroll-margin-top:70px; }
+    h2 {
+      font-size:1.65rem;
+      font-weight:700;
+      color:#fff;
+      letter-spacing:-.02em;
+      border-bottom:2px solid var(--prog-border);
+      padding-bottom:.6rem;
+      margin-bottom:1.5rem;
+    }
+    h3 {
+      font-size:1.1rem;
+      font-weight:600;
+      color:var(--prog-accent2);
+      margin:2rem 0 .8rem;
+    }
+    p {
+      margin-bottom:1rem;
+      color:var(--prog-text);
+      font-size:.97rem;
+      line-height:1.85;
+    }
+    code {
+      font-family:'Space Mono',monospace;
+      font-size:.85em;
+      color:var(--prog-accent2);
+    }
+    .box {
+      border-radius:6px;
+      padding:1rem 1.25rem;
+      margin:1.25rem 0;
+      font-size:.92rem;
+      border-left:3px solid;
+      line-height:1.75;
+    }
+    .box > strong:first-child {
+      display:block;
+      margin-bottom:.35rem;
+      font-size:.8rem;
+      letter-spacing:.05em;
+      text-transform:uppercase;
+      opacity:.8;
+    }
+    pre {
+      padding:1.25rem 1.5rem;
+      overflow-x:auto;
+      font-family:'Space Mono',monospace;
+      font-size:.83rem;
+      line-height:1.65;
+      tab-size:4;
+      color:var(--prog-text);
+    }
+    .kw { color:var(--kw-keyword); font-weight:700; }
+    .tp { color:var(--kw-type); }
+    .fn { color:var(--kw-func); }
+    .cm { color:var(--kw-comment); font-style:italic; }
+    .nm { color:var(--kw-number); }
+    .st { color:var(--kw-string); }
+    .pp { color:#ff9f43; }
+    /* tool */
+    .tool-box {
+      background:var(--prog-surface);
+      border:1px solid var(--prog-border);
+      border-radius:12px;
+      overflow:hidden;
+      margin:2rem 0;
+    }
+    /* matrice */
+    .grid-gen-row {
+      display:flex;
+      align-items:center;
+      gap:.75rem;
+      flex-wrap:wrap;
+      margin-bottom:1.25rem;
+    }
+    /* array di struct table */
+
+    footer {
+      text-align:center;
+      padding:2.5rem 1rem;
+      color:var(--prog-muted);
+      font-size:.85rem;
+      border-top:1px solid var(--prog-border);
+      margin-top:2rem;
+    }
+    /* page-nav */
+    .page-nav {
+      display:flex;
+      gap:1rem;
+      align-items:center;
+      margin-top:1rem;
+      font-size:.8rem;
+      flex-wrap:wrap;
+    }
+
+    /* ── RESPONSIVE — componenti specifici ── */
+    @media(max-width:600px) {
+      nav.toc { flex-wrap:nowrap; overflow-x:auto; justify-content:flex-start; scrollbar-width:none; }
+      nav.toc::-webkit-scrollbar { display:none; }
+      main { max-width:980px; margin:0 auto; padding:2.5rem 1.5rem 5rem; }
+      section { margin-bottom:4.5rem; scroll-margin-top:70px; }
+    }
+
+    /* ── RESPONSIVE — componenti specifici ── */
+    @media(max-width:600px) {
+      .families-grid { grid-template-columns:1fr; }
+      /* adt table */
+    
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <a href="/programmazione/" class="header-back-link">&#x2190; Programmazione</a>
+  <div class="header-badge">C++ &middot; Strutture Dati Statiche</div>
+  <h1>Array e <span>Matrici</span></h1>
+  <p>Array monodimensionali e matrici &mdash; il primo passo dell&apos;allocazione statica in C++, con codice commentato e visualizzatori interattivi.</p>
+  <div class="header-pills">
+    <span class="header-pill">&#127891; 3&deg; anno ITIS/SIA</span>
+    <span class="header-pill">&#127959; Allocazione statica</span>
+    <span class="header-pill">&#9200; ~30 min</span>
+    <span class="header-pill">&#128295; 2 visualizzatori</span>
+  </div>
+  <div class="page-nav">
+    <a href="/programmazione/funzioni/">&#8592; Funzioni</a>
+    &nbsp;&middot;&nbsp;
+    <a href="/programmazione/struct-record/">&#8594; Struct e Record</a>
+  </div>
+  <!-- SVG decorativo: array 1D con una cella evidenziata -->
+  <svg class="header-deco-svg" viewBox="0 0 252 90" width="340" height="120" xmlns="http://www.w3.org/2000/svg">
+    <!-- indici -->
+    <text x="22"  y="13" fill="#7a7f9a" font-family="Space Mono,monospace" font-size="9" text-anchor="middle">[0]</text>
+    <text x="70"  y="13" fill="#7a7f9a" font-family="Space Mono,monospace" font-size="9" text-anchor="middle">[1]</text>
+    <text x="118" y="13" fill="#56cfb2" font-family="Space Mono,monospace" font-size="9" text-anchor="middle">[2]</text>
+    <text x="166" y="13" fill="#7a7f9a" font-family="Space Mono,monospace" font-size="9" text-anchor="middle">[3]</text>
+    <text x="214" y="13" fill="#7a7f9a" font-family="Space Mono,monospace" font-size="9" text-anchor="middle">[4]</text>
+    <!-- celle -->
+    <rect x="0"   y="18" width="44" height="44" rx="5" fill="#21253a" stroke="#2e3350" stroke-width="2"/>
+    <rect x="48"  y="18" width="44" height="44" rx="5" fill="#21253a" stroke="#2e3350" stroke-width="2"/>
+    <rect x="96"  y="14" width="44" height="52" rx="5" fill="rgba(86,207,178,0.12)" stroke="#56cfb2" stroke-width="2"/>
+    <rect x="144" y="18" width="44" height="44" rx="5" fill="#21253a" stroke="#2e3350" stroke-width="2"/>
+    <rect x="192" y="18" width="44" height="44" rx="5" fill="#21253a" stroke="#2e3350" stroke-width="2"/>
+    <!-- valori -->
+    <text x="22"  y="45" fill="#d4d8f0" font-family="Space Mono,monospace" font-size="15" font-weight="700" text-anchor="middle">42</text>
+    <text x="70"  y="45" fill="#d4d8f0" font-family="Space Mono,monospace" font-size="15" font-weight="700" text-anchor="middle">15</text>
+    <text x="118" y="45" fill="#56cfb2" font-family="Space Mono,monospace" font-size="15" font-weight="700" text-anchor="middle">8</text>
+    <text x="166" y="45" fill="#d4d8f0" font-family="Space Mono,monospace" font-size="15" font-weight="700" text-anchor="middle">23</text>
+    <text x="214" y="45" fill="#d4d8f0" font-family="Space Mono,monospace" font-size="15" font-weight="700" text-anchor="middle">7</text>
+    <!-- etichetta -->
+    <text x="126" y="82" fill="#2e3350" font-family="Space Mono,monospace" font-size="9" text-anchor="middle">int arr[5]</text>
+  </svg>
+</header>
+
+<div class="toc-wrap">
+  <nav class="toc" id="toc">
+    <a href="#intro" class="active">Introduzione</a>
+    <a href="#array1d">Array 1D</a>
+    <a href="#array2d">Array 2D</a>
+  </nav>
+</div>
+
+<main>
+
+<section id="intro">
+  <div class="section-label">00 &mdash; Perch&eacute;</div>
+  <h2>Perch&eacute; le strutture dati?</h2>
+  <p>Immagina di dover gestire i voti di una classe di 30 studenti. Senza strutture dati servirebbe una variabile per ogni studente &mdash; <code>int voto1, voto2, ..., voto30</code> &mdash; con 30 dichiarazioni separate, 30 istruzioni di input, 30 condizioni in ogni algoritmo. Il codice diventa ingestibile al primo problema reale.</p>
+  <p>Le <strong>strutture dati</strong> risolvono questo problema organizzando dati correlati in modo sistematico. Con un array bastano una dichiarazione e un ciclo <code>for</code> per operare su tutti i 30 voti. Tre vantaggi immediati: il codice &egrave; pi&ugrave; leggibile, pi&ugrave; breve e funziona allo stesso modo per 30 o per 3000 studenti.</p>
+  <div class="box box-info">
+    <strong>&#128204; Due famiglie principali</strong>
+    <div class="families-grid" style="margin-top:.75rem">
+      <div class="family-card active-family">
+        <h4>&#127959; Statiche &mdash; questa pagina e le due successive</h4>
+        <p>Dimensione fissata a compile time. Memoria nello stack. Pi&ugrave; semplici da usare, meno flessibili.</p>
+      </div>
+      <a class="family-card family-link" href="/programmazione/strutture-dati-dinamiche/">
+        <h4>&#128279; Dinamiche &mdash; pi&ugrave; avanti nel percorso <span class="fam-arrow">&rarr;</span></h4>
+        <p>Dimensione variabile a runtime. Memoria nell&apos;heap con <code>new</code> / <code>delete</code>. Pi&ugrave; flessibili, richiedono gestione esplicita della memoria.</p>
+      </a>
+    </div>
+  </div>
+  <p>Questa pagina copre: <strong>array monodimensionale</strong> e <strong>array bidimensionale (matrice)</strong>. Seguono <a href="/programmazione/struct-record/" style="color:var(--prog-accent2)">struct e array di struct</a> e poi <a href="/programmazione/stack-coda/" style="color:var(--prog-accent2)">stack e coda su array</a>.</p>
+</section>
+
+<section id="array1d">
+  <div class="section-label">01 &mdash; Struttura</div>
+  <h2>Array monodimensionale</h2>
+  <p>Un array &egrave; una sequenza di elementi dello <strong>stesso tipo</strong>, memorizzati in celle contigue in memoria. Ogni cella &egrave; identificata da un <strong>indice intero</strong> che parte da <code>0</code> e arriva a <code>n-1</code>. L&apos;accesso a qualsiasi elemento &egrave; <strong>O(1)</strong>: il programma calcola l&apos;indirizzo direttamente dall&apos;indice, senza scorrere nulla.</p>
+  <h3>Come &egrave; fatto un array</h3>
+  <p>Immagina l&apos;array come una fila di caselle numerate. Ogni casella ha due informazioni distinte: l&apos;<strong>indice</strong> (la sua posizione, fissa) e il <strong>valore</strong> (il dato contenuto, modificabile). Con <code>voti[3]</code> chiedi &ldquo;il valore nella casella di indice 3&rdquo;.</p>
+  <div class="arr-vis">
+    <div class="arr-vis-grid">
+      <!-- riga indici -->
+      <div class="arr-vis-lbl"><strong>indice</strong> &rarr;</div>
+      <div class="arr-vis-idx">[0]</div><div class="arr-vis-idx">[1]</div><div class="arr-vis-idx">[2]</div><div class="arr-vis-idx">[3]</div><div class="arr-vis-idx">[4]</div>
+      <!-- riga valori -->
+      <div class="arr-vis-lbl"><strong>valore</strong> &rarr;</div>
+      <div class="arr-vis-cell">7</div><div class="arr-vis-cell">8</div><div class="arr-vis-cell">6</div><div class="arr-vis-cell hl">9</div><div class="arr-vis-cell last">5</div>
+      <!-- riga indirizzi (annotazione) -->
+      <div class="arr-vis-lbl">indirizzo* &rarr;</div>
+      <div class="arr-vis-addr">1000</div><div class="arr-vis-addr">1004</div><div class="arr-vis-addr">1008</div><div class="arr-vis-addr">1012</div><div class="arr-vis-addr">1016</div>
+      <!-- graffa dimensione -->
+      <div class="arr-vis-brace"></div>
+      <div class="arr-vis-brace-txt">n = 5 elementi &middot; primo indice <code>0</code> &middot; ultimo indice <code>n-1 = 4</code></div>
+    </div>
+    <p class="arr-vis-caption"><code>int voti[5] = {7, 8, 6, 9, 5};</code> &nbsp;&rarr;&nbsp; <code>voti[3]</code>: indice <strong>3</strong>, valore <strong>9</strong></p>
+    <p class="arr-vis-note"><span class="tag-itis">approfondimento</span>* Indirizzi di esempio. Un <code>int</code> occupa 4 byte e le celle sono contigue, quindi <code>indirizzo(voti[i]) = indirizzo base + i &times; 4</code>. Il calcolo &egrave; lo stesso per qualsiasi indice: per questo l&apos;accesso &egrave; <strong>O(1)</strong>.</p>
+  </div>
+  <h3>Dichiarazione e inizializzazione</h3>
+  <p>Le righe seguenti sono <strong>alternative</strong> tra loro: in un programma reale il nome <code>voti</code> si dichiara una sola volta.</p>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; dichiarazione</span></div>
+    <pre><span class="kw">const</span> <span class="tp">int</span> N = <span class="nm">5</span>;
+<span class="tp">int</span> voti[N];                        <span class="cm">// non inizializzato (valori indeterminati)</span>
+<span class="tp">int</span> voti[N] = {<span class="nm">7</span>, <span class="nm">8</span>, <span class="nm">6</span>, <span class="nm">9</span>, <span class="nm">5</span>};   <span class="cm">// con valori iniziali</span>
+<span class="tp">int</span> voti[N] = {};                   <span class="cm">// tutti gli elementi a zero</span>
+<span class="tp">int</span> voti[]  = {<span class="nm">7</span>, <span class="nm">8</span>, <span class="nm">6</span>, <span class="nm">9</span>, <span class="nm">5</span>, <span class="nm">10</span>, <span class="nm">4</span>};   <span class="cm">// dimensione dedotta dal compilatore: 7 elementi</span></pre>
+  </div>
+  <div class="box box-warn">
+    <strong>&#9888; La dimensione &egrave; fissa e nota a compile time</strong>
+    In C++ la dimensione di un array statico deve essere una costante intera &mdash; non una variabile. Il compilatore deve sapere quanto spazio riservare nello stack prima di eseguire il programma.
+    <br><br>
+    <code>int n = 5; &nbsp;int arr[n];</code> &nbsp;<span style="color:var(--prog-red)">// &#10060; non ammesso dallo standard &mdash; n non &egrave; una costante</span><br>
+    <code>const int N = 5; &nbsp;int arr[N];</code> &nbsp;<span style="color:var(--prog-accent2)">// &#10004; corretto</span>
+    <br><br>
+    Attenzione: alcuni compilatori (es. <strong>g++</strong>, usato anche da Dev-C++) accettano la prima forma come <em>estensione</em>. Il fatto che compili non la rende C++ corretto: non usarla.
+    <br><br>
+    Per array a dimensione variabile (stabilita a runtime) si usa l&apos;allocazione dinamica con <code>new</code> &mdash; argomento della pagina sulle strutture dinamiche.
+  </div>
+  <h3>Accesso e iterazione</h3>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; accesso per indice</span></div>
+    <pre>voti[<span class="nm">0</span>] = <span class="nm">10</span>;             <span class="cm">// modifica il primo elemento</span>
+cout &lt;&lt; voti[<span class="nm">2</span>];          <span class="cm">// stampa il terzo elemento (indice 2)</span></pre>
+  </div>
+  <p>Per elaborare <strong>tutti</strong> gli elementi si scandisce l&apos;array dall&apos;indice <code>0</code> a <code>N-1</code>. Poich&eacute; la dimensione &egrave; nota, il numero di ripetizioni &egrave; noto in partenza: per questo si usa <strong>di solito il <code>for</code></strong>. Lo stesso risultato si ottiene con un <code>while</code>.</p>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; scansione con for</span></div>
+    <pre><span class="cm">// scansione completa: i va da 0 a N-1 (la dimensione N &egrave; nota)</span>
+<span class="kw">for</span> (<span class="tp">int</span> i = <span class="nm">0</span>; i &lt; N; i++) {
+    cout &lt;&lt; <span class="st">"voti["</span> &lt;&lt; i &lt;&lt; <span class="st">"] = "</span> &lt;&lt; voti[i] &lt;&lt; endl;
+}</pre>
+  </div>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; scansione con while</span></div>
+    <pre><span class="cm">// stessa scansione: inizializzazione, condizione e incremento sono scritti a mano</span>
+<span class="tp">int</span> i = <span class="nm">0</span>;                         <span class="cm">// 1. inizializzazione</span>
+<span class="kw">while</span> (i &lt; N) {                    <span class="cm">// 2. condizione</span>
+    cout &lt;&lt; <span class="st">"voti["</span> &lt;&lt; i &lt;&lt; <span class="st">"] = "</span> &lt;&lt; voti[i] &lt;&lt; endl;
+    i++;                              <span class="cm">// 3. incremento &mdash; se lo dimentichi il ciclo non termina</span>
+}</pre>
+  </div>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; scansione dal fondo</span></div>
+    <pre><span class="cm">// lettura al contrario: si parte dall'ultimo indice (N-1) e si scende fino a 0</span>
+<span class="kw">for</span> (<span class="tp">int</span> i = N - <span class="nm">1</span>; i &gt;= <span class="nm">0</span>; i--) {
+    cout &lt;&lt; <span class="st">"voti["</span> &lt;&lt; i &lt;&lt; <span class="st">"] = "</span> &lt;&lt; voti[i] &lt;&lt; endl;
+}</pre>
+  </div>
+  <div class="box box-red">
+    <strong>&#9888; Out of bounds &mdash; comportamento indefinito</strong>
+    Accedere a un indice negativo o &ge; n non genera un errore in C++: il programma legge o scrive memoria arbitraria. Il risultato &egrave; imprevedibile. Il compilatore non controlla i limiti &mdash; &egrave; responsabilit&agrave; del programmatore.
+  </div>
+  <h3>Array e funzioni</h3>
+  <p>Passare un array a una funzione significa passare l&apos;<strong>indirizzo del primo elemento</strong>, non una copia. Le modifiche apportate dentro la funzione si riflettono sull&apos;array originale. Per questo non occorre restituire l&apos;array con <code>return</code>: la funzione lavora direttamente sulle celle originali. Insieme all&apos;array si passa <strong>sempre anche la sua dimensione</strong> &mdash; il perch&eacute; &egrave; spiegato sotto il codice.</p>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; array_funzioni.cpp</span></div>
+    <pre><span class="pp">#include &lt;iostream&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="cm">// modifica l'array originale &mdash; le modifiche restano dopo la chiamata</span>
+<span class="cm">// n &egrave; obbligatorio: la funzione riceve solo l'indirizzo, non sa quanti elementi ci sono</span>
+<span class="tp">void</span> <span class="fn">raddoppia</span>(<span class="tp">int</span> arr[], <span class="tp">int</span> n) {
+    <span class="kw">for</span> (<span class="tp">int</span> i = <span class="nm">0</span>; i &lt; n; i++)
+        arr[i] *= <span class="nm">2</span>;
+}
+
+<span class="cm">// const protegge da modifiche involontarie &mdash; lettura sola</span>
+<span class="tp">float</span> <span class="fn">calcolaMedia</span>(<span class="kw">const</span> <span class="tp">int</span> arr[], <span class="tp">int</span> n) {
+    <span class="tp">int</span> somma = <span class="nm">0</span>;
+    <span class="kw">for</span> (<span class="tp">int</span> i = <span class="nm">0</span>; i &lt; n; i++) somma += arr[i];
+    <span class="kw">return</span> (<span class="tp">float</span>)somma / n;
+}
+
+<span class="tp">int</span> <span class="fn">main</span>() {
+    <span class="kw">const</span> <span class="tp">int</span> N = <span class="nm">5</span>;
+    <span class="tp">int</span> voti[N] = {<span class="nm">7</span>, <span class="nm">8</span>, <span class="nm">6</span>, <span class="nm">9</span>, <span class="nm">5</span>};
+    cout &lt;&lt; <span class="st">"Media: "</span> &lt;&lt; <span class="fn">calcolaMedia</span>(voti, N) &lt;&lt; endl;  <span class="cm">// 7.0</span>
+    <span class="fn">raddoppia</span>(voti, N);   <span class="cm">// voti ora &egrave; {14, 16, 12, 18, 10}</span>
+    cout &lt;&lt; <span class="st">"Media dopo raddoppio: "</span> &lt;&lt; <span class="fn">calcolaMedia</span>(voti, N) &lt;&lt; endl; <span class="cm">// 14.0</span>
+    <span class="kw">return</span> <span class="nm">0</span>;
+}</pre>
+  </div>
+  <div class="box box-info">
+    <strong>&#128204; Cosa succede davvero quando passi un array a una funzione</strong>
+    Quando scrivi <code>raddoppia(voti, N)</code>, il C++ non copia l&apos;intero array: passa solo l&apos;<strong>indirizzo del primo elemento</strong>. Dentro la funzione, <code>arr[i]</code> e <code>voti[i]</code> puntano alla <strong>stessa cella di memoria</strong>. Scrivere <code>arr[i] *= 2</code> modifica direttamente l&apos;elemento originale &mdash; la modifica &egrave; visibile nel chiamante anche dopo che la funzione &egrave; terminata. Non serve usare <code>return</code> per &ldquo;restituire&rdquo; l&apos;array modificato: &egrave; gi&agrave; lì.
+  </div>
+  <div class="box box-warn">
+    <strong>&#9888; Perch&eacute; si passa sempre anche la dimensione n</strong>
+    Dentro la funzione, <code>int arr[]</code> &egrave; in realt&agrave; solo l&apos;indirizzo del primo elemento: l&apos;informazione &ldquo;quanti elementi ci sono&rdquo; <strong>non viaggia</strong> con l&apos;array. La funzione non ha modo di dedurla &mdash; nemmeno con <code>sizeof(arr)</code>, che l&igrave; restituisce la dimensione dell&apos;indirizzo (tipicamente 8 byte) e non quella dell&apos;array. Senza <code>n</code> il ciclo non saprebbe dove fermarsi e finirebbe fuori dai limiti.
+  </div>
+  <div class="box box-tip">
+    <strong>&#128161; Non si pu&ograve; restituire un array locale con return</strong>
+    Scrivere <code>int* f() { int arr[5]; return arr; }</code> &egrave; un errore: l&apos;array locale viene distrutto quando la funzione termina e il puntatore diventa invalido. La soluzione &egrave; modificare l&apos;array passato come parametro &mdash; che vive nel chiamante e non viene distrutto.
+  </div>
+  <h3>&#128295; Vettore Visivo</h3>
+  <p>Imposta la dimensione (1&ndash;10) e genera un array con valori casuali. <strong>Clicca su una cella per modificarne il valore.</strong> Digita un indice per evidenziare la posizione corrispondente.</p>
+  <div class="tool-box">
+    <div class="tool-header"><span class="tool-title">&#128295; Vettore Visivo</span><span class="tool-subtitle">Dimensione libera &middot; Valori modificabili</span></div>
+    <div class="tool-body">
+      <div class="vv-gen-row">
+        <span class="vv-gen-label">Dimensione (1&ndash;10):</span>
+        <input type="number" class="tool-input" id="vv-dim" min="1" max="10" value="6" style="width:60px">
+        <button class="tool-btn primary" id="vv-gen">&#127922; Genera casuale</button>
+      </div>
+      <div class="vv-wrapper">
+        <div class="vv-indices-row" id="vv-indices"></div>
+        <div class="vv-cells-row" id="vv-cells"></div>
+      </div>
+      <div class="vv-controls">
+        <div class="vv-input-group">
+          <span>arr[</span>
+          <input type="number" class="tool-input" id="vv-input" min="0" value="0" style="width:56px">
+          <span>]</span>
+        </div>
+        <div class="vv-result" id="vv-result">Genera un array per iniziare</div>
+      </div>
+      <div class="vv-err" id="vv-err">Indice fuori range &mdash; valori validi: 0 &hellip; n-1</div>
+      <p class="tool-hint">&#128161; Clicca su una cella per modificare il valore &middot; Usa &#9166; e Esc per confermare o annullare</p>
+    </div>
+    <div class="tool-msg" id="vv-msg">Imposta la dimensione e premi Genera.</div>
+  </div>
+</section>
+
+<section id="array2d">
+  <div class="section-label">02 &mdash; Struttura</div>
+  <h2>Array bidimensionale (matrice)</h2>
+  <p>Un array bidimensionale &egrave; un <strong>array di array</strong>: ogni elemento &egrave; identificato da due indici, <code>riga</code> e <code>colonna</code>. Si dichiara con <code>tipo nome[RIGHE][COLONNE]</code>. In memoria gli elementi sono contigui, memorizzati <strong>riga per riga</strong> (row-major): prima tutti gli elementi della riga 0, poi della riga 1, e cos&igrave; via.</p>
+  <h3>Dichiarazione e inizializzazione</h3>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; dichiarazione matrice</span></div>
+    <pre><span class="kw">const</span> <span class="tp">int</span> RIGHE = <span class="nm">3</span>, COLONNE = <span class="nm">4</span>;
+<span class="tp">int</span> m[RIGHE][COLONNE];   <span class="cm">// matrice 3x4 non inizializzata</span>
+<span class="tp">int</span> m[<span class="nm">3</span>][<span class="nm">4</span>] = {
+    { <span class="nm">1</span>,  <span class="nm">2</span>,  <span class="nm">3</span>,  <span class="nm">4</span>},   <span class="cm">// riga 0</span>
+    { <span class="nm">5</span>,  <span class="nm">6</span>,  <span class="nm">7</span>,  <span class="nm">8</span>},   <span class="cm">// riga 1</span>
+    { <span class="nm">9</span>, <span class="nm">10</span>, <span class="nm">11</span>, <span class="nm">12</span>}    <span class="cm">// riga 2</span>
+};</pre>
+  </div>
+  <h3>Accesso e ciclo annidato</h3>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; accesso e stampa</span></div>
+    <pre>m[<span class="nm">0</span>][<span class="nm">0</span>] = <span class="nm">1</span>;   <span class="cm">// prima riga, prima colonna</span>
+m[<span class="nm">2</span>][<span class="nm">3</span>] = <span class="nm">12</span>;  <span class="cm">// terza riga, quarta colonna</span>
+<span class="kw">for</span> (<span class="tp">int</span> i = <span class="nm">0</span>; i &lt; RIGHE; i++) {
+    <span class="kw">for</span> (<span class="tp">int</span> j = <span class="nm">0</span>; j &lt; COLONNE; j++)
+        cout &lt;&lt; m[i][j] &lt;&lt; <span class="st">"\t"</span>;
+    cout &lt;&lt; endl;
+}</pre>
+  </div>
+  <h3>Passare una matrice a una funzione</h3>
+  <p>Per passare un array bidimensionale a una funzione, il numero di <strong>colonne &egrave; obbligatorio</strong> nella firma &mdash; il compilatore ne ha bisogno per calcolare l&apos;indirizzo di ogni cella. Il numero di righe si passa come parametro separato.</p>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; matrice_funzione.cpp</span></div>
+    <pre><span class="pp">#include &lt;iostream&gt;</span>
+<span class="kw">using namespace</span> std;
+<span class="kw">const</span> <span class="tp">int</span> COLONNE = <span class="nm">4</span>;
+
+<span class="cm">// le colonne DEVONO essere specificate nella firma</span>
+<span class="tp">void</span> <span class="fn">stampaMatrice</span>(<span class="kw">const</span> <span class="tp">int</span> m[][COLONNE], <span class="tp">int</span> righe) {
+    <span class="kw">for</span> (<span class="tp">int</span> i = <span class="nm">0</span>; i &lt; righe; i++) {
+        <span class="kw">for</span> (<span class="tp">int</span> j = <span class="nm">0</span>; j &lt; COLONNE; j++)
+            cout &lt;&lt; m[i][j] &lt;&lt; <span class="st">"\t"</span>;
+        cout &lt;&lt; endl;
+    }
+}
+
+<span class="tp">int</span> <span class="fn">sommaMatrice</span>(<span class="kw">const</span> <span class="tp">int</span> m[][COLONNE], <span class="tp">int</span> righe) {
+    <span class="tp">int</span> tot = <span class="nm">0</span>;
+    <span class="kw">for</span> (<span class="tp">int</span> i = <span class="nm">0</span>; i &lt; righe; i++)
+        <span class="kw">for</span> (<span class="tp">int</span> j = <span class="nm">0</span>; j &lt; COLONNE; j++)
+            tot += m[i][j];
+    <span class="kw">return</span> tot;
+}
+
+<span class="tp">int</span> <span class="fn">main</span>() {
+    <span class="tp">int</span> m[<span class="nm">3</span>][COLONNE] = {{<span class="nm">1</span>,<span class="nm">2</span>,<span class="nm">3</span>,<span class="nm">4</span>},{<span class="nm">5</span>,<span class="nm">6</span>,<span class="nm">7</span>,<span class="nm">8</span>},{<span class="nm">9</span>,<span class="nm">10</span>,<span class="nm">11</span>,<span class="nm">12</span>}};
+    <span class="fn">stampaMatrice</span>(m, <span class="nm">3</span>);
+    cout &lt;&lt; <span class="st">"Somma: "</span> &lt;&lt; <span class="fn">sommaMatrice</span>(m, <span class="nm">3</span>) &lt;&lt; endl;  <span class="cm">// 78</span>
+    <span class="kw">return</span> <span class="nm">0</span>;
+}</pre>
+  </div>
+  <h3>&#128295; Matrice Visiva</h3>
+  <p>Scegli righe e colonne (max 6&times;6), genera con valori casuali, poi clicca su una cella per vedere i suoi indici.</p>
+  <div class="tool-box">
+    <div class="tool-header"><span class="tool-title">&#128295; Matrice Visiva</span><span class="tool-subtitle">Dimensioni configurabili &middot; Clicca per leggere m[i][j]</span></div>
+    <div class="tool-body">
+      <div class="grid-gen-row">
+        <span class="vv-gen-label">Righe (1&ndash;6):</span>
+        <input type="number" class="tool-input" id="grid-rows" min="1" max="6" value="3" style="width:55px">
+        <span class="vv-gen-label">Colonne (1&ndash;6):</span>
+        <input type="number" class="tool-input" id="grid-cols" min="1" max="6" value="4" style="width:55px">
+        <button class="tool-btn primary" id="grid-gen">&#127922; Genera casuale</button>
+      </div>
+      <div class="grid2d-wrapper" id="grid2d-wrapper">
+        <p style="color:var(--prog-muted);font-size:.85rem">Premi &ldquo;Genera casuale&rdquo; per creare la matrice.</p>
+      </div>
+      <div class="grid2d-info" id="grid2d-info" style="display:none"></div>
+    </div>
+    <div class="tool-msg" id="grid2d-msg">Imposta le dimensioni e premi Genera.</div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="footer-nav">
+    <a href="/programmazione/funzioni/">&#8592; Funzioni</a>
+    &nbsp;&middot;&nbsp;
+    <a href="/programmazione/struct-record/">&#8594; Struct e Record</a>
+    &nbsp;&middot;&nbsp;
+    <a href="/programmazione/">Hub Programmazione</a>
+    &nbsp;&middot;&nbsp;
+    <a href="/">Home</a>
+  </div>
+  <strong>Formazione Digitale</strong> &mdash; Guida digitale libera e gratuita. Contenuti aggiornati al 2026.
+  <p style="margin-top:.5rem;font-size:.78rem">
+    <a href="/privacy-policy.html">Privacy Policy</a> &nbsp;&middot;&nbsp;
+    <a href="/cookie-policy.html">Cookie Policy</a>
+  </p>
+</footer>
+
+<button class="back-to-top" id="back-to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">&#8593;</button>
+
+<script>
+(function(){
+  'use strict';
+
+
+  /* ═══ TOOL 1 — VETTORE VISIVO ═══ */
+  (function initVV(){
+    var vals=[];
+    var idxRow=document.getElementById('vv-indices');
+    var cellRow=document.getElementById('vv-cells');
+    var dimInp=document.getElementById('vv-dim');
+    var genBtn=document.getElementById('vv-gen');
+    var idxInp=document.getElementById('vv-input');
+    var resultEl=document.getElementById('vv-result');
+    var errEl=document.getElementById('vv-err');
+    var msgEl=document.getElementById('vv-msg');
+
+    function rnd(){return Math.floor(Math.random()*99)+1;}
+
+    function renderCells(){
+      idxRow.innerHTML=''; cellRow.innerHTML='';
+      vals.forEach(function(val,i){
+        var lbl=document.createElement('div');
+        lbl.className='vv-idx-label'; lbl.textContent='['+i+']';
+        idxRow.appendChild(lbl);
+        var cell=document.createElement('div');
+        cell.className='vv-cell'; cell.dataset.idx=i; cell.textContent=val;
+        cell.addEventListener('click',function(){makeEditable(cell,i);});
+        cellRow.appendChild(cell);
+      });
+      idxInp.max=vals.length-1;
+      highlight(parseInt(idxInp.value)||0);
+    }
+
+    function makeEditable(cell,i){
+      if(cell.querySelector('input'))return;
+      /* un solo stato attivo: rimuovi highlight da tutte le celle */
+      cellRow.querySelectorAll('.vv-cell').forEach(function(c){c.classList.remove('active');});
+      errEl.style.display='none';
+      /* aggiorna l'input indice per rispecchiare la cella in edit */
+      idxInp.value=i;
+      /* aggiorna subito il riquadro risultato con la cella in edit */
+      highlight(i);
+      cell.classList.add('editing');
+      var old=vals[i];
+      var cancelled=false;
+      var inp=document.createElement('input');
+      inp.type='number'; inp.className='vv-cell-input'; inp.value=old;
+      cell.textContent=''; cell.appendChild(inp);
+      inp.focus(); inp.select();
+      function done(){
+        var v=parseInt(inp.value);
+        /* Esc o valore non numerico: si ripristina il valore precedente */
+        vals[i]=(cancelled||isNaN(v))?old:v;
+        cell.classList.remove('editing');
+        cell.textContent=vals[i];
+        /* al termine evidenzia la cella appena modificata */
+        highlight(i);
+        /* messaggio in base all'esito: annullata / invariato / modificato */
+        if(cancelled) msgEl.textContent='Modifica di arr['+i+'] annullata.';
+        else if(vals[i]===old) msgEl.textContent='arr['+i+'] invariato ('+old+').';
+        else msgEl.textContent='arr['+i+'] modificato \u2192 '+vals[i]+'.';
+      }
+      inp.addEventListener('blur',done);
+      inp.addEventListener('keydown',function(e){
+        if(e.key==='Enter') inp.blur();
+        if(e.key==='Escape'){cancelled=true; inp.blur();}
+      });
+    }
+
+    function highlight(idx){
+      var cells=cellRow.querySelectorAll('.vv-cell');
+      cells.forEach(function(c){c.classList.remove('active');});
+      if(vals.length===0){resultEl.textContent='Genera un array per iniziare';return;}
+      if(isNaN(idx)||idx<0||idx>=vals.length){
+        errEl.style.display='block';
+        resultEl.innerHTML='arr['+idx+'] \u2192 <span style="color:var(--prog-red)">FUORI RANGE</span>';
+      } else {
+        errEl.style.display='none';
+        cells[idx].classList.add('active');
+        resultEl.innerHTML='arr[<span style="color:var(--prog-accent2)">'+idx+'</span>] = <span style="color:var(--prog-accent3);font-weight:700">'+vals[idx]+'</span>';
+      }
+    }
+
+    genBtn.addEventListener('click',function(){
+      var n=Math.max(1,Math.min(10,parseInt(dimInp.value)||6));
+      dimInp.value=n;
+      vals=[];
+      for(var i=0;i<n;i++) vals.push(rnd());
+      renderCells();
+      idxInp.value=0;
+      msgEl.textContent='Array di '+n+' elementi generato. Clicca sulle celle per modificare i valori.';
+    });
+
+    idxInp.addEventListener('input',function(){highlight(parseInt(idxInp.value));});
+    genBtn.click();
+  })();
+
+
+  /* ═══ TOOL 2 — MATRICE VISIVA ═══ */
+  (function initGrid(){
+    var gridData=[]; var curRows=0,curCols=0;
+    var genBtn=document.getElementById('grid-gen');
+    var rowsInp=document.getElementById('grid-rows');
+    var colsInp=document.getElementById('grid-cols');
+    var wrapper=document.getElementById('grid2d-wrapper');
+    var infoEl=document.getElementById('grid2d-info');
+    var msgEl=document.getElementById('grid2d-msg');
+
+    function rnd(){return Math.floor(Math.random()*99)+1;}
+
+    function generate(){
+      curRows=Math.max(1,Math.min(6,parseInt(rowsInp.value)||3));
+      curCols=Math.max(1,Math.min(6,parseInt(colsInp.value)||4));
+      rowsInp.value=curRows; colsInp.value=curCols;
+      gridData=[];
+      for(var i=0;i<curRows;i++){gridData[i]=[];for(var j=0;j<curCols;j++) gridData[i][j]=rnd();}
+      renderMatrix();
+      msgEl.textContent='Matrice '+curRows+'\xD7'+curCols+' generata. Clicca su una cella.';
+    }
+
+    function renderMatrix(){
+      wrapper.innerHTML=''; infoEl.style.display='none';
+      var hRow=document.createElement('div'); hRow.className='grid2d-col-header';
+      var corner=document.createElement('div'); corner.className='grid2d-corner';
+      hRow.appendChild(corner);
+      for(var j=0;j<curCols;j++){
+        var lbl=document.createElement('div'); lbl.className='grid2d-col-label'; lbl.textContent='col '+j; hRow.appendChild(lbl);
+      }
+      wrapper.appendChild(hRow);
+      for(var i=0;i<curRows;i++){
+        var row=document.createElement('div'); row.className='grid2d-row';
+        var rl=document.createElement('div'); rl.className='grid2d-row-label'; rl.textContent='riga '+i; row.appendChild(rl);
+        for(var j=0;j<curCols;j++){
+          var cell=document.createElement('div'); cell.className='grid2d-cell';
+          if(j===curCols-1) cell.classList.add('last-col');
+          if(i===curRows-1) cell.classList.add('last-row');
+          cell.dataset.row=i; cell.dataset.col=j; cell.textContent=gridData[i][j];
+          (function(ri,ci,c){
+            c.addEventListener('click',function(){
+              if(c.querySelector('input'))return;
+              /* click = edit inline, esattamente come nel Vettore Visivo */
+              var old=gridData[ri][ci];
+              var cancelled=false;
+              c.style.padding='0';
+              c.style.border='2px solid var(--prog-accent2)';
+              var inp=document.createElement('input');
+              inp.type='number'; inp.value=old; /* mostra il valore attuale */
+              inp.style.cssText='width:100%;height:100%;background:transparent;border:none;color:var(--prog-accent2);font-family:Space Mono,monospace;font-size:.9rem;font-weight:700;text-align:center;outline:none;-webkit-appearance:none;-moz-appearance:textfield';
+              c.textContent=''; c.appendChild(inp);
+              inp.focus(); inp.select();
+              function done(){
+                var v=parseInt(inp.value);
+                gridData[ri][ci]=(cancelled||isNaN(v))?old:v; /* Esc o non numerico: ripristina */
+                c.style.padding=''; c.style.border='';
+                c.textContent=gridData[ri][ci];
+                selectCell(ri,ci);
+                /* messaggio in base all'esito: annullata / invariato / modificato */
+                var ref='m['+ri+']['+ci+']';
+                if(cancelled) msgEl.textContent='Modifica di '+ref+' annullata.';
+                else if(gridData[ri][ci]===old) msgEl.textContent=ref+' invariato ('+old+').';
+                else msgEl.textContent=ref+' modificato \u2192 '+gridData[ri][ci]+'.';
+              }
+              inp.addEventListener('blur',done);
+              inp.addEventListener('keydown',function(e){
+                if(e.key==='Enter') inp.blur();
+                if(e.key==='Escape'){cancelled=true; inp.blur();}
+              });
+            });
+          })(i,j,cell);
+          row.appendChild(cell);
+        }
+        wrapper.appendChild(row);
+      }
+    }
+
+    function selectCell(r,c){
+      wrapper.querySelectorAll('.grid2d-cell').forEach(function(cell){
+        cell.classList.remove('active','hi-row','hi-col');
+        var cr=parseInt(cell.dataset.row),cc=parseInt(cell.dataset.col);
+        if(cr===r&&cc===c) cell.classList.add('active');
+        else if(cr===r) cell.classList.add('hi-row');
+        else if(cc===c) cell.classList.add('hi-col');
+      });
+      infoEl.style.display='block';
+      infoEl.innerHTML='m[<span class="gi-row">'+r+'</span>][<span class="gi-col">'+c+'</span>] = <span class="gi-val">'+gridData[r][c]+'</span>';
+    }
+
+    genBtn.addEventListener('click',generate);
+    generate();
+  })();
+
+
+  /* ═══ COPIA CODICE ═══ */
+  document.querySelectorAll('.code-block').forEach(function(block){
+    var header=block.querySelector('.code-header');
+    var pre=block.querySelector('pre');
+    if(!header||!pre)return;
+    var btn=document.createElement('button');
+    btn.className='copy-btn'; btn.textContent='Copia';
+    btn.addEventListener('click',function(){
+      var text=pre.innerText;
+      navigator.clipboard.writeText(text).then(function(){
+        btn.textContent='\u2713 Copiato'; btn.classList.add('copied');
+        setTimeout(function(){btn.textContent='Copia';btn.classList.remove('copied');},2000);
+      });
+    });
+    header.appendChild(btn);
+  });
+
+  /* ═══ TOC ═══ */
+  var tocLinks=document.querySelectorAll('#toc a');
+  var sections=document.querySelectorAll('section[id]');
+  var obs=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){
+        tocLinks.forEach(function(a){a.classList.remove('active');});
+        var a=document.querySelector('#toc a[href="#'+e.target.id+'"]');
+        if(a) a.classList.add('active');
+      }
+    });
+  },{rootMargin:'-10% 0px -80% 0px',threshold:0});
+  sections.forEach(function(s){obs.observe(s);});
+  tocLinks.forEach(function(a){
+    a.addEventListener('click',function(e){
+      e.preventDefault();
+      var t=document.querySelector(a.getAttribute('href'));
+      if(t) t.scrollIntoView({behavior:'smooth'});
+    });
+  });
+  var btt=document.getElementById('back-to-top');
+  window.addEventListener('scroll',function(){btt.classList.toggle('visible',window.scrollY>300);});
+})();
+</script>
+
+<script src="/scripts/ui.js" defer></script>
+</body>
+</html>
