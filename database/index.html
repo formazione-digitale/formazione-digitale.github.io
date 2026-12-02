@@ -230,6 +230,15 @@
     .hub-path-label {
       font-size: 0.9rem; color: var(--hub-text); font-weight: 500;
     }
+    /* tappa cliccabile: il link avvolge numero ed etichetta */
+    .hub-path-link {
+      display: flex; align-items: center; gap: 1rem;
+      text-decoration: none; color: inherit; width: 100%;
+      border-radius: 8px; padding: 0.25rem 0.4rem; margin: -0.25rem -0.4rem;
+      transition: background 0.2s;
+    }
+    .hub-path-link:hover { background: rgba(214,79,42,0.10); }
+    .hub-path-link:hover .hub-path-label { color: var(--hub-accent); }
     .hub-path-label small {
       display: block; font-size: 0.75rem;
       color: var(--hub-muted); font-weight: 400; margin-top: 1px;
@@ -482,23 +491,37 @@
     </div>
     <ol class="hub-path-list" id="hub-path-list">
       <li class="hub-path-item">
+        <a class="hub-path-link" href="/database/guida-database/">
         <div class="hub-path-num">1</div>
-        <div class="hub-path-label">
-          Basi di Dati — Dal dato al modello E-R
-          <small>Concetti fondamentali, DBMS, progettazione concettuale</small>
-        </div>
+          <div class="hub-path-label">
+            Basi di Dati — Concetti e DBMS
+            <small>Dato, informazione, schema, DBMS e le tre fasi della progettazione</small>
+          </div>
+      </a>
       </li>
       <div class="hub-path-arrow">↓</div>
       <li class="hub-path-item">
+        <a class="hub-path-link" href="/database/guida-modello-er/">
         <div class="hub-path-num">2</div>
-        <div class="hub-path-label">
-          Modello Logico Relazionale
-          <small>Dal diagramma E-R alle tabelle: chiavi e relazioni</small>
-        </div>
+          <div class="hub-path-label">
+            Modello E-R
+            <small>Entità, relazioni e cardinalità (min, max): dal testo al diagramma</small>
+          </div>
+      </a>
+      </li>
+      <div class="hub-path-arrow">↓</div>
+      <li class="hub-path-item">
+        <a class="hub-path-link" href="/database/guida-modello-logico/">
+        <div class="hub-path-num">3</div>
+          <div class="hub-path-label">
+            Modello Logico Relazionale
+            <small>Dal diagramma E-R alle tabelle: chiavi, campi e relazioni</small>
+          </div>
+      </a>
       </li>
       <div class="hub-path-arrow">↓</div>
       <li class="hub-path-item" style="opacity:0.5;">
-        <div class="hub-path-num" style="background:var(--hub-border);">3</div>
+        <div class="hub-path-num" style="background:var(--hub-border);">4</div>
         <div class="hub-path-label" style="color:var(--hub-muted);">
           Modello Fisico
           <small>Prossimamente — tipi di dato, vincoli, implementazione concreta</small>
@@ -506,19 +529,13 @@
       </li>
       <div class="hub-path-arrow">↓</div>
       <li class="hub-path-item">
-        <div class="hub-path-num">4</div>
-        <div class="hub-path-label">
-          LibreOffice Base — Le Query
-          <small>Interrogare i dati con l'interfaccia grafica</small>
-        </div>
-      </li>
-      <div class="hub-path-arrow">↓</div>
-      <li class="hub-path-item" style="opacity:0.5;">
-        <div class="hub-path-num" style="background:var(--hub-border);">5</div>
-        <div class="hub-path-label" style="color:var(--hub-muted);">
-          SQL
-          <small>Prossimamente — il linguaggio standard per interrogare i database</small>
-        </div>
+        <a class="hub-path-link" href="/database/guida-libreoffice-base-query/">
+        <div class="hub-path-num">5</div>
+          <div class="hub-path-label">
+            LibreOffice Base — Le Query
+            <small>Interrogare i dati con l'interfaccia grafica</small>
+          </div>
+      </a>
       </li>
     </ol>
   </div>
@@ -544,6 +561,14 @@
 
   const AREA_PREFIX = '/database/';
 
+  /* numero della tappa nel percorso consigliato (la 4 è il Modello Fisico, non ancora disponibile) */
+  const PERCORSO_NUM = {
+    '/database/guida-database/':              1,
+    '/database/guida-modello-er/':            2,
+    '/database/guida-modello-logico/':        3,
+    '/database/guida-libreoffice-base-query/': 5
+  };
+
   const CAT_COLOR = {
     guide:     '#d64f2a',
     strumento: '#56cfb2',
@@ -559,11 +584,22 @@
       return [
         {
           path: '/database/guida-database/',
-          label: 'Basi di Dati — Dal dato al modello E-R',
+          label: 'Basi di Dati — Concetti e DBMS',
           short: 'Basi di Dati',
           cat: 'guide', emoji: '🗃️',
-          meta: '10 sezioni · Modello E-R · Livello base–intermedio',
-          description: 'Dato vs informazione, DBMS, progettazione concettuale e logica, diagrammi E-R, cardinalità e chiavi esterne.',
+          meta: '6 sezioni · Concetti e DBMS · Livello base',
+          description: 'Dato vs informazione, schema e istanza, limiti dei file, DBMS e le tre fasi della progettazione di un database.',
+          order: 1,
+          active: true
+        },
+        {
+          path: '/database/guida-modello-er/',
+          label: 'Modello E-R — Entità, relazioni e cardinalità',
+          short: 'Modello E-R',
+          cat: 'guide', emoji: '🧩',
+          meta: '8 sezioni · Esercizi interattivi · Livello base–intermedio',
+          description: 'Dal testo del problema al diagramma E-R: entità, attributi, relazioni e cardinalità (min, max), con le tre varianti del rapporto 1:1.',
+          order: 2,
           active: true
         },
         {
@@ -571,8 +607,9 @@
           label: 'Modello Logico Relazionale',
           short: 'Modello Logico',
           cat: 'guide', emoji: '🔗',
-          meta: '8 sezioni · Esercizi interattivi · Livello base–intermedio',
-          description: 'Dal diagramma E-R alle tabelle relazionali: chiavi primarie, chiavi esterne, relazioni 1:N e N:M con tabella associativa.',
+          meta: '11 sezioni · Esercizi interattivi · Livello base–intermedio',
+          description: 'Dal diagramma E-R alle tabelle relazionali: chiavi, caratteristiche dei campi, relazioni 1:1, 1:N e N:M, integrità referenziale.',
+          order: 3,
           active: true
         },
         {
@@ -582,6 +619,7 @@
           cat: 'guide', emoji: '🗄️',
           meta: 'Con DB di esempio · Livello intermedio',
           description: 'Guida pratica alle query in LibreOffice Base. Include database di esempio scaricabile e immagini passo per passo.',
+          order: 4,
           active: true
         }
       ];
@@ -622,7 +660,7 @@
       grid.appendChild(card);
     });
 
-    /* coming soon: Modello Fisico (prima di SQL nella progressione didattica) */
+    /* coming soon: Modello Fisico */
     const comingFisico = document.createElement('div');
     comingFisico.className = 'hub-card coming';
     comingFisico.innerHTML = `
@@ -638,23 +676,6 @@
         <div class="hub-card-cta">Disponibile presto</div>
       </div>`;
     grid.appendChild(comingFisico);
-
-    /* coming soon: SQL (in fondo a tutte) */
-    const comingSQL = document.createElement('div');
-    comingSQL.className = 'hub-card coming';
-    comingSQL.innerHTML = `
-      <div class="hub-card-strip"></div>
-      <div class="hub-card-body">
-        <div class="hub-card-emoji">📜</div>
-        <div class="hub-card-cat">Prossimamente</div>
-        <div class="hub-card-title">SQL</div>
-        <div class="hub-card-desc">Il linguaggio standard per interrogare i database: SELECT, JOIN, filtri e aggregazioni.</div>
-      </div>
-      <div class="hub-card-footer">
-        <div class="hub-card-meta">In preparazione</div>
-        <div class="hub-card-cta">Disponibile presto</div>
-      </div>`;
-    grid.appendChild(comingSQL);
   }
 
   function renderMap(risorse) {
@@ -676,6 +697,7 @@
         cat:   r.cat,
         path:  r.path,
         meta:  r.meta,
+        num:   PERCORSO_NUM[r.path],
         type:  'risorsa',
         r:     28,
         x: W / 2 + (Math.random() - 0.5) * 80,
@@ -740,6 +762,16 @@
       .attr('fill-opacity', d => d.type === 'hub' ? 0.25 : 0.15)
       .attr('stroke', d => d.type === 'hub' ? '#d64f2a' : (CAT_COLOR[d.cat] || '#d64f2a'))
       .attr('stroke-width', d => d.type === 'hub' ? 3 : 2);
+
+    /* pallino numerato in alto a sinistra del nodo */
+    const badge = node.filter(d => d.type === 'risorsa' && d.num).append('g')
+      .attr('transform', d => `translate(${-d.r * 0.75},${-d.r * 0.75})`);
+    badge.append('circle').attr('r', 10).attr('fill', '#d64f2a');
+    badge.append('text')
+      .attr('text-anchor', 'middle').attr('dy', '0.35em')
+      .attr('fill', '#fff').attr('font-size', '0.7rem').attr('font-weight', '700')
+      .attr('font-family', 'Sora, sans-serif')
+      .text(d => d.num);
 
     node.filter(d => d.type === 'risorsa')
       .append('text')

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Modello Logico Relazionale — Dal diagramma E-R alle tabelle · Formazione Digitale</title>
-<meta name="description" content="Dal diagramma E-R alle tabelle relazionali: chiavi primarie, chiavi esterne, relazioni 1:N e N:M con esercizi interattivi. Guida completa per indirizzi AFM e RIM.">
+<meta name="description" content="Dal diagramma E-R alle tabelle relazionali: chiavi primarie ed esterne, caratteristiche dei campi, relazioni 1:1, 1:N e N:M, integrità referenziale. Con esercizi interattivi.">
 <meta name="author" content="Cristiano De Pasquale">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#1a1a18">
@@ -16,7 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="dns-prefetch" href="//gc.zgo.at">
 <meta property="og:title" content="Modello Logico Relazionale · Formazione Digitale">
-<meta property="og:description" content="Dal diagramma E-R alle tabelle relazionali: chiavi primarie, chiavi esterne, relazioni 1:N e N:M.">
+<meta property="og:description" content="Dal diagramma E-R alle tabelle relazionali: chiavi, relazioni 1:1, 1:N, N:M e integrità referenziale.">
 <meta property="og:url" content="https://formazione-digitale.it/database/guida-modello-logico/">
 <meta property="og:type" content="article">
 <meta property="og:image" content="https://formazione-digitale.it/img/formazione-digitale-logo.png">
@@ -31,7 +31,7 @@
   "@context": "https://schema.org",
   "@type": "LearningResource",
   "name": "Modello Logico Relazionale — Dal diagramma E-R alle tabelle",
-  "description": "Dal diagramma E-R alle tabelle relazionali: chiavi primarie, chiavi esterne, relazioni 1:N e N:M con esercizi interattivi. Guida completa per indirizzi AFM e RIM.",
+  "description": "Dal diagramma E-R alle tabelle relazionali: chiavi primarie ed esterne, caratteristiche dei campi, relazioni 1:1, 1:N e N:M, integrità referenziale. Guida completa per indirizzi AFM e RIM.",
   "url": "https://formazione-digitale.it/database/guida-modello-logico/",
   "inLanguage": "it",
   "educationalLevel": "Foundation",
@@ -207,6 +207,14 @@
       font-family: 'Space Mono', monospace;
     }
 
+
+    /* Collegamenti PK → FK disegnati tra le righe (vedi script in fondo) */
+    .db-tables-row.has-links { position: relative; gap: 4.2rem; }
+    .db-link-svg { position: absolute; top: 0; left: 0; pointer-events: none; overflow: visible; }
+    .db-link-line { fill: none; stroke: var(--db-blue); stroke-width: 1.8; }
+    .db-link-dot { fill: var(--db-blue); }
+    .db-link-card { font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 700; fill: var(--db-blue); }
+
     /* ── CALLOUT BOX ── */
     .callout {
       display: flex;
@@ -253,6 +261,21 @@
     .schema-table .td-pk   { color: var(--pk-color); font-weight: 700; }
     .schema-table .td-fk   { color: var(--fk-color); font-weight: 700; }
     .schema-table .td-pkfk { color: var(--pk-color); font-weight: 700; }
+
+        /* ── LISTE DI REGOLE (da guida-database) ── */
+    .rule-list { list-style: none; padding: 0; margin: 1.25rem 0; }
+    .rule-item {
+      display: flex; gap: 0.85rem; align-items: flex-start;
+      padding: 0.75rem 0; border-bottom: 1px solid var(--border);
+      font-size: 0.9rem; line-height: 1.6;
+    }
+    .rule-item:last-child { border-bottom: none; }
+    .rule-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 26px; height: 26px; background: var(--accent); color: white;
+      border-radius: 50%; font-size: 0.78rem; font-weight: 700; flex-shrink: 0;
+      margin-top: 0.1rem; font-family: 'Space Mono', monospace;
+    }
 
     /* ── ESERCIZIO INTERATTIVO ── */
     .exercise-toggle {
@@ -491,6 +514,24 @@
     }
     .schema-drop-zone.drag-over { background: var(--db-blue-lt); }
 
+
+    /* Esercizi: ruolo chiave sul chip (esercizio finale) e caccia all'errore */
+    .schema-chip { display: inline-flex; align-items: center; gap: 6px; }
+    .schema-chip[data-sel="PK"]   { background: var(--pk-color); }
+    .schema-chip[data-sel="FK"]   { background: var(--fk-color); }
+    .schema-chip[data-sel="PK·FK"]{ background: linear-gradient(90deg, var(--pk-color) 50%, var(--fk-color) 50%); }
+    .role-btn {
+      font-family: 'Space Mono', monospace; font-size: 0.6rem; font-weight: 700;
+      border: 1px solid rgba(255,255,255,.55); border-radius: 3px; padding: 1px 5px;
+      background: rgba(255,255,255,.18); color: #fff; cursor: pointer;
+    }
+    .role-btn:hover { background: rgba(255,255,255,.35); }
+    #pool08 .role-btn, #drop08-NESSUNA .role-btn { display: none; }
+    .schema-drop-header.nessuna { background: var(--muted); }
+    .hunt-case { margin: 1.2rem 0; padding-top: 1rem; border-top: 1px dashed var(--border); }
+    .hunt-case:first-of-type { border-top: none; padding-top: 0; }
+    .hunt-case .fk-option { flex: 1 1 220px; font-size: 0.82rem; cursor: pointer; }
+
     .check-btn {
       background: var(--accent); color: white; border: none;
       border-radius: var(--radius-sm);
@@ -536,10 +577,10 @@
     <div style="flex:1; min-width:260px;">
       <div class="badge">Database · AFM · RIM</div>
       <h1>Modello Logico<br><span>Relazionale</span></h1>
-      <p>Dal diagramma E-R alle tabelle: chiavi primarie, chiavi esterne, relazioni 1:N e N:M.</p>
-      <div class="db-pill">8 sezioni · Esercizi interattivi · Livello base–intermedio</div>
+      <p>Dal diagramma E-R alle tabelle: chiavi, caratteristiche dei campi, relazioni 1:1, 1:N e N:M, integrità referenziale.</p>
+      <div class="db-pill">11 sezioni · Esercizi interattivi · Livello base–intermedio</div>
       <div style="display:flex; flex-wrap:wrap; gap:0.6rem; margin-top:1.25rem;">
-        <a href="/database/guida-database/" class="header-cross-link">← Parte 1 — Basi di Dati</a>
+        <a href="/database/guida-modello-er/" class="header-cross-link">← Parte 2 — Modello E-R</a>
       </div>
     </div>
     <div style="flex-shrink:0; display:flex; flex-direction:column; align-items:center; gap:0.8rem; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:12px; padding:1.5rem 2rem;">
@@ -559,17 +600,23 @@
   <span>·</span>
   <a href="#s02">La chiave primaria</a>
   <span>·</span>
-  <a href="#s03">Tipi di dato</a>
+  <a href="#s03">Tipi e dominio</a>
   <span>·</span>
   <a href="#s04">Relazione 1:N</a>
   <span>·</span>
-  <a href="#s05">Relazione N:M</a>
+  <a href="#s05">Relazione 1:1</a>
   <span>·</span>
-  <a href="#s06">Tabella associativa</a>
+  <a href="#s06">Relazione N:M</a>
   <span>·</span>
-  <a href="#s07">Attributi di relazione</a>
+  <a href="#s07">Tabella associativa</a>
   <span>·</span>
-  <a href="#s08">Schema finale</a>
+  <a href="#s08">Attributi di relazione</a>
+  <span>·</span>
+  <a href="#s09">Integrità referenziale</a>
+  <span>·</span>
+  <a href="#s10">Schema finale</a>
+  <span>·</span>
+  <a href="#s11">Riepilogo regole</a>
 </nav>
 </div>
 
@@ -647,6 +694,14 @@
   <h3>Perché il Cognome non va bene come PK?</h3>
   <p>Immagina di usare il Cognome come chiave primaria della tabella PERSONA. Cosa succede se hai due persone con il cognome "Verdi"? Il database rifiuterebbe il secondo inserimento. Il <strong>CF</strong> invece è perfetto: è unico per ogni cittadino italiano e non cambia.</p>
 
+    <div class="callout info">
+    <div class="callout-icon">🔑</div>
+    <div class="callout-body">
+      <strong>Chiave candidata e chiave surrogata</strong>
+      Un campo (o una combinazione di campi) che <em>potrebbe</em> fare da PK si chiama <b>chiave candidata</b>: in PERSONA lo sono il CF e, se univoca, l'Email. Se ne sceglie una come PK. Quando nessuna candidata è stabile e sempre presente, si aggiunge una <b>chiave surrogata</b>: un contatore numerico (ID_Cliente) senza alcun significato, assegnato dal sistema, che non cambia mai.
+    </div>
+  </div>
+
   <button class="exercise-toggle" onclick="toggleExercise('ex02')">
     <span>▶</span> <span class="toggle-arrow">›</span> Mettiti alla prova — Prova a inserire un duplicato
   </button>
@@ -680,7 +735,7 @@
     <thead><tr><th>Tipo</th><th>Contiene</th><th>Esempi</th></tr></thead>
     <tbody>
       <tr><td>Testo</td><td>Caratteri alfanumerici</td><td>CF, Nome, Cognome, Targa</td></tr>
-      <tr><td>Intero</td><td>Numeri senza decimali</td><td>ID, Quantità, Età</td></tr>
+      <tr><td>Intero</td><td>Numeri senza decimali</td><td>ID, Quantità, Anno_Corso</td></tr>
       <tr><td>Decimale</td><td>Numeri con virgola</td><td>Prezzo, Peso, Percentuale</td></tr>
       <tr><td>Data</td><td>Giorno/Mese/Anno</td><td>Data_Nascita, Data_Ordine</td></tr>
       <tr><td>Booleano</td><td>Vero o Falso</td><td>Attivo, Verificato, Spedito</td></tr>
@@ -695,6 +750,38 @@
       I numeri di telefono iniziano spesso con 0 (es. 030123456) e possono contenere il + (es. +39). Come Intero, lo 0 iniziale verrebbe eliminato e il + sarebbe un errore. Usa sempre Testo per i codici che non richiedono calcoli.
     </div>
   </div>
+
+    <div class="callout tip">
+    <div class="callout-icon">💡</div>
+    <div class="callout-body">
+      <strong>L'Età non è un campo</strong>
+      L'età è un dato <em>derivato</em>: cambia a ogni compleanno. Nella tabella si memorizza <b>Data_Nascita</b> (tipo Data) e l'età si calcola quando serve, ad esempio in una query.
+    </div>
+  </div>
+
+  <h3>Le caratteristiche del campo (il dominio)</h3>
+  <p>Il tipo da solo non basta. Quando progetti una tabella devi definire, per <strong>ogni campo</strong>, le sue caratteristiche: l'insieme dei valori ammessi è il <strong>dominio</strong> del campo. Le decisioni si prendono sul dizionario dei dati, e qui si trasformano in proprietà delle colonne.</p>
+
+  <table class="schema-table">
+    <thead><tr><th>Caratteristica</th><th>Domanda</th><th>Esempio</th></tr></thead>
+    <tbody>
+      <tr><td>Tipo</td><td>Che genere di valore contiene?</td><td>Data_Nascita → Data</td></tr>
+      <tr><td>Lunghezza</td><td>Quanti caratteri, al massimo o esattamente?</td><td>CF: 16 · Partita IVA: 11 · CAP: 5 (lunghezza fissa); Cognome: al massimo 40</td></tr>
+      <tr><td>Obbligatorio</td><td>Può restare vuoto?</td><td>Ragione_Sociale sì obbligatorio; Partita_IVA no (i privati non ce l'hanno). In LibreOffice Base: <em>Digitazione necessaria</em></td></tr>
+      <tr><td>Univoco</td><td>Può ripetersi tra due righe?</td><td>La PK mai; Partita_IVA nemmeno</td></tr>
+    </tbody>
+  </table>
+
+  <p><strong>Esempio — tabella CLIENTE con le caratteristiche dei campi:</strong></p>
+  <table class="schema-table">
+    <thead><tr><th>Campo</th><th>Tipo</th><th>Lungh.</th><th>Obbligatorio</th><th>Univoco</th><th>Chiave</th></tr></thead>
+    <tbody>
+      <tr><td class="td-pk">ID_Cliente</td><td>Intero</td><td>—</td><td>Sì</td><td>Sì</td><td class="td-pk">PK</td></tr>
+      <tr><td>Ragione_Sociale</td><td>Testo</td><td>60</td><td>Sì</td><td>No</td><td></td></tr>
+      <tr><td>Partita_IVA</td><td>Testo</td><td>11 (fissa)</td><td>No</td><td>Sì</td><td></td></tr>
+      <tr><td>Data_Registrazione</td><td>Data</td><td>—</td><td>Sì</td><td>No</td><td></td></tr>
+    </tbody>
+  </table>
 
   <button class="exercise-toggle" onclick="toggleExercise('ex03')">
     <span>▶</span> <span class="toggle-arrow">›</span> Mettiti alla prova — Classifica gli attributi
@@ -736,14 +823,13 @@
 
   <p>Per implementarla nel modello logico, si aggiunge la <strong>chiave esterna (FK)</strong> nella tabella del lato "molti" (AUTOMOBILE), che punta alla PK della tabella del lato "uno" (PERSONA).</p>
 
-  <div class="db-tables-row">
+  <div class="db-tables-row has-links" data-links="PERSONA.CF>AUTOMOBILE.CF_Persona|1|N">
     <div class="db-table">
       <div class="db-table-header">PERSONA</div>
       <div class="db-table-row"><span class="key-badge badge-pk">PK</span> CF <span class="field-type">Testo</span></div>
       <div class="db-table-row">Cognome <span class="field-type">Testo</span></div>
       <div class="db-table-row">Nome <span class="field-type">Testo</span></div>
     </div>
-    <div class="rel-arrow">1 ──→ N</div>
     <div class="db-table">
       <div class="db-table-header">AUTOMOBILE</div>
       <div class="db-table-row"><span class="key-badge badge-pk">PK</span> Targa <span class="field-type">Testo</span></div>
@@ -760,32 +846,156 @@
     </div>
   </div>
 
+    <h3>Il min decide se la FK è obbligatoria</h3>
+  <p>Nel modello E-R ogni ramo ha una coppia (min, max). Il <strong>max</strong> ha deciso <em>dove</em> sta la FK; il <strong>min</strong> decide se la FK può restare vuota. Si guarda la coppia scritta vicino all'entità che <strong>riceve</strong> la FK.</p>
+
+  <table class="schema-table">
+    <thead><tr><th>Coppie nel diagramma E-R</th><th>Tabella con la FK</th><th>La FK è…</th></tr></thead>
+    <tbody>
+      <tr><td>CLIENTE (0,N) — (1,1) ORDINE<br><small>ogni ordine ha sempre un cliente</small></td><td>ORDINE.ID_Cliente</td><td><strong>obbligatoria</strong> (NOT NULL, Digitazione necessaria = Sì)</td></tr>
+      <tr><td>PERSONA (0,N) — (0,1) AUTOMOBILE<br><small>un'auto invenduta non ha ancora un proprietario</small></td><td>AUTOMOBILE.CF_Persona</td><td><strong>facoltativa</strong> (può restare vuota)</td></tr>
+    </tbody>
+  </table>
+
   <button class="exercise-toggle" onclick="toggleExercise('ex04')">
     <span>▶</span> <span class="toggle-arrow">›</span> Mettiti alla prova — Dove va la chiave esterna?
   </button>
   <div class="exercise-panel" id="ex04">
-    <h4>⬡ Scenario: un ufficio ha molti dipendenti. Dove metti la FK?</h4>
-    <p style="font-size:0.82rem; color:var(--muted); margin-bottom:1rem;">Hai due tabelle: UFFICIO (ID_Ufficio, Nome) e DIPENDENTE (CF, Nome, Cognome). Un ufficio ha molti dipendenti; ogni dipendente lavora in un solo ufficio.</p>
+    <h4>⬡ Un ufficio ha molti dipendenti: quale soluzione funziona davvero?</h4>
+    <p style="font-size:0.82rem; color:var(--muted); margin-bottom:1rem;">Hai due tabelle: UFFICIO (ID_Ufficio, Nome, Telefono) e DIPENDENTE (CF, Nome, Cognome). Un ufficio ha molti dipendenti; ogni dipendente lavora in un solo ufficio. Quattro colleghi propongono quattro soluzioni: provale e leggi cosa succede.</p>
     <div class="fk-choice" id="fk04-choices">
-      <div class="fk-option" onclick="checkFK04(this, false)">
-        <div class="fk-option-label">Opzione A</div>
-        <strong>FK in UFFICIO</strong><br>
-        <small style="color:var(--muted)">Aggiungo CF_Dipendente alla tabella UFFICIO</small>
+      <div class="fk-option" data-ok="1" data-msg="✅ Funziona. Ogni dipendente ha un solo ufficio, quindi un solo valore di ID_Ufficio; un ufficio può comparire in tante righe di DIPENDENTE." onclick="scegliFK(this)">
+        <div class="fk-option-label">Opzione</div>
+        <strong>ID_Ufficio come FK in DIPENDENTE</strong><br>
+        <small style="color:var(--muted)">Ogni dipendente porta con sé il codice del suo ufficio</small>
       </div>
-      <div class="fk-option" onclick="checkFK04(this, true)">
-        <div class="fk-option-label">Opzione B</div>
-        <strong>FK in DIPENDENTE</strong><br>
-        <small style="color:var(--muted)">Aggiungo ID_Ufficio alla tabella DIPENDENTE</small>
+      <div class="fk-option" data-ok="0" data-msg="❌ Un ufficio ha molti dipendenti: in una sola riga di UFFICIO ci starebbe un solo CF. Per gli altri dovresti duplicare l'ufficio, e l'ufficio non sarebbe più identificato da ID_Ufficio." onclick="scegliFK(this)">
+        <div class="fk-option-label">Opzione</div>
+        <strong>CF_Dipendente come FK in UFFICIO</strong><br>
+        <small style="color:var(--muted)">Ogni ufficio riporta il codice del suo dipendente</small>
+      </div>
+      <div class="fk-option" data-ok="0" data-msg="❌ Sembra comodo, ma se l'ufficio cambia telefono devi correggere tutte le righe dei suoi dipendenti, e basta dimenticarne una per avere dati incoerenti. I dati di un'entità stanno in una sola tabella, e le altre la richiamano con una FK." onclick="scegliFK(this)">
+        <div class="fk-option-label">Opzione</div>
+        <strong>Nome_Ufficio e Telefono_Ufficio dentro DIPENDENTE</strong><br>
+        <small style="color:var(--muted)">Nessuna FK: i dati dell'ufficio sono copiati in ogni riga</small>
+      </div>
+      <div class="fk-option" data-ok="0" data-msg="❌ La tabella ponte è la soluzione per le N:M. Qui il max è 1 dal lato del dipendente: con la ponte un dipendente potrebbe finire in più uffici, che il testo non ammette. Inoltre aggiunge una tabella inutile." onclick="scegliFK(this)">
+        <div class="fk-option-label">Opzione</div>
+        <strong>Tabella UFFICIO_DIPENDENTE con le due FK</strong><br>
+        <small style="color:var(--muted)">Come per le N:M, una tabella ponte in mezzo</small>
       </div>
     </div>
     <div class="sim-feedback" id="fb04"></div>
   </div>
 </section>
 
-<!-- ─── S05 · RELAZIONE N:M ─── -->
+<!-- ─── S05 · RELAZIONE 1:1 ─── -->
 <section id="s05">
-  <div class="section-label">Il problema</div>
+  <div class="section-label">Tra due tabelle</div>
   <span class="section-num">05</span>
+  <h2>Relazione 1:1</h2>
+
+  <p>Una <strong>relazione 1:1</strong> (uno-a-uno) ha entrambi i max uguali a 1. Nel modello E-R abbiamo visto che esistono <strong>tre varianti</strong>, distinte dai min: nel modello logico si traducono sempre con una <strong>chiave esterna univoca</strong> (il valore può comparire una sola volta) e cambia solo la tabella che la riceve.</p>
+
+  <div class="callout tip">
+    <div class="callout-icon">💡</div>
+    <div class="callout-body">
+      <strong>Regola per collocare la FK</strong>
+      Si mette nella tabella del lato con partecipazione <b>obbligatoria</b> (quella con il min = 1 vicino a sé): così la FK è sempre compilata e non resta vuota. Se i due lati sono equivalenti, la si mette dove si avranno meno campi vuoti.
+    </div>
+  </div>
+
+  <table class="schema-table">
+    <thead><tr><th>Variante</th><th>Coppie</th><th>Tabella con la FK</th><th>La FK è…</th></tr></thead>
+    <tbody>
+      <tr><td><strong>A</strong> — PERSONA / CODICE_FISCALE</td><td>(1,1) — (1,1)</td><td>Una delle due, oppure una sola tabella</td><td>obbligatoria e univoca</td></tr>
+      <tr><td><strong>B</strong> — PERSONA / PASSAPORTO</td><td>(0,1) — (1,1)</td><td>PASSAPORTO (lato (1,1))</td><td>obbligatoria e univoca</td></tr>
+      <tr><td><strong>C</strong> — DIPENDENTE / AUTO_AZIENDALE</td><td>(0,1) — (0,1)</td><td>AUTO_AZIENDALE (meno campi vuoti)</td><td>facoltativa e univoca</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Variante B — il caso più frequente</h3>
+  <p>Una persona può non avere il passaporto, ma ogni passaporto ha un intestatario. Mettere la FK in PERSONA lascerebbe vuoto il campo per chi non ha passaporto; la FK va in <strong>PASSAPORTO</strong>, dove è sempre compilata.</p>
+
+  <div class="db-tables-row has-links" data-links="PERSONA.CF>PASSAPORTO.CF_Persona|1|1">
+    <div class="db-table">
+      <div class="db-table-header">PERSONA</div>
+      <div class="db-table-row"><span class="key-badge badge-pk">PK</span> CF <span class="field-type">Testo</span></div>
+      <div class="db-table-row">Cognome <span class="field-type">Testo</span></div>
+      <div class="db-table-row">Data_Nascita <span class="field-type">Data</span></div>
+    </div>
+    <div class="db-table">
+      <div class="db-table-header">PASSAPORTO</div>
+      <div class="db-table-row"><span class="key-badge badge-pk">PK</span> Numero <span class="field-type">Testo</span></div>
+      <div class="db-table-row">Scadenza <span class="field-type">Data</span></div>
+      <div class="db-table-row"><span class="key-badge badge-fk">FK</span> CF_Persona <span class="field-type">Testo · obbligatoria · univoca</span></div>
+    </div>
+  </div>
+
+  <h3>Variante C — facoltativo da entrambi i lati</h3>
+  <p>Molti dipendenti non hanno l'auto aziendale; qualche auto è in deposito. Si sceglie il lato con meno campi vuoti (AUTO_AZIENDALE) e la FK <strong>può restare vuota</strong>, ma quando è compilata non si ripete.</p>
+
+  <div class="db-tables-row has-links" data-links="DIPENDENTE.Matricola>AUTO_AZIENDALE.Matricola_Dip|1|1">
+    <div class="db-table">
+      <div class="db-table-header">DIPENDENTE</div>
+      <div class="db-table-row"><span class="key-badge badge-pk">PK</span> Matricola <span class="field-type">Intero</span></div>
+      <div class="db-table-row">Cognome <span class="field-type">Testo</span></div>
+    </div>
+    <div class="db-table">
+      <div class="db-table-header">AUTO_AZIENDALE</div>
+      <div class="db-table-row"><span class="key-badge badge-pk">PK</span> Targa <span class="field-type">Testo</span></div>
+      <div class="db-table-row">Modello <span class="field-type">Testo</span></div>
+      <div class="db-table-row"><span class="key-badge badge-fk">FK</span> Matricola_Dip <span class="field-type">Intero · facoltativa · univoca</span></div>
+    </div>
+  </div>
+
+  <h3>Variante A — (1,1) — (1,1)</h3>
+  <p>Se il codice fiscale è solo un valore, è un campo di PERSONA. Se porta informazioni proprie (data di rilascio, ufficio emittente) si crea la tabella CODICE_FISCALE con una FK obbligatoria e univoca verso PERSONA; in quel caso la FK può anche essere la PK della nuova tabella.</p>
+
+  <div class="callout warning">
+    <div class="callout-icon">⚠️</div>
+    <div class="callout-body">
+      <strong>Univoco: perché?</strong>
+      Senza il vincolo di univocità la FK permetterebbe a due passaporti di puntare alla stessa persona, trasformando la relazione in una 1:N. In LibreOffice Base si imposta quando si realizza la tabella (modello fisico).
+    </div>
+  </div>
+
+  <button class="exercise-toggle" onclick="toggleExercise('ex05b')">
+    <span>▶</span> <span class="toggle-arrow">›</span> Mettiti alla prova — Dove va la FK?
+  </button>
+  <div class="exercise-panel" id="ex05b">
+    <h4>⬡ Un socio può avere la tessera premium oppure no: quale soluzione rispetta tutte le regole?</h4>
+    <p style="font-size:0.82rem; color:var(--muted); margin-bottom:1rem;">Coppie E-R: SOCIO (0,1) — (1,1) TESSERA_PREMIUM. Ogni tessera appartiene a un solo socio e un socio ne ha al più una. Prova le quattro soluzioni.</p>
+    <div class="fk-choice" id="fk05-choices">
+      <div class="fk-option" data-ok="0" data-msg="❌ Il testo dice che un socio può non avere la tessera (min = 0): in SOCIO la FK resterebbe vuota per tutti quelli senza, e con (1,1) dal lato della tessera la FK è più naturale lì." onclick="scegliFK(this)">
+        <div class="fk-option-label">Opzione</div>
+        <strong>Numero_Tessera come FK in SOCIO</strong><br>
+        <small style="color:var(--muted)">Il socio indica la propria tessera</small>
+      </div>
+      <div class="fk-option" data-ok="1" data-msg="✅ Giusto: la FK sta dal lato (1,1), quindi è sempre compilata, e l'univocità garantisce al più una tessera per socio." onclick="scegliFK(this)">
+        <div class="fk-option-label">Opzione</div>
+        <strong>ID_Socio come FK in TESSERA_PREMIUM, univoca</strong><br>
+        <small style="color:var(--muted)">La tessera indica il suo socio, e ogni socio compare una volta sola</small>
+      </div>
+      <div class="fk-option" data-ok="0" data-msg="❌ Quasi: senza univocità lo stesso socio potrebbe comparire in più tessere. Il testo dice «avere la tessera», cioè al massimo una: sarebbe una relazione 1:N, non 1:1." onclick="scegliFK(this)">
+        <div class="fk-option-label">Opzione</div>
+        <strong>ID_Socio come FK in TESSERA_PREMIUM, senza univocità</strong><br>
+        <small style="color:var(--muted)">La tessera indica il suo socio</small>
+      </div>
+      <div class="fk-option" data-ok="0" data-msg="❌ Una ponte serve quando entrambi i max valgono N. Qui valgono 1: basta una FK univoca e si risparmia una tabella." onclick="scegliFK(this)">
+        <div class="fk-option-label">Opzione</div>
+        <strong>Tabella ponte SOCIO_TESSERA con le due FK</strong><br>
+        <small style="color:var(--muted)">Una tabella in mezzo, come per le N:M</small>
+      </div>
+    </div>
+    <div class="sim-feedback" id="fb05b"></div>
+  </div>
+</section>
+
+<!-- ─── S06 · RELAZIONE N:M ─── -->
+<section id="s06">
+  <div class="section-label">Il problema</div>
+  <span class="section-num">06</span>
   <h2>Relazione N:M — il problema</h2>
 
   <p>Una <strong>relazione N:M</strong> (molti-a-molti) si verifica quando molti record di A possono essere collegati a molti record di B e viceversa.</p>
@@ -820,22 +1030,21 @@
 </section>
 
 <!-- ─── S06 · TABELLA ASSOCIATIVA ─── -->
-<section id="s06">
+<section id="s07">
   <div class="section-label">La soluzione</div>
-  <span class="section-num">06</span>
+  <span class="section-num">07</span>
   <h2>La tabella associativa</h2>
 
-  <p>Per risolvere una relazione N:M si crea una <strong>tabella associativa</strong> (chiamata anche <strong>tabella ponte</strong>): una terza tabella che contiene due FK — una che punta alla PK della prima tabella, una che punta alla PK della seconda.</p>
+  <p>Un database relazionale non può rappresentare direttamente una relazione N:M: la <strong>tabella associativa è obbligatoria</strong>, con o senza attributi propri. È una terza tabella (chiamata anche <strong>tabella ponte</strong>) che contiene due FK — una che punta alla PK della prima tabella, una che punta alla PK della seconda.</p>
 
   <p>La chiave primaria della tabella associativa è <strong>composta</strong>: la coppia delle due FK insieme è unica (la stessa coppia non può ripetersi).</p>
 
-  <div class="db-tables-row">
+  <div class="db-tables-row has-links" data-links="PERSONA.CF>POSSESSO.CF|1|N;AUTOMOBILE.Targa>POSSESSO.Targa|1|N">
     <div class="db-table">
       <div class="db-table-header">PERSONA</div>
       <div class="db-table-row"><span class="key-badge badge-pk">PK</span> CF <span class="field-type">Testo</span></div>
       <div class="db-table-row">Cognome <span class="field-type">Testo</span></div>
     </div>
-    <div class="rel-arrow">1 ─→</div>
     <div class="db-table">
       <div class="db-table-header">POSSESSO</div>
       <div class="db-table-row"><span class="key-badge badge-pkfk">PK·FK</span> CF <span class="field-type">Testo</span></div>
@@ -843,7 +1052,6 @@
       <div class="db-table-row attr-rel">Data_Inizio_Possesso <span class="field-type">Data</span></div>
       <div class="db-table-row attr-rel">Data_Fine_Possesso <span class="field-type">Data</span></div>
     </div>
-    <div class="rel-arrow">←─ 1</div>
     <div class="db-table">
       <div class="db-table-header">AUTOMOBILE</div>
       <div class="db-table-row"><span class="key-badge badge-pk">PK</span> Targa <span class="field-type">Testo</span></div>
@@ -884,33 +1092,72 @@
     </div>
     <div class="sim-feedback" id="fb06"></div>
   </div>
+
+  <button class="exercise-toggle" onclick="toggleExercise('ex06b')">
+    <span>▶</span> <span class="toggle-arrow">›</span> Mettiti alla prova — Caccia all'errore
+  </button>
+  <div class="exercise-panel" id="ex06b">
+    <h4>⬡ Tre schemi con un difetto: trova quale</h4>
+    <p style="font-size:0.82rem; color:var(--muted); margin-bottom:0.8rem;">Le risposte sono tutte plausibili: leggi bene lo schema e prova più risposte, ogni errore ti spiega perché non è quello giusto.</p>
+    <div class="hunt-case">
+      <p style="font-size:0.85rem; margin-bottom:0.4rem;"><strong>Caso 1.</strong> Uno studente può seguire molti corsi e un corso ha molti studenti. Un tuo compagno propone questo schema. Cosa non funziona?</p>
+      <div class="db-tables-row"><div class="db-table"><div class="db-table-header">STUDENTI</div><div class="db-table-row"><span class="key-badge badge-pk">PK</span> CF <span class="field-type">Testo</span></div><div class="db-table-row">Cognome <span class="field-type">Testo</span></div><div class="db-table-row"><span class="key-badge badge-fk">FK</span> ID_Corso <span class="field-type">Intero</span></div></div><div class="db-table"><div class="db-table-header">CORSI</div><div class="db-table-row"><span class="key-badge badge-pk">PK</span> ID_Corso <span class="field-type">Intero</span></div><div class="db-table-row">Denominazione <span class="field-type">Testo</span></div></div></div>
+      <div class="fk-choice">
+        <div class="fk-option" data-ok="1" data-msg="✅ Esatto. Una FK in STUDENTI tiene un solo valore per riga, quindi un solo corso per studente. Per una N:M serve la tabella associativa con le due FK." onclick="scegliFK(this)">Ogni studente ha una sola FK verso il corso: non ne può seguire due, serve la tabella associativa</div>
+        <div class="fk-option" data-ok="0" data-msg="❌ No: la PK di STUDENTI è già CF. Il guaio è un altro: una FK sola non può rappresentare un molti-a-molti." onclick="scegliFK(this)">ID_Corso in STUDENTI dovrebbe essere anche PK, perché identifica il corso seguito</div>
+        <div class="fk-option" data-ok="0" data-msg="❌ Un campo in più o in meno non cambia la struttura. Qui il difetto è nel modo di collegare le due tabelle." onclick="scegliFK(this)">Manca il campo Nome in CORSI, necessario per identificare ogni singolo corso</div>
+        <div class="fk-option" data-ok="0" data-msg="❌ Il tipo del campo non c'entra: il difetto è nel modo di collegare le due tabelle." onclick="scegliFK(this)">ID_Corso dovrebbe essere di tipo Testo, perché i corsi hanno una sigla alfanumerica</div>
+      </div>
+      <div class="sim-feedback"></div>
+    </div>
+    <div class="hunt-case">
+      <p style="font-size:0.85rem; margin-bottom:0.4rem;"><strong>Caso 2.</strong> La tabella associativa è stata scritta così. Cosa può andare storto nei dati?</p>
+      <div class="db-tables-row"><div class="db-table"><div class="db-table-header">ISCRIZIONI</div><div class="db-table-row"><span class="key-badge badge-pkfk">PK·FK</span> CF_Studente <span class="field-type">Testo</span></div><div class="db-table-row"><span class="key-badge badge-fk">FK</span> ID_Corso <span class="field-type">Intero</span></div><div class="db-table-row">Data_Iscrizione <span class="field-type">Data</span></div></div></div>
+      <div class="fk-choice">
+        <div class="fk-option" data-ok="0" data-msg="❌ Guarda bene i ruoli: la PK è incompleta." onclick="scegliFK(this)">Niente: ha le due FK e una data, quindi la tabella è corretta e funziona</div>
+        <div class="fk-option" data-ok="1" data-msg="✅ Esatto. Con CF_Studente come unica PK, un secondo corso per lo stesso studente sarebbe un duplicato di chiave. La PK deve essere composta da entrambe le FK." onclick="scegliFK(this)">La PK è solo CF_Studente: lo stesso studente non potrebbe iscriversi a un secondo corso</div>
+        <div class="fk-option" data-ok="0" data-msg="❌ Un contatore si può usare, ma una chiave primaria c'è già: il difetto è che è incompleta, perché dovrebbe essere la coppia CF_Studente + ID_Corso." onclick="scegliFK(this)">Manca un campo ID_Iscrizione a contatore, senza il quale non c'è una chiave primaria</div>
+        <div class="fk-option" data-ok="0" data-msg="❌ Al contrario: è un attributo della relazione studente–corso, e qui sta bene." onclick="scegliFK(this)">Data_Iscrizione non dovrebbe stare in questa tabella, ma in STUDENTI o in CORSI</div>
+      </div>
+      <div class="sim-feedback"></div>
+    </div>
+    <div class="hunt-case">
+      <p style="font-size:0.85rem; margin-bottom:0.4rem;"><strong>Caso 3.</strong> Lo schema funziona e la PK è composta correttamente. Ma c'è un difetto che darà problemi nel tempo. Quale?</p>
+      <div class="db-tables-row"><div class="db-table"><div class="db-table-header">ISCRIZIONI</div><div class="db-table-row"><span class="key-badge badge-pkfk">PK·FK</span> CF_Studente <span class="field-type">Testo</span></div><div class="db-table-row"><span class="key-badge badge-pkfk">PK·FK</span> ID_Corso <span class="field-type">Intero</span></div><div class="db-table-row">Cognome_Studente <span class="field-type">Testo</span></div><div class="db-table-row">Data_Iscrizione <span class="field-type">Data</span></div></div></div>
+      <div class="fk-choice">
+        <div class="fk-option" data-ok="0" data-msg="❌ Qui sono giuste: la coppia identifica l'iscrizione." onclick="scegliFK(this)">Le due FK non dovrebbero far parte della PK, che deve essere un solo campo</div>
+        <div class="fk-option" data-ok="1" data-msg="✅ Esatto. Il cognome descrive lo studente e sta in STUDENTI: ripeterlo qui crea ridondanza e il rischio di dati incoerenti. Dalla FK si risale sempre allo studente." onclick="scegliFK(this)">Cognome_Studente è ripetuto a ogni iscrizione: se cambia, va corretto su tutte le sue righe</div>
+        <div class="fk-option" data-ok="0" data-msg="❌ Uno studente ha più iscrizioni, ognuna con la sua data: la data dipende dalla coppia, quindi resta qui." onclick="scegliFK(this)">Data_Iscrizione dovrebbe stare in STUDENTI, perché è lo studente che si iscrive</div>
+        <div class="fk-option" data-ok="0" data-msg="❌ Il tipo non è il problema: guarda quali campi descrivono l'iscrizione e quali no." onclick="scegliFK(this)">Il tipo di ID_Corso è sbagliato: per un codice sarebbe meglio il Testo</div>
+      </div>
+      <div class="sim-feedback"></div>
+    </div>
+  </div>
 </section>
 
-<!-- ─── S07 · ATTRIBUTI DI RELAZIONE ─── -->
-<section id="s07">
+<!-- ─── S08 · ATTRIBUTI DI RELAZIONE ─── -->
+<section id="s08">
   <div class="section-label">Dato della relazione</div>
-  <span class="section-num">07</span>
+  <span class="section-num">08</span>
   <h2>Attributi di relazione</h2>
 
   <p>Abbiamo già visto che <code>Data_Inizio_Possesso</code> non appartiene né a PERSONA né ad AUTOMOBILE. Questo è il concetto di <strong>attributo di relazione</strong>: un'informazione che descrive la relazione tra due entità, non le entità stesse.</p>
 
   <p><strong>Altro esempio:</strong> in un negozio, la <em>Quantità</em> di un articolo ordinato non appartiene all'ARTICOLO (lo stesso articolo può essere ordinato in quantità diverse) né all'ORDINE (ogni ordine contiene molti articoli, ciascuno con la sua quantità). La Quantità appartiene alla relazione ORDINE–ARTICOLO.</p>
 
-  <div class="db-tables-row">
+  <div class="db-tables-row has-links" data-links="ORDINI.ID_Ordine>DETTAGLIO_ORDINI.ID_Ordine|1|N;ARTICOLI.ID_Articolo>DETTAGLIO_ORDINI.ID_Articolo|1|N">
     <div class="db-table">
       <div class="db-table-header">ORDINI</div>
       <div class="db-table-row"><span class="key-badge badge-pk">PK</span> ID_Ordine <span class="field-type">Intero</span></div>
       <div class="db-table-row">Data <span class="field-type">Data</span></div>
       <div class="db-table-row">Cliente <span class="field-type">Testo</span></div>
     </div>
-    <div class="rel-arrow">1 ─→</div>
     <div class="db-table">
       <div class="db-table-header">DETTAGLIO_ORDINI</div>
       <div class="db-table-row"><span class="key-badge badge-pkfk">PK·FK</span> ID_Ordine <span class="field-type">Intero</span></div>
       <div class="db-table-row"><span class="key-badge badge-pkfk">PK·FK</span> ID_Articolo <span class="field-type">Intero</span></div>
       <div class="db-table-row attr-rel">Quantità <span class="field-type">Intero</span></div>
     </div>
-    <div class="rel-arrow">←─ 1</div>
     <div class="db-table">
       <div class="db-table-header">ARTICOLI</div>
       <div class="db-table-row"><span class="key-badge badge-pk">PK</span> ID_Articolo <span class="field-type">Intero</span></div>
@@ -948,10 +1195,66 @@
   </div>
 </section>
 
-<!-- ─── S08 · SCHEMA FINALE ─── -->
-<section id="s08">
+<!-- ─── S09 · INTEGRITÀ REFERENZIALE ─── -->
+<section id="s09">
+  <div class="section-label">Coerenza dei dati</div>
+  <span class="section-num">09</span>
+  <h2>Integrità referenziale</h2>
+
+  <p>Una chiave esterna deve sempre puntare a una riga che <strong>esiste</strong>. Questa regola si chiama <strong>integrità referenziale</strong>: il database la fa rispettare, se la si dichiara. Senza, i dati diventano incoerenti in tre modi:</p>
+
+  <ul class="rule-list">
+    <li class="rule-item"><span class="rule-num">1</span><div><strong>Inserimento:</strong> registrare un ordine per un cliente che non esiste.</div></li>
+    <li class="rule-item"><span class="rule-num">2</span><div><strong>Cancellazione:</strong> eliminare un cliente che ha ancora ordini, lasciando ordini "orfani".</div></li>
+    <li class="rule-item"><span class="rule-num">3</span><div><strong>Modifica:</strong> cambiare la PK di un cliente: le FK degli ordini non lo trovano più.</div></li>
+  </ul>
+
+  <h3>Cosa succede alla cancellazione</h3>
+  <p>Quando si elimina una riga "padre" (CLIENTE) che ha righe "figlie" (ORDINE) ci sono tre comportamenti possibili:</p>
+  <table class="schema-table">
+    <thead><tr><th>Comportamento</th><th>Effetto sui figli</th><th>Quando ha senso</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Blocca</strong></td><td>La cancellazione è rifiutata finché esistono figli</td><td>Il caso più sicuro, quasi sempre quello giusto</td></tr>
+      <tr><td><strong>A cascata</strong></td><td>Anche i figli vengono cancellati</td><td>I figli non hanno senso senza il padre (le righe di dettaglio di un ordine eliminato)</td></tr>
+      <tr><td><strong>Imposta vuoto</strong></td><td>La FK dei figli diventa vuota</td><td>Solo se la FK è <em>facoltativa</em> (min = 0)</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout info">
+    <div class="callout-icon">🔗</div>
+    <div class="callout-body">
+      <strong>Il min torna ancora</strong>
+      "Imposta vuoto" è possibile solo se il min vicino al lato figlio è 0. Con ORDINE (1,1) la FK è obbligatoria e non può diventare vuota.
+    </div>
+  </div>
+
+  <button class="exercise-toggle" onclick="toggleExercise('ex09')">
+    <span>▶</span> <span class="toggle-arrow">›</span> Mettiti alla prova — Elimina un cliente
+  </button>
+  <div class="exercise-panel" id="ex09">
+    <h4>⬡ Scegli un comportamento e prova le operazioni</h4>
+    <div class="sim-input-row" style="margin-bottom:0.8rem;">
+      <label for="s09-policy" style="font-size:0.82rem;">Comportamento alla cancellazione:</label>
+      <select id="s09-policy" style="font-family:'Space Mono',monospace;font-size:0.8rem;padding:6px 10px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--paper);color:var(--ink);">
+        <option value="blocca">Blocca</option>
+        <option value="cascata">A cascata</option>
+        <option value="vuoto">Imposta vuoto</option>
+      </select>
+    </div>
+    <div id="s09-tables"></div>
+    <div class="sim-input-row">
+      <button class="sim-btn sim-btn-add" onclick="s09Del()">Elimina cliente Rossi</button>
+      <button class="sim-btn sim-btn-add" onclick="s09Ins()">Inserisci ordine 104 per il cliente 9</button>
+      <button class="sim-btn sim-btn-reset" onclick="s09Reset()">Reset</button>
+    </div>
+    <div class="sim-feedback" id="fb09"></div>
+  </div>
+</section>
+
+<!-- ─── S10 · SCHEMA FINALE ─── -->
+<section id="s10">
   <div class="section-label">Esercizio di sintesi</div>
-  <span class="section-num">08</span>
+  <span class="section-num">10</span>
   <h2>Schema finale</h2>
 
   <p>Lo <strong>schema logico completo</strong> è la descrizione formale di tutte le tabelle del database: per ogni tabella, ogni campo con il suo tipo e il suo ruolo come chiave. È il documento di riferimento per chiunque debba costruire o interrogare il database.</p>
@@ -962,24 +1265,13 @@
     <span>▶</span> <span class="toggle-arrow">›</span> Esercizio finale — Componi lo schema di Studenti/Corsi
   </button>
   <div class="exercise-panel" id="ex08">
-    <h4>⬡ Trascina ogni attributo nella tabella corretta</h4>
+    <h4>⬡ Progetta lo schema: tabella e ruolo di ogni attributo</h4>
     <p style="font-size:0.82rem; color:var(--muted); margin-bottom:0.8rem;">
       Scenario: uno studente può iscriversi a molti corsi; un corso può avere molti studenti (N:M).<br>
-      Ricorda: la tabella ISCRIZIONI deve contenere le FK verso STUDENTI e CORSI, più gli attributi propri della relazione.
+      Trascina ogni attributo nella tabella giusta, poi clicca il bottoncino sul chip per indicarne il ruolo (— → PK → FK → PK·FK). Non tutti gli attributi proposti vanno necessariamente in una tabella, e qualcuno compare due volte: a te capire perché.
     </p>
 
-    <div class="schema-pool" id="pool08">
-      <div class="schema-chip" draggable="true" data-val="CF_Stud" data-correct="STUDENTI" data-key="pk">CF_Stud</div>
-      <div class="schema-chip" draggable="true" data-val="Cognome" data-correct="STUDENTI">Cognome</div>
-      <div class="schema-chip" draggable="true" data-val="Nome" data-correct="STUDENTI">Nome</div>
-      <div class="schema-chip" draggable="true" data-val="ID_Corso" data-correct="CORSI" data-key="pk">ID_Corso</div>
-      <div class="schema-chip" draggable="true" data-val="Denominazione" data-correct="CORSI">Denominazione</div>
-      <div class="schema-chip" draggable="true" data-val="Data_Avvio" data-correct="CORSI">Data_Avvio</div>
-      <div class="schema-chip" draggable="true" data-val="Docente" data-correct="CORSI">Docente</div>
-      <div class="schema-chip" draggable="true" data-val="FK_CF_Stud" data-correct="ISCRIZIONI" data-key="pkfk">FK_CF_Stud</div>
-      <div class="schema-chip" draggable="true" data-val="FK_ID_Corso" data-correct="ISCRIZIONI" data-key="pkfk">FK_ID_Corso</div>
-      <div class="schema-chip" draggable="true" data-val="Data_Iscrizione" data-correct="ISCRIZIONI">Data_Iscrizione</div>
-    </div>
+    <div class="schema-pool" id="pool08"></div>
 
     <div class="schema-builder">
       <div class="schema-drop-table">
@@ -994,11 +1286,50 @@
         <div class="schema-drop-header">ISCRIZIONI (tabella associativa)</div>
         <div class="schema-drop-zone" data-table="ISCRIZIONI" id="drop08-ISCRIZIONI"></div>
       </div>
+      <div class="schema-drop-table">
+        <div class="schema-drop-header nessuna">Non va memorizzato</div>
+        <div class="schema-drop-zone" data-table="NESSUNA" id="drop08-NESSUNA"></div>
+      </div>
     </div>
 
     <button class="check-btn" onclick="check08()">Verifica schema</button>
     <div class="sim-feedback" id="fb08"></div>
     <button class="sim-btn sim-btn-reset" style="margin-top:0.5rem" onclick="reset08()">Ricomincia</button>
+  </div>
+</section>
+
+<!-- ─── S11 · RIEPILOGO REGOLE ─── -->
+<section id="s11">
+  <div class="section-label">Riepilogo</div>
+  <span class="section-num">11</span>
+  <h2>Riepilogo delle regole di traduzione</h2>
+
+  <p>Dal diagramma E-R alle tabelle si applicano sempre le stesse regole. I valori <strong>min</strong> decidono poi se le chiavi esterne sono obbligatorie.</p>
+
+  <ul class="rule-list">
+    <li class="rule-item"><span class="rule-num">1</span><div><strong>Ogni entità diventa una tabella.</strong> Gli attributi diventano colonne; l'identificatore diventa la PK. Gli attributi derivati non si memorizzano.</div></li>
+    <li class="rule-item"><span class="rule-num">2</span><div><strong>Relazione 1:N → FK nel lato "N".</strong> Obbligatoria se il min vicino al lato N è 1, facoltativa se è 0.</div></li>
+    <li class="rule-item"><span class="rule-num">3</span><div><strong>Relazione 1:1 → FK univoca</strong> nel lato con partecipazione obbligatoria; facoltativa solo nella variante (0,1) — (0,1).</div></li>
+    <li class="rule-item"><span class="rule-num">4</span><div><strong>Relazione N:M → tabella associativa</strong> con le due FK, che insieme formano la PK composta, più gli eventuali attributi della relazione.</div></li>
+    <li class="rule-item"><span class="rule-num">5</span><div><strong>Attributo multivalore → tabella separata</strong> con una FK verso l'entità originale (es. i telefoni di una persona).</div></li>
+    <li class="rule-item"><span class="rule-num">6</span><div><strong>Ogni campo ha le sue caratteristiche:</strong> tipo, lunghezza, obbligatorio, univoco.</div></li>
+    <li class="rule-item"><span class="rule-num">7</span><div><strong>Le FK devono puntare a righe esistenti</strong> (integrità referenziale).</div></li>
+  </ul>
+
+  <div class="callout info">
+    <div class="callout-icon">📚</div>
+    <div class="callout-body">
+      <strong>Anomalie e buone pratiche (per informazione)</strong>
+      Un database mal progettato ripete gli stessi dati in più righe: se un indirizzo è scritto in cento ordini, cambiarlo significa modificarne cento, e dimenticarne uno crea dati contraddittori (anomalia di modifica); inserire un cliente senza ordini o cancellare l'ultimo ordine di un cliente può far perdere informazioni. Le buone pratiche che le evitano: <b>ogni fatto in un posto solo</b> (dati del cliente nella tabella CLIENTE, non ripetuti negli ordini), <b>un solo valore per cella</b> (niente "Tel1, Tel2" nello stesso campo), <b>niente dati calcolati</b> memorizzati, nomi di tabelle e campi chiari. Il metodo rigoroso per verificarle si chiama normalizzazione e non fa parte di questo corso.
+    </div>
+  </div>
+
+  <div class="callout tip">
+    <div class="callout-icon">➡️</div>
+    <div class="callout-body">
+      <strong>Prossimi passi</strong>
+      Con lo schema logico completo si passa alla realizzazione delle tabelle in LibreOffice Base (modello fisico, in preparazione) e poi all'interrogazione dei dati: consulta la <a href="/database/guida-libreoffice-base-query/">Guida alle query in LibreOffice Base</a>.
+    </div>
   </div>
 </section>
 
@@ -1008,7 +1339,7 @@
 <footer>
   <p style="color:#aaa;">Modello Logico Relazionale · AFM · RIM · Formazione Digitale</p>
   <p style="margin-top:0.3rem;">
-    <a href="/database/guida-database/">← Basi di Dati — Dal dato al modello E-R</a>
+    <a href="/database/guida-modello-er/">← Modello E-R</a>
     &nbsp;·&nbsp;
     <a href="/database/guida-libreoffice-base-query/">Query in LibreOffice Base →</a>
   </p>
@@ -1168,19 +1499,35 @@ function reset03() {
 }
 
 /* ═══ S04 — Scelta FK ═══ */
-function checkFK04(el, correct) {
-  const fb = document.getElementById('fb04');
-  document.querySelectorAll('#fk04-choices .fk-option').forEach(o => o.classList.remove('selected-ok', 'selected-err'));
-  if (correct) {
-    el.classList.add('selected-ok');
-    fb.className = 'sim-feedback ok';
-    fb.textContent = '✅ Esatto! La FK va in DIPENDENTE (il lato "molti"): ogni dipendente ha un solo ufficio, quindi aggiungo ID_Ufficio in DIPENDENTE. Un ufficio ha molti dipendenti — non si può mettere un\'infinità di CF nell\'ufficio!';
-  } else {
-    el.classList.add('selected-err');
-    fb.className = 'sim-feedback err';
-    fb.textContent = '❌ Non corretto. La FK va sempre nel lato "molti". Un ufficio ha molti dipendenti: non possiamo mettere tutti i CF dei dipendenti in una singola riga di UFFICIO. La FK ID_Ufficio va nella tabella DIPENDENTE.';
+/* ═══ Utilità esercizi: mescola, scelta con conseguenze ═══ */
+// Mescola i figli di un contenitore (Fisher–Yates), così l'ordine non rivela la soluzione
+function mescola(cont, selettore) {
+  const el = Array.from(cont.querySelectorAll(selettore));
+  for (let i = el.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [el[i], el[j]] = [el[j], el[i]];
   }
+  el.forEach(e => cont.appendChild(e));
 }
+
+// Dopo il mescolamento le opzioni si rinumerano in ordine (A, B, C, D)
+function mescolaOpzioni(idContenitore) {
+  const cont = document.getElementById(idContenitore);
+  mescola(cont, '.fk-option');
+  cont.querySelectorAll('.fk-option-label').forEach((l, i) => { l.textContent = 'Opzione ' + 'ABCDEFGH'[i]; });
+}
+
+// Una scelta: data-ok="1" è quella giusta, data-msg spiega cosa comporta
+function scegliFK(el) {
+  const cont = el.parentNode;
+  const fb = cont.nextElementSibling;
+  cont.querySelectorAll('.fk-option').forEach(o => o.classList.remove('selected-ok', 'selected-err'));
+  const ok = el.dataset.ok === '1';
+  el.classList.add(ok ? 'selected-ok' : 'selected-err');
+  fb.className = 'sim-feedback ' + (ok ? 'ok' : 'err');
+  fb.textContent = el.dataset.msg;
+}
+
 
 /* ═══ S05 — Simulatore N:M problema ═══ */
 let sim05cols = 3;
@@ -1371,73 +1718,129 @@ function reset07() {
   const fb = document.getElementById('fb07'); fb.className = 'sim-feedback'; fb.textContent = '';
 }
 
-/* ═══ S08 — Schema finale drag & drop ═══ */
+/* ═══ S08 — Schema finale: tabella + ruolo (PK / FK / PK·FK) ═══ */
 let dragged08 = null;
+const RUOLI08 = ['', 'PK', 'FK', 'PK·FK'];
+
+// Soluzione: per ogni tabella, gli attributi attesi con il loro ruolo
+const ATTESO08 = {
+  STUDENTI:   [{ v: 'CF_Stud', r: 'PK' }, { v: 'Cognome', r: '' }, { v: 'Nome', r: '' }, { v: 'Data_Nascita', r: '' }],
+  CORSI:      [{ v: 'ID_Corso', r: 'PK' }, { v: 'Denominazione', r: '' }, { v: 'Docente', r: '' }, { v: 'Data_Avvio', r: '' }],
+  ISCRIZIONI: [{ v: 'CF_Stud', r: 'PK·FK' }, { v: 'ID_Corso', r: 'PK·FK' }, { v: 'Data_Iscrizione', r: '' }, { v: 'Voto_Finale', r: '' }],
+  NESSUNA:    [{ v: 'Età', r: '' }, { v: 'Numero_Iscritti', r: '' }]
+};
+
+// Perché un attributo sta (o non sta) in una certa tabella
+const SPIEGA08 = {
+  'CF_Stud': 'CF_Stud identifica lo studente: è PK in STUDENTI e compare in ISCRIZIONI come chiave esterna',
+  'ID_Corso': 'ID_Corso identifica il corso: è PK in CORSI e compare in ISCRIZIONI come chiave esterna',
+  'Cognome': 'Cognome descrive lo studente: va in STUDENTI',
+  'Nome': 'Nome descrive lo studente: va in STUDENTI',
+  'Data_Nascita': 'Data_Nascita descrive lo studente: va in STUDENTI (è il dato da cui si calcola l\'età)',
+  'Denominazione': 'Denominazione descrive il corso: va in CORSI',
+  'Docente': 'Docente descrive il corso (un corso ha un docente): va in CORSI',
+  'Data_Avvio': 'Data_Avvio descrive il corso: va in CORSI',
+  'Data_Iscrizione': 'Data_Iscrizione dipende dalla coppia studente + corso: è un attributo della relazione, va in ISCRIZIONI',
+  'Voto_Finale': 'Voto_Finale dipende dalla coppia studente + corso: è un attributo della relazione, va in ISCRIZIONI',
+  'Età': 'Età è un attributo derivato: si calcola da Data_Nascita, quindi non si memorizza',
+  'Numero_Iscritti': 'Numero_Iscritti è derivato: si ottiene contando le righe di ISCRIZIONI, quindi non si memorizza'
+};
+
+function chipSchema08(v) {
+  const c = document.createElement('div');
+  c.className = 'schema-chip'; c.draggable = true; c.dataset.val = v; c.dataset.sel = '';
+  c.innerHTML = '<span></span><button type="button" class="role-btn" title="Cambia ruolo">—</button>';
+  c.firstChild.textContent = v;
+  c.querySelector('.role-btn').addEventListener('click', () => {
+    const n = (RUOLI08.indexOf(c.dataset.sel) + 1) % RUOLI08.length;
+    c.dataset.sel = RUOLI08[n];
+    c.querySelector('.role-btn').textContent = RUOLI08[n] || '—';
+  });
+  c.addEventListener('dragstart', e => { dragged08 = c; e.dataTransfer.effectAllowed = 'move'; });
+  return c;
+}
 
 function init08() {
-  document.querySelectorAll('#pool08 .schema-chip').forEach(chip => {
-    chip.addEventListener('dragstart', e => { dragged08 = chip; e.dataTransfer.effectAllowed = 'move'; });
-  });
-  const allZones = [...document.querySelectorAll('.schema-drop-zone'), document.getElementById('pool08')];
-  allZones.forEach(zone => {
-    zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
-    zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
-    zone.addEventListener('drop', e => {
-      e.preventDefault(); zone.classList.remove('drag-over');
-      if (dragged08) { zone.appendChild(dragged08); dragged08 = null; }
+  const pool = document.getElementById('pool08');
+  Object.keys(ATTESO08).forEach(t => ATTESO08[t].forEach(a => pool.appendChild(chipSchema08(a.v))));
+  mescola(pool, '.schema-chip');
+  const zone = [...document.querySelectorAll('.schema-drop-zone'), pool];
+  zone.forEach(z => {
+    z.addEventListener('dragover', e => { e.preventDefault(); z.classList.add('drag-over'); });
+    z.addEventListener('dragleave', () => z.classList.remove('drag-over'));
+    z.addEventListener('drop', e => {
+      e.preventDefault(); z.classList.remove('drag-over');
+      if (dragged08) { z.appendChild(dragged08); dragged08 = null; }
     });
   });
 }
 
+// Valuta i chip di una tabella; restituisce {ok, tot, errori}
+function valuta08(tbl) {
+  const restanti = ATTESO08[tbl].slice();
+  const esito = { ok: 0, tot: 0, errori: [] };
+  document.querySelectorAll('#drop08-' + tbl + ' .schema-chip').forEach(chip => {
+    const v = chip.dataset.val, r = chip.dataset.sel;
+    const esatto = restanti.findIndex(a => a.v === v && (tbl === 'NESSUNA' || a.r === r));
+    const soloNome = restanti.findIndex(a => a.v === v);
+    esito.tot++;
+    if (esatto >= 0) {
+      restanti.splice(esatto, 1); esito.ok++;
+      chip.style.outline = '2px solid var(--db-green)';
+    } else {
+      chip.style.outline = '2px solid var(--db-red)';
+      esito.errori.push(soloNome >= 0 ? msgRuolo08(v, tbl, restanti.splice(soloNome, 1)[0].r) : '«' + v + '» in ' + tbl + ': ' + SPIEGA08[v] + '.');
+    }
+  });
+  return esito;
+}
+
+function msgRuolo08(v, tbl, atteso) {
+  if (atteso === 'PK') return '«' + v + '» in ' + tbl + ' è la chiave primaria: il ruolo giusto è PK.';
+  if (atteso === 'PK·FK') return '«' + v + '» in ' + tbl + ' è chiave esterna e, insieme all\'altra, forma la PK composta: il ruolo giusto è PK·FK.';
+  return '«' + v + '» in ' + tbl + ' è un attributo semplice, non una chiave: togli il ruolo.';
+}
+
 function check08() {
   const fb = document.getElementById('fb08');
-  const correct08 = {
-    STUDENTI:   ['CF_Stud', 'Cognome', 'Nome'],
-    CORSI:      ['ID_Corso', 'Denominazione', 'Data_Avvio', 'Docente'],
-    ISCRIZIONI: ['FK_CF_Stud', 'FK_ID_Corso', 'Data_Iscrizione']
-  };
-  let ok = 0, tot = 0, errors = [];
-
-  ['STUDENTI','CORSI','ISCRIZIONI'].forEach(tbl => {
-    const zone = document.getElementById('drop08-' + tbl);
-    zone.querySelectorAll('.schema-chip').forEach(chip => {
-      tot++;
-      if (correct08[tbl].includes(chip.dataset.val)) {
-        chip.style.outline = '2px solid var(--db-green)'; ok++;
-      } else {
-        chip.style.outline = '2px solid var(--db-red)';
-        errors.push(`"${chip.dataset.val}" non appartiene a ${tbl}`);
-      }
-    });
-  });
-
-  const inPool = document.querySelectorAll('#pool08 .schema-chip').length;
-  if (inPool > 0) {
-    document.querySelectorAll('#pool08 .schema-chip').forEach(c => c.style.outline = '2px solid var(--db-amber)');
+  const inPool = document.querySelectorAll('#pool08 .schema-chip');
+  if (inPool.length > 0) {
+    inPool.forEach(c => c.style.outline = '2px solid var(--db-amber)');
     fb.className = 'sim-feedback err';
-    fb.textContent = `⚠️ Hai ancora ${inPool} attributo/i nel pool. Trascinali tutti nelle tabelle.`;
+    fb.textContent = '⚠️ Hai ancora ' + inPool.length + ' attributo/i nel pool. Trascinali tutti: se pensi che non vadano memorizzati, mettili nella zona apposita.';
     return;
   }
+  let ok = 0, tot = 0, errori = [];
+  Object.keys(ATTESO08).forEach(t => { const e = valuta08(t); ok += e.ok; tot += e.tot; errori = errori.concat(e.errori); });
   if (ok === tot) {
     fb.className = 'sim-feedback ok';
-    fb.textContent = `✅ Schema perfetto! ${ok}/${tot} attributi nella posizione corretta. FK_CF_Stud e FK_ID_Corso sono le chiavi esterne di ISCRIZIONI verso STUDENTI e CORSI — formano insieme la PK composta della tabella associativa.`;
+    fb.textContent = '✅ Schema perfetto! ' + ok + '/' + tot + '. CF_Stud e ID_Corso compaiono due volte con ruoli diversi: PK nelle tabelle di origine, PK·FK in ISCRIZIONI, dove la coppia forma la chiave composta. Età e Numero_Iscritti sono derivati e non si memorizzano.';
   } else {
     fb.className = 'sim-feedback err';
-    fb.textContent = `❌ ${ok}/${tot} corretti. Errori: ${errors.join('; ')}.`;
+    fb.innerHTML = '❌ ' + ok + '/' + tot + ' corretti.<br>' + errori.join('<br>');
   }
 }
 
 function reset08() {
   const pool = document.getElementById('pool08');
   document.querySelectorAll('.schema-drop-zone .schema-chip').forEach(chip => {
-    chip.style.outline = ''; pool.appendChild(chip);
+    chip.style.outline = ''; chip.dataset.sel = '';
+    chip.querySelector('.role-btn').textContent = '—';
+    pool.appendChild(chip);
   });
+  pool.querySelectorAll('.schema-chip').forEach(c => c.style.outline = '');
+  mescola(pool, '.schema-chip');
   const fb = document.getElementById('fb08'); fb.className = 'sim-feedback'; fb.textContent = '';
 }
 
 /* ── Init al caricamento ── */
 document.addEventListener('DOMContentLoaded', () => {
   sim02Render();
+  mescola(document.getElementById('pool03'), '.drag-chip');
+  mescola(document.getElementById('pool07'), '.drag-chip');
+  mescolaOpzioni('fk04-choices');
+  mescolaOpzioni('fk05-choices');
+  document.querySelectorAll('.hunt-case .fk-choice').forEach(c => mescola(c, '.fk-option'));
   init03();
   init07();
   init08();
@@ -1445,5 +1848,123 @@ document.addEventListener('DOMContentLoaded', () => {
 
 </script>
 <script src="/scripts/ui.js" defer></script>
+<script>
+/* ═══ S05 — FK nella relazione 1:1 ═══ */
+
+/* ═══ S09 — Simulatore integrità referenziale ═══ */
+let s09cli, s09ord;
+function s09Reset() {
+  s09cli = [{ id: 1, n: 'Rossi' }, { id: 2, n: 'Bianchi' }];
+  s09ord = [{ id: 101, c: 1 }, { id: 102, c: 1 }, { id: 103, c: 2 }];
+  s09Render();
+  const fb = document.getElementById('fb09'); fb.className = 'sim-feedback'; fb.textContent = '';
+}
+function s09Render() {
+  const c = s09cli.map(r => '<tr><td>' + r.id + '</td><td>' + r.n + '</td></tr>').join('');
+  const o = s09ord.map(r => '<tr><td>' + r.id + '</td><td>' + (r.c === null ? '<em>vuoto</em>' : r.c) + '</td></tr>').join('');
+  document.getElementById('s09-tables').innerHTML =
+    '<table class="sim-table"><thead><tr><th>ID_Cliente (PK)</th><th>Nome</th></tr></thead><tbody>' + c + '</tbody></table>' +
+    '<table class="sim-table"><thead><tr><th>ID_Ordine (PK)</th><th>ID_Cliente (FK)</th></tr></thead><tbody>' + o + '</tbody></table>';
+}
+function s09Del() {
+  const fb = document.getElementById('fb09');
+  const pol = document.getElementById('s09-policy').value;
+  if (!s09cli.some(r => r.id === 1)) { fb.className = 'sim-feedback err'; fb.textContent = 'Il cliente Rossi è già stato eliminato. Premi Reset per ricominciare.'; return; }
+  const figli = s09ord.filter(r => r.c === 1).length;
+  if (pol === 'blocca' && figli > 0) {
+    fb.className = 'sim-feedback err';
+    fb.textContent = '❌ Operazione rifiutata: Rossi ha ' + figli + ' ordini. Prima vanno eliminati o riassegnati gli ordini.';
+    return;
+  }
+  s09cli = s09cli.filter(r => r.id !== 1);
+  if (pol === 'cascata') s09ord = s09ord.filter(r => r.c !== 1);
+  if (pol === 'vuoto') s09ord.forEach(r => { if (r.c === 1) r.c = null; });
+  s09Render();
+  fb.className = 'sim-feedback ok';
+  fb.textContent = pol === 'cascata' ? '✅ Rossi eliminato, e con lui i suoi ' + figli + ' ordini (cascata).' :
+    pol === 'vuoto' ? '⚠️ Rossi eliminato: i suoi ' + figli + ' ordini ora hanno la FK vuota. Con ORDINE (1,1) la FK è obbligatoria: qui questa scelta non sarebbe permessa.' :
+    '✅ Rossi eliminato: non aveva ordini.';
+}
+function s09Ins() {
+  const fb = document.getElementById('fb09');
+  fb.className = 'sim-feedback err';
+  fb.textContent = '❌ Operazione rifiutata: nella tabella CLIENTE non esiste il cliente 9. La FK deve puntare a una riga esistente.';
+}
+s09Reset();
+</script>
+
+<script>
+/* ═══ Collegamenti PK → FK tra le righe delle tabelle ═══
+   Ogni .db-tables-row.has-links ha data-links="TAB.campoPK>TAB.campoFK|molt1|molt2;..." */
+(function () {
+  const NS = 'http://www.w3.org/2000/svg';
+
+  // Nome del campo di una riga: testo senza badge PK/FK e senza tipo
+  function nomeCampo(riga) {
+    const c = riga.cloneNode(true);
+    c.querySelectorAll('.key-badge, .field-type').forEach(function (e) { e.remove(); });
+    return c.textContent.trim();
+  }
+
+  // Trova la riga "campo" nella tabella con intestazione "tabella"
+  function trovaRiga(cont, tabella, campo) {
+    const t = Array.from(cont.querySelectorAll('.db-table')).find(function (x) {
+      return x.querySelector('.db-table-header').textContent.trim() === tabella;
+    });
+    if (!t) return null;
+    return Array.from(t.querySelectorAll('.db-table-row')).find(function (r) { return nomeCampo(r) === campo; }) || null;
+  }
+
+  // Rettangolo di un elemento nel sistema di coordinate (scorrevole) del contenitore
+  function rettangolo(el, cont) {
+    const a = el.getBoundingClientRect(), b = cont.getBoundingClientRect();
+    return { l: a.left - b.left + cont.scrollLeft, r: a.right - b.left + cont.scrollLeft,
+             y: a.top - b.top + cont.scrollTop + a.height / 2 };
+  }
+
+  function el(nome, attr) {
+    const e = document.createElementNS(NS, nome);
+    Object.keys(attr).forEach(function (k) { e.setAttribute(k, attr[k]); });
+    return e;
+  }
+
+  // Disegna una linea ad angoli retti dalla riga PK alla riga FK, con le molteplicità
+  function disegnaLink(svg, a, b, m1, m2) {
+    const verso = a.r <= b.l ? 1 : -1;
+    const sx = verso === 1 ? a.r : a.l, ex = verso === 1 ? b.l : b.r;
+    const mx = (sx + ex) / 2;
+    svg.appendChild(el('path', { 'class': 'db-link-line', d: 'M' + sx + ' ' + a.y + ' H' + mx + ' V' + b.y + ' H' + (ex - verso * 7) }));
+    svg.appendChild(el('path', { 'class': 'db-link-dot',
+      d: 'M' + ex + ' ' + b.y + ' l' + (-verso * 8) + ' -4 v8 z' }));            // punta verso la FK
+    svg.appendChild(el('circle', { 'class': 'db-link-dot', cx: sx, cy: a.y, r: 3.5 })); // origine sulla PK
+    [[m1, sx + verso * 9, a.y], [m2, ex - verso * 11, b.y]].forEach(function (v) {
+      const t = el('text', { 'class': 'db-link-card', x: v[1], y: v[2] - 6, 'text-anchor': 'middle' });
+      t.textContent = v[0];
+      svg.appendChild(t);
+    });
+  }
+
+  function disegnaContenitore(cont) {
+    const vecchio = cont.querySelector('.db-link-svg');
+    if (vecchio) vecchio.remove();
+    const svg = el('svg', { 'class': 'db-link-svg', 'aria-hidden': 'true',
+      width: cont.scrollWidth, height: cont.scrollHeight });
+    cont.querySelector('.db-table').parentNode.insertBefore(svg, cont.firstChild);
+    cont.dataset.links.split(';').forEach(function (spec) {
+      const p = spec.split('|'), c = p[0].split('>');
+      const da = c[0].split('.'), a = c[1].split('.');
+      const rPk = trovaRiga(cont, da[0], da[1]), rFk = trovaRiga(cont, a[0], a[1]);
+      if (rPk && rFk) disegnaLink(svg, rettangolo(rPk, cont), rettangolo(rFk, cont), p[1], p[2]);
+    });
+  }
+
+  function disegnaTutti() {
+    document.querySelectorAll('.db-tables-row.has-links').forEach(disegnaContenitore);
+  }
+  window.addEventListener('load', disegnaTutti);
+  window.addEventListener('resize', disegnaTutti);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(disegnaTutti);
+})();
+</script>
 </body>
 </html>

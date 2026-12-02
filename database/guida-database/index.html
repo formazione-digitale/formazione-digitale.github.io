@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Guida alle Basi di Dati — Dal dato grezzo al modello E-R · Formazione Digitale</title>
-<meta name="description" content="Dato vs informazione, DBMS, progettazione concettuale e logica, modello E-R, cardinalità e chiavi esterne. Guida completa alle basi di dati per indirizzi AFM e RIM.">
+<title>Basi di Dati — Concetti e DBMS · Formazione Digitale</title>
+<meta name="description" content="Dato vs informazione, schema e istanza, limiti dei file, DBMS e le tre fasi della progettazione di un database. Per indirizzi AFM e RIM.">
 <meta name="author" content="Cristiano De Pasquale">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#1a1a18">
@@ -16,24 +16,24 @@
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="dns-prefetch" href="//gc.zgo.at">
 
-<meta property="og:title" content="Guida alle Basi di Dati · Formazione Digitale">
-<meta property="og:description" content="Dal dato grezzo al modello E-R: guida completa su DBMS, progettazione concettuale e logica, cardinalità e chiavi esterne.">
+<meta property="og:title" content="Basi di Dati — Concetti e DBMS · Formazione Digitale">
+<meta property="og:description" content="Concetti di base sulle basi di dati e sul DBMS: dato, informazione, schema, istanza e fasi della progettazione.">
 <meta property="og:url" content="https://formazione-digitale.it/database/guida-database/">
 <meta property="og:type" content="article">
 <meta property="og:image" content="https://formazione-digitale.it/img/formazione-digitale-logo.png">
 <meta property="og:locale" content="it_IT">
 <meta property="og:site_name" content="Formazione Digitale">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Guida alle Basi di Dati · Formazione Digitale">
-<meta name="twitter:description" content="Dal dato grezzo al modello E-R. Guida completa per AFM e RIM.">
+<meta name="twitter:title" content="Basi di Dati — Concetti e DBMS · Formazione Digitale">
+<meta name="twitter:description" content="Concetti di base sulle basi di dati e sul DBMS. Per AFM e RIM.">
 <meta name="twitter:image" content="https://formazione-digitale.it/img/formazione-digitale-logo.png">
 
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "LearningResource",
-  "name": "Guida alle Basi di Dati — Dal dato grezzo al modello E-R",
-  "description": "Dato vs informazione, DBMS, progettazione concettuale e logica, modello E-R, cardinalità e chiavi esterne. Guida completa per indirizzi AFM e RIM.",
+  "name": "Basi di Dati — Concetti e DBMS",
+  "description": "Dato vs informazione, schema e istanza, limiti dei file, DBMS e le tre fasi della progettazione. Per indirizzi AFM e RIM.",
   "url": "https://formazione-digitale.it/database/guida-database/",
   "inLanguage": "it",
   "educationalLevel": "Foundation",
@@ -47,7 +47,7 @@
     "name": "Formazione Digitale",
     "url": "https://formazione-digitale.it"
   },
-  "keywords": "basi di dati, database, DBMS, modello ER, entità relazione, cardinalità, chiave primaria, chiave esterna, progettazione logica, progettazione concettuale, AFM, RIM"
+  "keywords": "basi di dati, database, DBMS, dato, informazione, schema, istanza, progettazione, AFM, RIM"
 }
 </script>
 
@@ -471,6 +471,43 @@ footer a:hover { color: var(--accent); }
   min-width: 90px;
 }
 
+
+/* ── SPECCHIO IN / OUT DELLE FASI (schema di flusso SVG) ── */
+.iov-wrap { overflow-x: auto; margin: 1.5rem 0; }
+.iov { width: 100%; min-width: 760px; height: auto; display: block; }
+.iov .faint, .iov.faint { opacity: 0.45; }
+.iov-title { font: 700 11px 'Space Mono', monospace; fill: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; }
+.iov-card { fill: var(--paper); stroke: var(--db-blue); stroke-width: 2; }
+.iov-lab { font: 600 11.5px 'Sora', sans-serif; fill: var(--ink); }
+.iov-ico { fill: var(--db-blue-lt); stroke: var(--db-blue); stroke-width: 1.6; stroke-linejoin: round; }
+.iov-ico .front { fill: var(--paper); }
+.iov-line { fill: none; stroke: var(--db-blue); stroke-width: 2; }
+.iov-arrow { fill: none; stroke: var(--db-blue); stroke-width: 2.5; }
+.iov-mk { fill: var(--db-blue); }
+.iov-frame { fill: var(--db-blue-lt); fill-opacity: 0.45; stroke: var(--db-blue); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.iov-ent { fill: var(--paper); stroke: var(--db-blue); stroke-width: 2; }
+.iov-en { font: 700 10px 'Space Mono', monospace; fill: var(--db-blue); }
+.iov-rel { fill: var(--db-amber-lt); stroke: var(--db-amber); stroke-width: 1.8; }
+.iov-er { stroke: var(--db-blue); stroke-width: 1.8; }
+.iov-erc { fill: var(--paper); stroke: var(--db-blue); stroke-width: 1.6; }
+.iov-erc.fill { fill: var(--db-blue); }
+.iov-cardn { font: 700 9px 'Space Mono', monospace; fill: var(--ink); }
+.iov-tb { fill: var(--paper); stroke: var(--db-blue); stroke-width: 1.6; }
+.iov-th { fill: var(--db-blue); }
+.iov-tn { font: 700 9.5px 'Space Mono', monospace; fill: #fff; }
+.iov-tl { stroke: var(--border); stroke-width: 1; }
+.iov-bar { fill: var(--border); }
+.iov-pk { fill: var(--pk-color); }
+.iov-fk { fill: var(--fk-color); }
+.iov-badge circle { fill: var(--db-amber-lt); stroke: var(--db-amber); stroke-width: 2; }
+.iov-badge text { font: 700 13px 'Space Mono', monospace; fill: var(--db-amber); }
+.iov-fase { font: 700 9.5px 'Space Mono', monospace; fill: var(--db-amber); }
+.iov-in { font: 700 11px 'Space Mono', monospace; fill: var(--db-green); }
+.iov-cap { font: 12px 'Sora', sans-serif; fill: var(--ink); }
+.iov-db { fill: var(--db-blue-lt); stroke: var(--db-blue); stroke-width: 2; }
+.iov-db path { fill: none; }
+.iov-db ellipse, .iov-db path:first-of-type { fill: var(--db-blue-lt); }
+
 /* ── RESPONSIVE ── */
 @media(max-width:600px) {
   main { padding: 0 1rem 4rem; }
@@ -489,13 +526,12 @@ footer a:hover { color: var(--accent); }
   <div style="max-width:960px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:2rem; flex-wrap:wrap;">
     <div style="flex:1; min-width:260px;">
       <div class="badge">Database · AFM · RIM</div>
-      <h1>Basi di Dati<br><span>Dal dato al modello</span></h1>
-      <p>Dato vs informazione, DBMS, progettazione concettuale e logica, diagrammi E-R, cardinalità e chiavi esterne. Tutto il necessario per capire come funziona davvero un database.</p>
-      <div class="db-pill">10 sezioni · Livello base–intermedio · ~40 min</div>
+      <h1>Basi di Dati<br><span>Concetti e DBMS</span></h1>
+      <p>Dato vs informazione, schema e istanza, limiti dei file, DBMS e le tre fasi della progettazione. Le basi per capire come funziona davvero un database.</p>
+      <div class="db-pill">6 sezioni · Livello base · ~20 min</div>
       <div class="download-bar" style="margin-top:1.25rem;">
         <a class="btn-dl" href="download/database_intro.pdf" download>↓ Intro PDF</a>
-        <a class="btn-dl" href="download/dbms_modelli_relazionali.pptx" download>↓ E-R db PPTX</a>
-        <a href="/database/guida-modello-logico/" class="header-cross-link">Parte 2 — Modello Logico →</a>
+        <a href="/database/guida-modello-er/" class="header-cross-link">Parte 2 — Modello E-R →</a>
       </div>
     </div>
     <div style="flex-shrink:0; display:flex; flex-direction:column; align-items:center; gap:0.8rem; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:12px; padding:1.5rem 2rem;">
@@ -526,14 +562,7 @@ footer a:hover { color: var(--accent); }
     <a href="#s05">Il DBMS</a>
     <span>·</span>
     <a href="#s06">Le tre fasi</a>
-    <span>·</span>
-    <a href="#s07">Entità e Attributi</a>
-    <span>·</span>
-    <a href="#s08">Simbologia E-R</a>
-    <span>·</span>
-    <a href="#s09">Entità forti e deboli</a>
-    <span>·</span>
-    <a href="#s10">Dal concettuale al logico</a>
+
   </nav>
 </div>
 
@@ -786,269 +815,75 @@ footer a:hover { color: var(--accent); }
     </li>
   </ul>
 
+    <h3>Cosa entra e cosa esce da ogni fase</h3>
+  <p>Ciò che esce da una fase è ciò che entra nella successiva: dai requisiti si ricava il modello E-R, dal modello E-R lo schema delle tabelle, dallo schema il database vero e proprio.</p>
+  <div class="iov-wrap">
+<svg class="iov" viewBox="0 0 1000 318" role="img" aria-label="Le tre fasi di progettazione: dai requisiti al modello E-R, allo schema delle tabelle, al database nel DBMS">
+<defs><marker id="ioArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="iov-mk"/></marker></defs>
+<text class="iov-title" x="101" y="28" text-anchor="middle">Know-how</text>
+<text class="iov-title" x="386" y="28" text-anchor="middle">Modello concettuale</text>
+<text class="iov-title" x="696" y="28" text-anchor="middle">Modello logico</text>
+<text class="iov-title faint" x="935" y="28" text-anchor="middle">DBMS</text>
+<rect class="iov-card" x="16" y="40" width="170" height="54" rx="8"/>
+<text class="iov-lab" x="60" y="72">Interviste</text>
+<rect class="iov-card" x="16" y="110" width="170" height="54" rx="8"/>
+<text class="iov-lab" x="60" y="142">Programmi esistenti</text>
+<rect class="iov-card" x="16" y="180" width="170" height="54" rx="8"/>
+<text class="iov-lab" x="60" y="212">Materiale cartaceo</text>
+<g class="iov-ico"><rect x="26" y="52" width="26" height="18" rx="5"/><path d="M33,70 L33,78 L41,70 Z"/></g>
+<g class="iov-ico"><rect x="26" y="122" width="26" height="22" rx="3"/><path d="M26,130 H52"/><circle cx="31" cy="126" r="1"/><circle cx="36" cy="126" r="1"/></g>
+<g class="iov-ico"><rect x="30" y="192" width="20" height="26" rx="2"/><rect x="26" y="196" width="20" height="26" rx="2" class="front"/><path d="M30,203 H42 M30,208 H42 M30,213 H38"/></g>
+<path class="iov-line" d="M186,67 H194 V145"/>
+<path class="iov-line" d="M186,137 H194 V145"/>
+<path class="iov-line" d="M186,207 H194 V145"/>
+<path class="iov-arrow" d="M194,145 H262" marker-end="url(#ioArr)"/>
+<rect class="iov-frame" x="266" y="40" width="240" height="210" rx="10"/>
+<line class="iov-er" x1="300" y1="86" x2="300" y2="72"/><circle class="iov-erc fill" cx="300" cy="68" r="4"/>
+<line class="iov-er" x1="340" y1="86" x2="340" y2="72"/><circle class="iov-erc" cx="340" cy="68" r="4"/>
+<rect class="iov-ent" x="280" y="86" width="80" height="30" rx="3"/><text class="iov-en" x="320" y="105" text-anchor="middle">CLIENTE</text>
+<rect class="iov-ent" x="420" y="86" width="76" height="30" rx="3"/><text class="iov-en" x="458" y="105" text-anchor="middle">ORDINE</text>
+<line class="iov-er" x1="360" y1="101" x2="372" y2="101"/><line class="iov-er" x1="408" y1="101" x2="420" y2="101"/>
+<polygon class="iov-rel" points="390,85 408,101 390,117 372,101"/>
+<line class="iov-er" x1="458" y1="116" x2="458" y2="140"/><line class="iov-er" x1="458" y1="176" x2="458" y2="196"/>
+<polygon class="iov-rel" points="458,140 476,158 458,176 440,158"/>
+<rect class="iov-ent" x="420" y="196" width="76" height="30" rx="3"/><text class="iov-en" x="458" y="215" text-anchor="middle">ARTICOLO</text>
+<path class="iov-arrow" d="M510,145 H582" marker-end="url(#ioArr)"/>
+<rect class="iov-frame" x="586" y="40" width="220" height="210" rx="10"/>
+<rect class="iov-tb" x="598" y="54" width="124" height="64" rx="4"/><rect class="iov-th" x="598" y="54" width="124" height="17" rx="4"/><text class="iov-tn" x="660" y="66" text-anchor="middle">CLIENTI</text><line class="iov-tl" x1="598" y1="71.0" x2="722" y2="71.0"/><rect class="iov-pk" x="604" y="75.5" width="14" height="6" rx="2"/><rect class="iov-bar" x="624" y="76.5" width="54" height="4" rx="2"/><line class="iov-tl" x1="598" y1="86.5" x2="722" y2="86.5"/><rect class="iov-bar" x="624" y="92.0" width="67" height="4" rx="2"/><line class="iov-tl" x1="598" y1="102.0" x2="722" y2="102.0"/><rect class="iov-bar" x="624" y="107.5" width="80" height="4" rx="2"/>
+<rect class="iov-tb" x="672" y="118" width="124" height="64" rx="4"/><rect class="iov-th" x="672" y="118" width="124" height="17" rx="4"/><text class="iov-tn" x="734" y="130" text-anchor="middle">ORDINI</text><line class="iov-tl" x1="672" y1="135.0" x2="796" y2="135.0"/><rect class="iov-pk" x="678" y="139.5" width="14" height="6" rx="2"/><rect class="iov-bar" x="698" y="140.5" width="54" height="4" rx="2"/><line class="iov-tl" x1="672" y1="150.5" x2="796" y2="150.5"/><rect class="iov-fk" x="678" y="155.0" width="14" height="6" rx="2"/><rect class="iov-bar" x="698" y="156.0" width="67" height="4" rx="2"/><line class="iov-tl" x1="672" y1="166.0" x2="796" y2="166.0"/><rect class="iov-bar" x="698" y="171.5" width="80" height="4" rx="2"/>
+<rect class="iov-tb" x="598" y="176" width="124" height="64" rx="4"/><rect class="iov-th" x="598" y="176" width="124" height="17" rx="4"/><text class="iov-tn" x="660" y="188" text-anchor="middle">ARTICOLI</text><line class="iov-tl" x1="598" y1="193.0" x2="722" y2="193.0"/><rect class="iov-pk" x="604" y="197.5" width="14" height="6" rx="2"/><rect class="iov-bar" x="624" y="198.5" width="54" height="4" rx="2"/><line class="iov-tl" x1="598" y1="208.5" x2="722" y2="208.5"/><rect class="iov-bar" x="624" y="214.0" width="67" height="4" rx="2"/><line class="iov-tl" x1="598" y1="224.0" x2="722" y2="224.0"/><rect class="iov-bar" x="624" y="229.5" width="80" height="4" rx="2"/>
+<path class="iov-arrow faint" d="M810,145 H882" marker-end="url(#ioArr)"/>
+<g class="iov-db faint"><ellipse cx="935" cy="100" rx="42" ry="13"/><path d="M893,100 V176 A42,13 0 0 0 977,176 V100"/><path d="M893,128 A42,13 0 0 0 977,128"/><path d="M893,152 A42,13 0 0 0 977,152"/></g>
+<g class="iov-badge"><circle cx="232" cy="145" r="13"/><text x="232" y="150" text-anchor="middle">1</text></g>
+<text class="iov-fase" x="232" y="172" text-anchor="middle">Concettuale</text>
+<g class="iov-badge"><circle cx="546" cy="145" r="13"/><text x="546" y="150" text-anchor="middle">2</text></g>
+<text class="iov-fase" x="546" y="172" text-anchor="middle">Logica</text>
+<g class="iov-badge faint"><circle cx="846" cy="145" r="13"/><text x="846" y="150" text-anchor="middle">3</text></g>
+<text class="iov-fase faint" x="846" y="172" text-anchor="middle">Fisica</text>
+<text class="iov-in" x="101" y="278" text-anchor="middle">IN fase 1</text>
+<text class="iov-cap" x="101" y="296" text-anchor="middle">Requisiti e know-how</text>
+<text class="iov-in" x="386" y="278" text-anchor="middle">OUT fase 1 · IN fase 2</text>
+<text class="iov-cap" x="386" y="296" text-anchor="middle">COSA rappresentare</text>
+<text class="iov-in" x="696" y="278" text-anchor="middle">OUT fase 2 · IN fase 3</text>
+<text class="iov-cap" x="696" y="296" text-anchor="middle">COME, indip. dal DBMS</text>
+<text class="iov-in faint" x="935" y="278" text-anchor="middle">OUT fase 3</text>
+<text class="iov-cap faint" x="935" y="296" text-anchor="middle">Database nel DBMS</text>
+</svg>
+  </div>
+
   <div class="callout info">
     <div class="callout-icon">📌</div>
     <div class="callout-body">
       <strong>In questo corso</strong>
-      Ci concentriamo sulla fase 1 (E-R) e sulla fase 2 (modello logico relazionale). La fase 3 viene affrontata nelle guide su LibreOffice Base e SQL.
+      Ci concentriamo sulla fase 1 (modello E-R) e sulla fase 2 (modello logico relazionale). La fase 3 si realizza in LibreOffice Base, con l'interfaccia grafica.
     </div>
   </div>
-</section>
-
-<!-- ─── S07 · ENTITÀ, ISTANZE, ATTRIBUTI ─── -->
-<section id="s07">
-  <div class="section-label">Diagramma E-R</div>
-  <span class="section-num">07</span>
-  <h2>Entità, Istanze, Attributi</h2>
-
-  <p>Il <strong>diagramma Entità-Relazione (E-R)</strong> è il principale strumento della progettazione concettuale. Usa tre concetti fondamentali.</p>
-
-  <table class="guide-table">
-    <thead><tr><th>Concetto</th><th>Definizione</th><th>Simbolo E-R</th><th>Esempio</th></tr></thead>
-    <tbody>
-      <tr><td><strong>Entità</strong></td><td>Una "cosa" del mondo reale su cui vogliamo conservare informazioni.</td><td>Rettangolo</td><td>CLIENTE, PRODOTTO, ORDINE</td></tr>
-      <tr><td><strong>Istanza</strong></td><td>Un singolo elemento concreto di un'entità.</td><td>—</td><td>Il cliente Mario Rossi; il prodotto "Tastiera USB"</td></tr>
-      <tr><td><strong>Attributo</strong></td><td>Una proprietà che descrive un'entità.</td><td>Ovale / ellisse</td><td>Cognome, Nome, Email (attributi di CLIENTE)</td></tr>
-    </tbody>
-  </table>
-
-  <h3>Tipi di attributo</h3>
-  <div class="keys-grid">
-    <div class="key-card simple">
-      <div class="key-card-label">Semplice</div>
-      <div class="key-card-title">Valore atomico</div>
-      <div class="key-card-desc">Non scomponibile ulteriormente. Es: Cognome, Prezzo, DataNascita.</div>
-    </div>
-    <div class="key-card compound">
-      <div class="key-card-label">Composto</div>
-      <div class="key-card-title">Più parti distinte</div>
-      <div class="key-card-desc">Scomponibile in attributi più semplici. Es: Indirizzo = Via + Città + CAP.</div>
-    </div>
-    <div class="key-card natural">
-      <div class="key-card-label">Monovalente</div>
-      <div class="key-card-title">Un solo valore</div>
-      <div class="key-card-desc">Ogni istanza ha un solo valore per quell'attributo. Es: CodiceFiscale.</div>
-    </div>
-    <div class="key-card artificial">
-      <div class="key-card-label">Multivalore</div>
-      <div class="key-card-title">Più valori possibili</div>
-      <div class="key-card-desc">Un'istanza può avere più valori. Es: Telefono (fisso + mobile + lavoro).</div>
-    </div>
-  </div>
-
-  <h3>Attributo chiave (identificatore)</h3>
-  <p>Ogni entità deve avere almeno un <strong>attributo chiave</strong> (o identificatore): un attributo il cui valore identifica univocamente ogni istanza. Nel diagramma E-R è sottolineato. Nella tabella relazionale diventerà la <strong>chiave primaria (PK)</strong>.</p>
-
-  <div class="callout warning">
-    <div class="callout-icon">⚠️</div>
-    <div class="callout-body">
-      <strong>Attenzione agli identificatori "naturali"</strong>
-      Attributi come Cognome o Email sembrano buoni identificatori, ma possono cambiare o non essere unici. Il CodiceFiscale è un buon identificatore naturale per le persone. In molti casi conviene usare un ID numerico progressivo come identificatore artificiale.
-    </div>
-  </div>
-</section>
-
-<!-- ─── S08 · SIMBOLOGIA E-R E CARDINALITÀ ─── -->
-<section id="s08">
-  <div class="section-label">Diagramma E-R</div>
-  <span class="section-num">08</span>
-  <h2>Simbologia E-R e Cardinalità</h2>
-
-  <p>Oltre a entità e attributi, il diagramma E-R rappresenta le <strong>relazioni</strong> tra entità e la loro <strong>cardinalità</strong> — cioè quante istanze di un'entità possono essere associate a istanze dell'altra.</p>
-
-  <h3>Simbologia grafica</h3>
-  <table class="guide-table">
-    <thead><tr><th>Simbolo</th><th>Significato</th></tr></thead>
-    <tbody>
-      <tr><td><strong>Rettangolo</strong></td><td>Entità</td></tr>
-      <tr><td><strong>Rombo</strong></td><td>Relazione tra entità</td></tr>
-      <tr><td><strong>Ovale / Ellisse</strong></td><td>Attributo</td></tr>
-      <tr><td><strong>Ovale doppio</strong></td><td>Attributo multivalore</td></tr>
-      <tr><td><strong>Ovale tratteggiato</strong></td><td>Attributo derivato (calcolabile da altri)</td></tr>
-      <tr><td><strong>Linea con 1</strong></td><td>Partecipazione "uno" (al più una istanza)</td></tr>
-      <tr><td><strong>Linea con N</strong></td><td>Partecipazione "molti" (più istanze possibili)</td></tr>
-    </tbody>
-  </table>
-
-  <h3>I tre tipi di cardinalità</h3>
-  <ul class="rule-list">
-    <li class="rule-item">
-      <span class="rule-num" style="background:var(--db-blue);">1:1</span>
-      <div>
-        <strong>Uno a Uno</strong> — Un'istanza di A è associata ad al più un'istanza di B e viceversa.<br>
-        <em>Esempio:</em> PERSONA — PASSAPORTO (una persona ha al più un passaporto; un passaporto appartiene a una sola persona).
-      </div>
-    </li>
-    <li class="rule-item">
-      <span class="rule-num" style="background:var(--db-green);">1:N</span>
-      <div>
-        <strong>Uno a Molti</strong> — Un'istanza di A è associata a più istanze di B; ogni istanza di B è associata a una sola istanza di A.<br>
-        <em>Esempio:</em> CLIENTE — ORDINE (un cliente fa più ordini; ogni ordine appartiene a un solo cliente).
-      </div>
-    </li>
-    <li class="rule-item">
-      <span class="rule-num" style="background:var(--db-purple);">N:M</span>
-      <div>
-        <strong>Molti a Molti</strong> — Un'istanza di A è associata a più istanze di B e viceversa.<br>
-        <em>Esempio:</em> STUDENTE — CORSO (uno studente segue più corsi; ogni corso ha più studenti iscritti).
-      </div>
-    </li>
-  </ul>
 
   <div class="callout tip">
-    <div class="callout-icon">💡</div>
+    <div class="callout-icon">➡️</div>
     <div class="callout-body">
-      <strong>Come leggere la cardinalità</strong>
-      Per determinare il tipo di relazione, fai due domande: "Un A può essere associato a quanti B?" e "Un B può essere associato a quanti A?". Se la prima risposta è "uno" e la seconda è "molti", è una relazione 1:N.
-    </div>
-  </div>
-</section>
-
-<!-- ─── S09 · ENTITÀ FORTI, DEBOLI, RIDONDANZE ─── -->
-<section id="s09">
-  <div class="section-label">Entità avanzate</div>
-  <span class="section-num">09</span>
-  <h2>Entità forti, deboli, ridondanze</h2>
-
-  <h3>Entità forte vs entità debole</h3>
-  <div class="keys-grid">
-    <div class="key-card forte">
-      <div class="key-card-label">Entità forte</div>
-      <div class="key-card-title">Esiste autonomamente</div>
-      <div class="key-card-desc">Ha un proprio identificatore che non dipende da altre entità. Può esistere nel database indipendentemente. Es: CLIENTE, PRODOTTO.</div>
-    </div>
-    <div class="key-card debole">
-      <div class="key-card-label">Entità debole</div>
-      <div class="key-card-title">Dipende da un'altra</div>
-      <div class="key-card-desc">Non ha un identificatore proprio sufficiente. La sua esistenza dipende da un'entità forte. Es: RIGA_ORDINE dipende da ORDINE.</div>
-    </div>
-  </div>
-
-  <p>Nel diagramma E-R, l'entità debole è rappresentata con un <strong>rettangolo doppio</strong> e la relazione con l'entità forte con un <strong>rombo doppio</strong>.</p>
-
-  <h3>Ridondanze</h3>
-  <p>Una <strong>ridondanza</strong> nel diagramma E-R è un'informazione che può essere derivata da altre informazioni già presenti nel modello. Va identificata ed eliminata (o giustificata) durante la progettazione.</p>
-
-  <div class="callout warning">
-    <div class="callout-icon">⚠️</div>
-    <div class="callout-body">
-      <strong>Esempio di ridondanza</strong>
-      Se ho le entità ORDINE e RIGA_ORDINE, e ORDINE ha un attributo "TotaleOrdine", questo è ridondante: può essere calcolato sommando gli importi delle RIGA_ORDINE associate. Memorizzarlo porta a inconsistenze se le righe vengono modificate senza aggiornare il totale.
-    </div>
-  </div>
-</section>
-
-<!-- ─── S10 · DAL CONCETTUALE AL LOGICO ─── -->
-<section id="s10">
-  <div class="section-label">Fase 2 — Progettazione logica</div>
-  <span class="section-num">10</span>
-  <h2>Dal concettuale al logico</h2>
-
-  <p>La <strong>progettazione logica</strong> traduce il diagramma E-R in un insieme di tabelle relazionali. Si seguono regole precise per ogni tipo di entità e relazione.</p>
-
-  <h3>Regole di traduzione</h3>
-  <ul class="rule-list">
-    <li class="rule-item">
-      <span class="rule-num">1</span>
-      <div><strong>Ogni entità diventa una tabella.</strong> Gli attributi dell'entità diventano le colonne. L'attributo chiave diventa la chiave primaria (PK).</div>
-    </li>
-    <li class="rule-item">
-      <span class="rule-num">2</span>
-      <div><strong>Relazione 1:N → chiave esterna.</strong> La chiave primaria del lato "1" va inserita come colonna aggiuntiva (chiave esterna, FK) nella tabella del lato "N".</div>
-    </li>
-    <li class="rule-item">
-      <span class="rule-num">3</span>
-      <div><strong>Relazione N:M → tabella associativa.</strong> Si crea una nuova tabella con le chiavi primarie di entrambe le entità. Queste due FK formano insieme la chiave primaria composta della tabella associativa.</div>
-    </li>
-    <li class="rule-item">
-      <span class="rule-num">4</span>
-      <div><strong>Relazione 1:1 → fusione o FK.</strong> Si può unire le due entità in una sola tabella, oppure inserire la FK in una delle due (preferibilmente in quella con partecipazione obbligatoria).</div>
-    </li>
-    <li class="rule-item">
-      <span class="rule-num">5</span>
-      <div><strong>Attributi multivalore → tabella separata.</strong> Un attributo multivalore (es. Telefono) diventa una tabella separata con FK verso l'entità originale.</div>
-    </li>
-    <li class="rule-item">
-      <span class="rule-num">6</span>
-      <div><strong>Entità debole → FK obbligatoria.</strong> La tabella dell'entità debole include la PK dell'entità forte come FK (e spesso come parte della PK composta).</div>
-    </li>
-  </ul>
-
-  <h3>Esempio completo — Da E-R a tabelle relazionali</h3>
-  <p>Partiamo da questo diagramma E-R: STUDENTE frequenta CORSO (relazione N:M).</p>
-
-  <!-- Diagramma 1: E-R originale N:M -->
-  <div class="er-diagram">
-    <div class="er-entity">STUDENTE</div>
-    <div class="er-line">
-      <div class="er-line-seg"></div>
-    </div>
-    <div class="er-rel-wrap">
-      <div class="er-nm-label">N : M</div>
-      <div class="er-rel"><div class="er-rel-text">frequenta</div></div>
-    </div>
-    <div class="er-line">
-      <div class="er-line-seg"></div>
-    </div>
-    <div class="er-entity">CORSO</div>
-  </div>
-
-  <!-- Freccia di trasformazione -->
-  <div class="er-transform">
-    <div class="er-transform-arrow">↓</div>
-    <div class="er-transform-label">la relazione N:M diventa una tabella associativa<br>e produce due relazioni 1:N</div>
-  </div>
-
-  <!-- Diagramma 2: risultato — due relazioni 1:N -->
-  <div class="er-diagram" style="margin-top:0.5rem;">
-    <div class="er-entity">STUDENTE</div>
-    <div class="er-line-cards">
-      <div class="er-card-end">1</div>
-      <div class="er-line-seg"></div>
-      <div class="er-card-end">N</div>
-    </div>
-    <div class="er-entity er-entity-assoc">ISCRIZIONI</div>
-    <div class="er-line-cards">
-      <div class="er-card-end">N</div>
-      <div class="er-line-seg"></div>
-      <div class="er-card-end">1</div>
-    </div>
-    <div class="er-entity">CORSO</div>
-  </div>
-
-  <p style="text-align:center; font-size:0.82rem; color:var(--muted); margin:0.5rem 0 1.25rem;">Applicando la regola 3 (N:M → tabella associativa), otteniamo tre tabelle:</p>
-
-  <div class="db-tables-row">
-    <div class="db-table">
-      <div class="db-table-header">STUDENTI</div>
-      <div class="db-table-row"><span class="key-badge badge-pk">PK</span> ID_Stud <span class="field-type">Intero</span></div>
-      <div class="db-table-row">Cognome <span class="field-type">Testo</span></div>
-      <div class="db-table-row">Nome <span class="field-type">Testo</span></div>
-      <div class="db-table-row">DataNascita <span class="field-type">Data</span></div>
-    </div>
-    <div class="rel-arrow">N:M →<br>tabella<br>associativa</div>
-    <div class="db-table">
-      <div class="db-table-header">ISCRIZIONI</div>
-      <div class="db-table-row"><span class="key-badge badge-pkfk">PK+FK</span> FK_ID_Stud <span class="field-type">Intero</span></div>
-      <div class="db-table-row"><span class="key-badge badge-pkfk">PK+FK</span> FK_ID_Corso <span class="field-type">Intero</span></div>
-      <div class="db-table-row">DataIscrizione <span class="field-type">Data</span></div>
-      <div class="db-table-row">Voto <span class="field-type">Intero</span></div>
-    </div>
-    <div class="rel-arrow">← N:M</div>
-    <div class="db-table">
-      <div class="db-table-header">CORSI</div>
-      <div class="db-table-row"><span class="key-badge badge-pk">PK</span> ID_Corso <span class="field-type">Intero</span></div>
-      <div class="db-table-row">Titolo <span class="field-type">Testo</span></div>
-      <div class="db-table-row">CFU <span class="field-type">Intero</span></div>
-      <div class="db-table-row">Docente <span class="field-type">Testo</span></div>
-    </div>
-  </div>
-
-  <div class="callout info">
-    <div class="callout-icon">🔗</div>
-    <div class="callout-body">
-      <strong>Prossimi passi</strong>
-      Una volta acquisito il modello logico, si passa alla fase fisica — la creazione reale delle tabelle in un DBMS come LibreOffice Base o MySQL — e all'interrogazione dei dati tramite SQL e le sue query. Consulta la <a href="/database/guida-libreoffice-base-query/" style="color:var(--accent2);">Guida alle Query con LibreOffice Base</a> per approfondire.
+      <strong>Prossimo passo</strong>
+      Si parte dalla progettazione concettuale: continua con la <a href="/database/guida-modello-er/">Parte 2 — Modello E-R</a>.
     </div>
   </div>
 </section>
@@ -1060,6 +895,7 @@ footer a:hover { color: var(--accent); }
 ══════════════════════════════════════════════ -->
 <footer>
   <strong>Formazione Digitale</strong> &middot; <a href="/">Torna alla home</a><br>
+  <a href="/database/guida-modello-er/">Parte 2 — Modello E-R →</a><br>
   Guida digitale libera e gratuita. Contenuti aggiornati al 2026.
   <p style="margin-top:.5rem;font-size:.78rem;">
     <a href="/privacy-policy.html">Privacy Policy</a> &nbsp;&middot;&nbsp;

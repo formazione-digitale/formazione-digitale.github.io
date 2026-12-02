@@ -68,7 +68,7 @@
             "DCEdu 6.3"
         ]
     },
-    {
+{
         "path": "/database/guida-modello-logico/",
         "label": "Modello Logico Relazionale",
         "short": "Modello Logico",
@@ -81,14 +81,17 @@
             "chiave esterna",
             "relazioni",
             "tabelle",
+            "1:1",
             "1:N",
             "N:M",
             "tabella associativa",
+            "integrità referenziale",
+            "dominio",
             "afm",
             "rim"
         ],
-        "meta": "8 sezioni · Esercizi interattivi · Livello base–intermedio",
-        "description": "Dal diagramma E-R alle tabelle relazionali: chiavi primarie, chiavi esterne, relazioni 1:N e N:M con tabella associativa. Con esercizi interattivi.",
+        "meta": "11 sezioni · Esercizi interattivi · Livello base–intermedio",
+        "description": "Dal diagramma E-R alle tabelle relazionali: chiavi, caratteristiche dei campi, relazioni 1:1, 1:N e N:M, integrità referenziale. Con esercizi interattivi.",
         "featured": false,
         "active": true,
         "digcomp": [
@@ -101,7 +104,7 @@
             "DCEdu 6.5"
         ],
         "hub": "/database/",
-        "order": 2
+        "order": 3
     },
     {
         "path": "/database/guida-libreoffice-base-query/",
@@ -132,11 +135,11 @@
             "DCEdu 6.5"
         ],
         "hub": "/database/",
-        "order": 3
+        "order": 4
     },
-    {
+{
         "path": "/database/guida-database/",
-        "label": "Basi di Dati — Dal dato al modello E-R",
+        "label": "Basi di Dati — Concetti e DBMS",
         "short": "Basi di Dati",
         "cat": "guide",
         "emoji": "🗃️",
@@ -144,17 +147,16 @@
             "database",
             "basi di dati",
             "dbms",
-            "modello er",
-            "entità relazione",
-            "cardinalità",
-            "chiave primaria",
-            "chiave esterna",
-            "progettazione logica",
+            "dato",
+            "informazione",
+            "schema",
+            "istanza",
+            "progettazione",
             "afm",
             "rim"
         ],
-        "meta": "10 sezioni · Modello E-R · Livello base–intermedio",
-        "description": "Dato vs informazione, DBMS, progettazione concettuale e logica, diagrammi E-R, cardinalità e chiavi esterne.",
+        "meta": "6 sezioni · Concetti e DBMS · Livello base",
+        "description": "Dato vs informazione, schema e istanza, limiti dei file, DBMS e le tre fasi della progettazione di un database.",
         "featured": false,
         "active": true,
         "digcomp": [
@@ -168,6 +170,42 @@
         ],
         "hub": "/database/",
         "order": 1
+    },
+{
+        "path": "/database/guida-modello-er/",
+        "label": "Modello E-R — Entità, relazioni e cardinalità",
+        "short": "Modello E-R",
+        "cat": "guide",
+        "emoji": "🧩",
+        "tags": [
+            "database",
+            "modello er",
+            "entità relazione",
+            "cardinalità",
+            "min max",
+            "relazione 1:1",
+            "1:N",
+            "N:M",
+            "dizionario dei dati",
+            "progettazione concettuale",
+            "afm",
+            "rim"
+        ],
+        "meta": "8 sezioni · Esercizi interattivi · Livello base–intermedio",
+        "description": "Dal testo del problema al diagramma E-R: entità, attributi, relazioni e cardinalità (min, max), con le tre varianti del rapporto 1:1 e il dizionario dei dati.",
+        "featured": false,
+        "active": true,
+        "digcomp": [
+            "DC 5.1",
+            "DC 5.2"
+        ],
+        "digcomp_level": "foundation",
+        "digcompedu": [
+            "DCEdu 2.2",
+            "DCEdu 6.5"
+        ],
+        "hub": "/database/",
+        "order": 2
     },
     {
         "path": "/marketing/guida-marketing/",

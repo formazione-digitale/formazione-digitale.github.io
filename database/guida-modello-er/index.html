@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Basi di Dati — Concetti e DBMS · Formazione Digitale</title>
+<meta name="description" content="Entità, attributi, relazioni e cardinalità (min, max): come passare dalla descrizione di un problema al diagramma E-R e ricavare il tipo di relazione. Con esercizi interattivi.">
+<meta name="author" content="Cristiano De Pasquale">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#1a1a18">
+<link rel="canonical" href="https://formazione-digitale.it/database/guida-modello-er/">
+<link rel="icon" type="image/png" href="/img/favicon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="dns-prefetch" href="//gc.zgo.at">
+
+<meta property="og:title" content="Basi di Dati — Concetti e DBMS · Formazione Digitale">
+<meta property="og:description" content="Diagramma E-R: entità, relazioni, cardinalità (min, max) e le tre facce del rapporto 1:1.">
+<meta property="og:url" content="https://formazione-digitale.it/database/guida-modello-er/">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://formazione-digitale.it/img/formazione-digitale-logo.png">
+<meta property="og:locale" content="it_IT">
+<meta property="og:site_name" content="Formazione Digitale">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Basi di Dati — Concetti e DBMS · Formazione Digitale">
+<meta name="twitter:description" content="Diagramma E-R: entità, relazioni e cardinalità (min, max).">
+<meta name="twitter:image" content="https://formazione-digitale.it/img/formazione-digitale-logo.png">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Basi di Dati — Concetti e DBMS",
+  "description": "Entità, attributi, relazioni e cardinalità (min, max): dalla descrizione del problema al diagramma E-R. Per indirizzi AFM e RIM.",
+  "url": "https://formazione-digitale.it/database/guida-modello-er/",
+  "inLanguage": "it",
+  "educationalLevel": "Foundation",
+  "author": {
+    "@type": "Person",
+    "name": "Cristiano De Pasquale",
+    "jobTitle": "Docente di Informatica"
+  },
+  "provider": {
+    "@type": "WebSite",
+    "name": "Formazione Digitale",
+    "url": "https://formazione-digitale.it"
+  },
+  "keywords": "modello ER, entità relazione, cardinalità, min max, relazione 1:1, 1:N, N:M, dizionario dei dati, progettazione concettuale, AFM, RIM"
+}
+</script>
+
+<script data-goatcounter="https://formazionedigitale.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+
+<!-- Solo shared-extended — NON caricare shared.css (sistemi incompatibili) -->
+<link rel="stylesheet" href="/css/shared-extended.css?v=3">
+
+<style>
+/* ═══════════════════════════════════════════════════════
+   CSS SPECIFICO — Guida Modello E-R
+   Variabili locali + componenti non presenti in shared-extended.
+   Si appoggiano alle variabili di shared-extended.css.
+   NON hardcodare colori — usare sempre var(--*)
+═══════════════════════════════════════════════════════ */
+
+/* ── VARIABILI LOCALI ── */
+:root {
+  --db-blue:      #1c4f8a;
+  --db-blue-lt:   #d4e6f8;
+  --db-green:     #1a6b3a;
+  --db-green-lt:  #d4f0e0;
+  --db-red:       #b02020;
+  --db-red-lt:    #fde8e8;
+  --db-amber:     #7a4800;
+  --db-amber-lt:  #fff0cc;
+  --db-purple:    #5a1a8a;
+  --db-purple-lt: #f0e0ff;
+  --pk-color:     #d64f2a;
+  --fk-color:     #2a6dd6;
+  --radius-sm:    6px;
+}
+
+/* ── MAIN ── */
+main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 5rem;
+}
+
+/* ── SEZIONI ── */
+section {
+  padding: 3rem 0 1rem;
+  border-bottom: 1px solid var(--border);
+  scroll-margin-top: 70px;
+  animation: fadeIn 0.4s ease both;
+}
+section:last-child { border-bottom: none; }
+
+.section-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--accent);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 0.4rem;
+}
+.section-num {
+  font-family: 'Space Mono', monospace;
+  font-size: 3rem;
+  font-weight: 700;
+  color: rgba(214,79,42,0.12);
+  line-height: 1;
+  display: block;
+  margin-bottom: -0.5rem;
+}
+h2 {
+  font-size: clamp(1.4rem, 3vw, 1.9rem);
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 1rem;
+  line-height: 1.2;
+}
+h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--db-blue);
+  margin: 1.5rem 0 0.5rem;
+}
+p { margin-bottom: 0.9rem; font-size: 0.95rem; line-height: 1.75; }
+
+/* ── CALLOUT BOX ── */
+.callout {
+  display: flex;
+  gap: 0.8rem;
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius-sm);
+  margin: 1.2rem 0;
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+.callout-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+.callout-body strong { display: block; margin-bottom: 0.2rem; }
+.callout.tip     { background: var(--db-green-lt); border-left: 3px solid var(--db-green); }
+.callout.warning { background: var(--db-amber-lt); border-left: 3px solid var(--db-amber); }
+.callout.info    { background: var(--db-blue-lt);  border-left: 3px solid var(--db-blue); }
+.callout.error   { background: var(--db-red-lt);   border-left: 3px solid var(--db-red); }
+.callout.def     { background: var(--db-purple-lt); border-left: 3px solid var(--db-purple); }
+
+/* ── TABELLA STANDARD ── */
+.guide-table {
+  width: 100%; border-collapse: collapse;
+  margin: 1.25rem 0; font-size: 0.88rem;
+  font-family: 'Space Mono', monospace;
+}
+.guide-table th {
+  background: var(--ink); color: var(--paper);
+  padding: 0.6rem 1rem; text-align: left;
+  font-size: 0.75rem; letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.guide-table td {
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+  background: var(--paper);
+}
+.guide-table tr:nth-child(even) td { background: var(--bg); }
+.guide-table th:first-child { border-radius: 4px 0 0 0; }
+.guide-table th:last-child  { border-radius: 0 4px 0 0; }
+
+/* ── GRID PROPRIETÀ DB ── */
+.props-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.85rem; margin: 1.25rem 0;
+}
+.prop-card {
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.9rem 1rem;
+}
+.prop-card-icon { font-size: 1.4rem; margin-bottom: 0.4rem; }
+.prop-card-title { font-weight: 700; color: var(--ink); font-size: 0.9rem; margin-bottom: 0.3rem; font-family: 'Space Mono', monospace; }
+.prop-card-desc  { font-size: 0.82rem; color: var(--muted); line-height: 1.55; }
+
+/* ── GRID CHIAVI ── */
+.keys-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem; margin: 1.25rem 0;
+}
+@media(max-width:560px) { .keys-grid { grid-template-columns: 1fr; } }
+.key-card {
+  border-radius: var(--radius-sm);
+  padding: 0.9rem 1rem;
+}
+.key-card.natural    { background: var(--db-green-lt); border: 1px solid #b2dfc3; }
+.key-card.artificial { background: var(--db-amber-lt); border: 1px solid #f0d080; }
+.key-card.simple     { background: var(--db-blue-lt);  border: 1px solid #a8c8ec; }
+.key-card.compound   { background: var(--db-purple-lt); border: 1px solid #c8b8f0; }
+/* Modificatori dedicati per S09 entità forte/debole */
+.key-card.forte  { background: var(--db-green-lt);  border: 1px solid #b2dfc3; }
+.key-card.debole { background: var(--db-amber-lt); border: 1px solid #f0d080; }
+.key-card-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 0.3rem; opacity: 0.7; font-family: 'Space Mono', monospace; }
+.key-card-title { font-weight: 700; font-size: 0.92rem; margin-bottom: 0.3rem; font-family: 'Space Mono', monospace; }
+.key-card-desc  { font-size: 0.82rem; line-height: 1.55; }
+.key-card.natural    .key-card-title { color: var(--db-green); }
+.key-card.artificial .key-card-title { color: var(--db-amber); }
+.key-card.simple     .key-card-title { color: var(--db-blue); }
+.key-card.compound   .key-card-title { color: var(--db-purple); }
+.key-card.forte  .key-card-title { color: var(--db-green); }
+.key-card.debole .key-card-title { color: var(--db-amber); }
+
+/* ── REGOLE TRADUZIONE ── */
+.rule-list { list-style: none; padding: 0; margin: 1.25rem 0; counter-reset: rules; }
+.rule-item {
+  counter-increment: rules;
+  display: flex; gap: 0.85rem; align-items: flex-start;
+  padding: 0.75rem 0; border-bottom: 1px solid var(--border);
+  font-size: 0.9rem; line-height: 1.6;
+}
+.rule-item:last-child { border-bottom: none; }
+.rule-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 26px; height: 26px;
+  background: var(--accent); color: white;
+  border-radius: 50%; font-size: 0.78rem; font-weight: 700;
+  flex-shrink: 0; margin-top: 0.1rem;
+  font-family: 'Space Mono', monospace;
+}
+
+/* ── SVG / DIAGRAMMA WRAPPER ── */
+.svg-wrap {
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 1.5rem;
+  margin: 1.5rem 0;
+  overflow-x: auto;
+}
+.svg-caption {
+  font-size: 0.78rem; color: var(--muted);
+  font-style: italic; margin-top: 0.5rem;
+  text-align: center;
+  font-family: 'Space Mono', monospace;
+}
+
+/* ── TABELLA DB VISUALE ── */
+.db-table {
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1.5px solid var(--border);
+  margin: 1.2rem 0;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.8rem;
+  display: inline-block;
+  min-width: 200px;
+}
+.db-table-header {
+  background: var(--db-blue);
+  color: white;
+  padding: 6px 14px;
+  font-weight: 700;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+}
+.db-table-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 5px 14px;
+  border-top: 1px solid var(--border);
+  background: var(--paper); color: var(--ink);
+}
+.db-table-row:hover { background: var(--db-blue-lt); }
+.key-badge {
+  font-size: 0.6rem; padding: 1px 5px; border-radius: 3px;
+  font-weight: 700; letter-spacing: 0.06em; flex-shrink: 0;
+}
+.badge-pk   { background: var(--pk-color); color: white; }
+.badge-fk   { background: var(--fk-color); color: white; }
+.badge-pkfk { background: linear-gradient(90deg, var(--pk-color) 50%, var(--fk-color) 50%); color: white; }
+.field-type { font-size: 0.65rem; color: var(--muted); margin-left: auto; }
+
+.db-tables-row {
+  display: flex; flex-wrap: wrap; gap: 0.8rem;
+  align-items: flex-start; margin: 1.5rem 0;
+  overflow-x: auto; padding-bottom: 0.5rem;
+}
+.rel-arrow {
+  align-self: center; font-size: 1rem; color: var(--muted);
+  flex-shrink: 0; white-space: nowrap;
+  font-family: 'Space Mono', monospace;
+}
+
+/* ── DOWNLOAD BUTTONS ── */
+.download-bar {
+  display: flex; flex-wrap: wrap; gap: 0.6rem;
+  margin: 1.5rem 0;
+}
+.btn-dl {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.15);
+  color: #ccc; text-decoration: none;
+  border-radius: 20px; padding: 0.4rem 1rem;
+  font-size: 0.78rem; font-family: 'Space Mono', monospace;
+  transition: background 0.2s, color 0.2s;
+}
+.btn-dl:hover { background: var(--accent); color: white; border-color: var(--accent); }
+
+/* Riduce altezza header — allineato a guida-modello-logico */
+header {
+  padding: 1.25rem 2rem 1rem;
+}
+
+/* Link incrociato tra le due guide — posizionato nella download-bar */
+.header-cross-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-left: auto;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: rgba(255,255,255,0.9);
+  text-decoration: none;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid rgba(255,255,255,0.35);
+  padding-bottom: 1px;
+  transition: color 0.2s, border-color 0.2s;
+}
+.header-cross-link:hover {
+  color: #fff;
+  border-color: rgba(255,255,255,0.8);
+}
+
+/* ── FOOTER ── */
+footer {
+  background: var(--ink); color: #777;
+  text-align: center; padding: 2rem 1.5rem;
+  font-size: 0.8rem; margin-top: 2rem;
+  font-family: 'Space Mono', monospace;
+}
+footer strong { color: #aaa; }
+footer a { color: #888; text-decoration: none; }
+footer a:hover { color: var(--accent); }
+
+/* ── BACK TO TOP ── */
+.back-to-top {
+  position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 200;
+  width: 40px; height: 40px;
+  background: var(--accent); color: white;
+  border: none; border-radius: 50%;
+  font-size: 1rem; cursor: pointer;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.3s, transform 0.2s;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 12px rgba(214,79,42,.35);
+}
+.back-to-top.visible { opacity: 1; pointer-events: auto; }
+.back-to-top:hover { transform: translateY(-2px); }
+
+/* ── DIAGRAMMA E-R VISIVO (S10) ── */
+.er-diagram {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  margin: 1.5rem 0;
+  flex-wrap: wrap;
+}
+.er-entity {
+  background: var(--db-blue-lt);
+  border: 2px solid var(--db-blue);
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 1.1rem;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--db-blue);
+  text-align: center;
+  min-width: 110px;
+}
+.er-rel {
+  background: var(--db-amber-lt);
+  border: 2px solid var(--db-amber);
+  transform: rotate(45deg);
+  width: 68px;
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.er-rel-text {
+  transform: rotate(-45deg);
+  font-family: 'Space Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--db-amber);
+  text-align: center;
+  line-height: 1.2;
+}
+.er-line {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  flex-shrink: 0;
+}
+.er-line-seg {
+  height: 2px;
+  width: 28px;
+  background: var(--db-blue);
+}
+/* Wrapper rombo + etichetta N:M sopra */
+.er-rel-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+}
+.er-nm-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--db-amber);
+  margin-bottom: 6px;
+  letter-spacing: 0.06em;
+}
+/* Freccia di trasformazione tra i due diagrammi */
+.er-transform {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0.25rem 0;
+  gap: 3px;
+}
+.er-transform-arrow {
+  font-size: 1.6rem;
+  color: var(--muted);
+  line-height: 1;
+}
+.er-transform-label {
+  font-size: 0.7rem;
+  color: var(--muted);
+  font-family: 'Space Mono', monospace;
+  text-align: center;
+  letter-spacing: 0.04em;
+}
+/* Linea con cardinalità agli estremi (per il diagramma 1:N) */
+.er-line-cards {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.er-card-end {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--db-blue);
+  padding: 0 5px;
+  flex-shrink: 0;
+}
+/* Entità tabella associativa */
+.er-entity-assoc {
+  background: var(--db-green-lt);
+  border-color: var(--db-green);
+  color: var(--db-green);
+  font-size: 0.78rem;
+  min-width: 90px;
+}
+
+
+/* ── SPECCHIO IN / OUT DELLE FASI ── */
+.inout { display: grid; grid-template-columns: 1fr 44px 190px 44px 1fr; gap: 0; align-items: stretch; margin: 1.5rem 0; }
+.inout > div { display: flex; align-items: center; justify-content: center; text-align: center; }
+.io-box { width: 100%; box-sizing: border-box; background: var(--paper); border: 2px solid var(--db-blue); border-radius: var(--radius-sm); padding: 0.7rem 0.8rem; font-size: 0.82rem; line-height: 1.5; margin: 0.35rem 0; }
+.io-box b { display: block; font-family: 'Space Mono', monospace; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--db-blue); margin-bottom: 0.2rem; }
+.io-box.out { background: var(--db-green-lt); border-color: var(--db-green); }
+.io-box.out b { color: var(--db-green); }
+.io-box.faint { opacity: 0.55; border-style: dashed; }
+.io-fase { width: 100%; box-sizing: border-box; background: var(--db-amber-lt); border: 2px solid var(--db-amber); border-radius: 999px; padding: 0.6rem 0.9rem; font-family: 'Space Mono', monospace; font-size: 0.78rem; font-weight: 700; color: var(--db-amber); margin: 0.35rem 0; }
+.io-arrow { font-size: 1.4rem; color: var(--muted); }
+@media (max-width: 720px) {
+  .inout { grid-template-columns: 1fr; }
+  .io-arrow { transform: rotate(90deg); padding: 0.2rem 0; }
+}
+
+/* ── RESPONSIVE ── */
+@media(max-width:600px) {
+  main { padding: 0 1rem 4rem; }
+  .keys-grid { grid-template-columns: 1fr; }
+  .props-grid { grid-template-columns: 1fr; }
+}
+
+/* ── COMPONENTI E-R: coppie (min,max), attributi, esercizi ── */
+/* coppie (min,max) nel testo: solo numeri, niente box */
+.er-pair { font-family: 'Space Mono', monospace; font-weight: 700; color: var(--ink); }
+.er-line-seg.short { width: 18px; }
+.er-ent-attrs { display: flex; flex-direction: column; align-items: center; }
+.er-attrs-row { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: center; }
+.er-vseg { width: 2px; height: 16px; background: var(--db-blue); }
+.er-attr {
+  font-family: 'Space Mono', monospace; font-size: 0.75rem; padding: 4px 12px;
+  border: 1.5px solid var(--db-blue); border-radius: 999px; background: var(--paper); color: var(--ink);
+}
+.er-attr.key { text-decoration: underline; font-weight: 700; }
+.er-attr.derived { border-style: dashed; }
+.er-attr-wrap { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; align-items: center; }
+.callout code { font-family: 'Space Mono', monospace; font-size: 0.82em; }
+
+.exercise-toggle {
+  display: flex; align-items: center; gap: 0.6rem; background: none;
+  border: 1.5px solid var(--accent); color: var(--accent);
+  font-family: 'Space Mono', monospace; font-size: 0.78rem; padding: 8px 16px;
+  border-radius: var(--radius-sm); cursor: pointer; margin: 1.5rem 0 0;
+  transition: background 0.2s, color 0.2s; letter-spacing: 0.04em;
+}
+.exercise-toggle:hover { background: var(--accent); color: white; }
+.exercise-toggle .toggle-arrow { transition: transform 0.25s; }
+.exercise-toggle.open .toggle-arrow { transform: rotate(90deg); }
+.exercise-panel {
+  display: none; background: var(--bg); border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); padding: 1.4rem; margin-top: 0.5rem;
+}
+.exercise-panel.visible { display: block; }
+.exercise-panel h4 {
+  font-family: 'Space Mono', monospace; font-size: 0.75rem; color: var(--accent);
+  letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 1rem;
+}
+.q-item { border-top: 1px solid var(--border); padding: 0.9rem 0; }
+.q-item:first-child { border-top: none; padding-top: 0; }
+.q-text { font-size: 0.9rem; margin-bottom: 0.6rem; line-height: 1.55; }
+.q-row { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; font-size: 0.82rem; }
+.q-row select, .q-opts button {
+  font-family: 'Space Mono', monospace; font-size: 0.78rem; padding: 5px 8px;
+  border: 1.5px solid var(--border); border-radius: var(--radius-sm); background: var(--paper); color: var(--ink);
+}
+.q-opts { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.q-opts button { cursor: pointer; }
+.q-opts button:hover { border-color: var(--accent); }
+.q-btn {
+  font-family: 'Space Mono', monospace; font-size: 0.75rem; padding: 5px 12px; cursor: pointer;
+  border: 1.5px solid var(--accent); background: var(--accent); color: white; border-radius: var(--radius-sm);
+}
+.q-fb { margin-top: 0.5rem; font-size: 0.82rem; line-height: 1.55; padding: 0.5rem 0.7rem; border-radius: var(--radius-sm); display: none; }
+.q-fb.ok  { display: block; background: var(--db-green-lt); color: var(--db-green); }
+.q-fb.ko  { display: block; background: var(--db-red-lt);   color: var(--db-red); }
+
+.set-tabs { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.8rem; }
+.set-tab {
+  font-family: 'Space Mono', monospace; font-size: 0.74rem; padding: 5px 12px; cursor: pointer;
+  border: 1.5px solid var(--border); background: var(--paper); color: var(--ink); border-radius: 999px;
+}
+.set-tab.active { background: var(--db-blue); color: white; border-color: var(--db-blue); }
+.set-stage svg { width: 100%; height: auto; background: var(--paper); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.set-notes { margin-top: 0.8rem; font-size: 0.85rem; line-height: 1.6; }
+.set-notes .er-pair { margin: 0 4px; }
+
+/* ── DIAGRAMMI SVG (notazione classica e Chen) ── */
+.erd-wrap { margin: 1.2rem 0; text-align: center; }
+.erd { width: 100%; max-width: 700px; height: auto; }
+.erd-r { fill: var(--db-blue-lt); stroke: var(--db-blue); stroke-width: 2; }
+.erd-n { font: 700 13px 'Space Mono', monospace; fill: var(--db-blue); }
+.erd-d { fill: var(--db-amber-lt); stroke: var(--db-amber); stroke-width: 2; }
+.erd-rn { font: 700 11px 'Space Mono', monospace; fill: var(--db-amber); }
+.erd-ty { font: 700 13px 'Space Mono', monospace; fill: var(--db-amber); }
+.erd-l { stroke: var(--db-blue); stroke-width: 2; }
+.erd-p { font: 700 14px 'Space Mono', monospace; fill: var(--ink); }
+.erd-c { fill: var(--paper); stroke: var(--db-blue); stroke-width: 2; }
+.erd-c.filled { fill: var(--db-blue); }
+.erd-c.dash { stroke-dasharray: 3 2; }
+.erd-e { fill: var(--paper); stroke: var(--db-blue); stroke-width: 2; }
+.erd-e.dash { stroke-dasharray: 5 3; }
+.erd-t { font: 11px 'Space Mono', monospace; fill: var(--ink); }
+.erd-t.key { font-weight: 700; }
+.erd-e + .erd-t.key { text-decoration: underline; }
+.erd-cap { font-size: 0.82rem; color: var(--muted); margin: 0.4rem 0 0; }
+.erd.wide { max-width: 900px; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════
+     HEADER
+══════════════════════════════════════════════ -->
+<header>
+  <a href="/" class="header-back-link">← Portale</a>
+  <div style="max-width:960px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:2rem; flex-wrap:wrap;">
+    <div style="flex:1; min-width:260px;">
+      <div class="badge">Database · AFM · RIM</div>
+      <h1>Modello E-R<br><span>Entità, relazioni, cardinalità</span></h1>
+      <p>Dalla descrizione di un problema al diagramma E-R: entità, attributi, relazioni e cardinalità (min, max). Come si ricava il tipo di una relazione e perché il rapporto uno-a-uno ha tre facce.</p>
+      <div class="db-pill">8 sezioni · Esercizi interattivi · Livello base–intermedio · ~45 min</div>
+      <div class="download-bar" style="margin-top:1.25rem;">
+        <a class="btn-dl" href="/database/guida-database/download/dbms_modelli_relazionali.pptx" download>↓ E-R db PPTX</a>
+        <a href="/database/guida-database/" class="header-cross-link">← Parte 1 — Basi di Dati</a>
+        <a href="/database/guida-modello-logico/" class="header-cross-link">Parte 3 — Modello Logico →</a>
+      </div>
+    </div>
+    <div style="flex-shrink:0; display:flex; flex-direction:column; align-items:center; gap:0.8rem; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:12px; padding:1.5rem 2rem;">
+      <span style="font-size:2.5rem;">🧩</span>
+      <span style="font-family:'Space Mono',monospace; font-size:0.8rem; color:#aaa; text-align:center;">Modello E-R</span>
+      <span style="font-family:'Space Mono',monospace; font-size:0.72rem; color:#666; text-align:center;">8 sezioni · interattivo</span>
+    </div>
+  </div>
+</header>
+
+<!-- ── BARRA COLORE ── -->
+<div style="height:4px; background:linear-gradient(to right, var(--accent), var(--accent2), var(--accent3));"></div>
+<div style="background:var(--ink); padding:0.3rem 1.5rem 0; font-family:'Space Mono',monospace; font-size:0.65rem; color:#666; letter-spacing:0.1em; text-transform:uppercase;">Sezioni →</div>
+
+<!-- ══════════════════════════════════════════════
+     TOC — navigazione sezioni
+══════════════════════════════════════════════ -->
+<div class="toc-wrap">
+  <nav class="toc" id="toc">
+    <a href="#s01">Entità e Attributi</a>
+    <span>·</span>
+    <a href="#s02">Relazioni e simbologia</a>
+    <span>·</span>
+    <a href="#s03">Cardinalità (min, max)</a>
+    <span>·</span>
+    <a href="#s04">Dal testo al diagramma</a>
+    <span>·</span>
+    <a href="#s05">Il tipo di relazione</a>
+    <span>·</span>
+    <a href="#s06">Le tre facce del 1:1</a>
+    <span>·</span>
+    <a href="#s07">Ridondanze</a>
+    <span>·</span>
+    <a href="#s08">Dizionario dei dati</a>
+  </nav>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     MAIN
+══════════════════════════════════════════════ -->
+<main>
+
+<!-- ─── S01 · ENTITÀ, ISTANZE, ATTRIBUTI ─── -->
+<section id="s01">
+  <div class="section-label">Diagramma E-R</div>
+  <span class="section-num">01</span>
+  <h2>Entità, istanze, attributi</h2>
+
+  <p>Il <strong>diagramma Entità-Relazione (E-R)</strong> è il principale strumento della progettazione concettuale. Usa tre concetti fondamentali.</p>
+
+  <table class="guide-table">
+    <thead><tr><th>Concetto</th><th>Definizione</th><th>Simbolo E-R</th><th>Esempio</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Entità</strong></td><td>Una categoria di "cose" del mondo reale su cui vogliamo conservare informazioni. È il <em>contenitore</em>.</td><td>Rettangolo</td><td>CLIENTE, ORDINE, ARTICOLO</td></tr>
+      <tr><td><strong>Istanza</strong></td><td>Un singolo elemento concreto di un'entità. È ciò che sta <em>dentro</em> il contenitore.</td><td>—</td><td>Il cliente Mario Rossi; l'articolo "Tastiera USB"</td></tr>
+      <tr><td><strong>Attributo</strong></td><td>Una proprietà che descrive un'entità.</td><td>Cerchietto</td><td>Cognome, Nome, Email (attributi di CLIENTE)</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout tip">
+    <div class="callout-icon">💡</div>
+    <div class="callout-body">
+      <strong>Nel rettangolo va il nome del contenitore</strong>
+      Nel diagramma si scrive sempre il nome dell'entità, al singolare e in maiuscolo (<b>CLIENTE</b>), mai quello di una singola istanza (Mario Rossi). Le istanze servono per <b>ragionare</b>: per capire le cardinalità prenderai <em>un</em> cliente e conterai i suoi ordini.
+    </div>
+  </div>
+
+  <h3>Tipi di attributo</h3>
+  <div class="keys-grid">
+    <div class="key-card simple">
+      <div class="key-card-label">Semplice</div>
+      <div class="key-card-title">Valore atomico</div>
+      <div class="key-card-desc">Non scomponibile ulteriormente. Es: Cognome, Prezzo, DataNascita.</div>
+    </div>
+    <div class="key-card compound">
+      <div class="key-card-label">Composto</div>
+      <div class="key-card-title">Più parti distinte</div>
+      <div class="key-card-desc">Scomponibile in attributi più semplici. Es: Indirizzo = Via + Città + CAP.</div>
+    </div>
+    <div class="key-card natural">
+      <div class="key-card-label">Monovalente</div>
+      <div class="key-card-title">Un solo valore</div>
+      <div class="key-card-desc">Ogni istanza ha un solo valore per quell'attributo. Es: CodiceFiscale.</div>
+    </div>
+    <div class="key-card artificial">
+      <div class="key-card-label">Multivalore</div>
+      <div class="key-card-title">Più valori possibili</div>
+      <div class="key-card-desc">Un'istanza può avere più valori. Es: Telefono (fisso + mobile + lavoro).</div>
+    </div>
+  </div>
+
+  <h3>Attributo derivato (calcolato)</h3>
+  <p>Un attributo è <strong>derivato</strong> quando il suo valore si può ricavare da altri dati già presenti. L'esempio classico è l'<strong>Età</strong>: se la memorizzi, diventa sbagliata a ogni compleanno. Si memorizza invece la <strong>DataNascita</strong>, e l'età si calcola ogni volta che serve. Nel diagramma lo si disegna con un cerchietto <strong>tratteggiato</strong>.</p>
+
+  <div class="erd-wrap"><svg class="erd" viewBox="0 0 700 132" role="img" aria-label="Entità PERSONA con i suoi attributi"><line class="erd-l" x1="310.1" y1="74" x2="235.9" y2="50"/><circle class="erd-c filled" cx="235.9" cy="44" r="6"/><text class="erd-t key" x="235.9" y="32" text-anchor="middle">CF</text><line class="erd-l" x1="332.5" y1="74" x2="300.0" y2="50"/><circle class="erd-c" cx="300.0" cy="44" r="6"/><text class="erd-t" x="300.0" y="32" text-anchor="middle">Cognome</text><line class="erd-l" x1="362.7" y1="74" x2="386.1" y2="50"/><circle class="erd-c" cx="386.1" cy="44" r="6"/><text class="erd-t" x="386.1" y="32" text-anchor="middle">DataNascita</text><line class="erd-l" x1="389.9" y1="74" x2="464.1" y2="50"/><circle class="erd-c dash" cx="464.1" cy="44" r="6"/><text class="erd-t" x="464.1" y="32" text-anchor="middle">Età</text><rect class="erd-r" x="290.0" y="74" width="120.0" height="44" rx="3"/><text class="erd-n" x="350.0" y="101" text-anchor="middle">PERSONA</text></svg><p class="erd-cap">Cerchio pieno = chiave (CF) · cerchio vuoto = attributo · cerchio tratteggiato = derivato, calcolato da DataNascita e non memorizzato</p></div>
+
+  <h3>Attributo chiave (identificatore)</h3>
+  <p>Ogni entità deve avere almeno un <strong>attributo chiave</strong> (o identificatore): un attributo il cui valore identifica univocamente ogni istanza. Nel diagramma E-R è il cerchietto <strong>pieno</strong>. Nella tabella relazionale diventerà la <strong>chiave primaria (PK)</strong>.</p>
+
+  <div class="callout warning">
+    <div class="callout-icon">⚠️</div>
+    <div class="callout-body">
+      <strong>Attenzione agli identificatori "naturali"</strong>
+      Attributi come Cognome o Email sembrano buoni identificatori, ma possono cambiare o non essere unici. Il CodiceFiscale è un buon identificatore naturale per le persone. In molti casi conviene usare un ID numerico progressivo come identificatore artificiale.
+    </div>
+  </div>
+</section>
+
+<!-- ─── S02 · RELAZIONI E SIMBOLOGIA ─── -->
+<section id="s02">
+  <div class="section-label">Diagramma E-R</div>
+  <span class="section-num">02</span>
+  <h2>Le relazioni e la simbologia</h2>
+
+  <p>Una <strong>relazione</strong> (o associazione) è il legame logico tra le istanze di due entità: dice <em>in che modo</em> una istanza di A si collega a istanze di B. In questa guida usiamo solo relazioni <strong>binarie</strong>, cioè tra <strong>due</strong> entità. Si disegna con un <strong>rombo</strong> e si nomina con un <strong>verbo</strong>: EFFETTUA, COMPRENDE, POSSIEDE.</p>
+
+  <h3>Simbologia grafica (notazione classica)</h3>
+  <table class="guide-table">
+    <thead><tr><th>Simbolo</th><th>Significato</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Rettangolo</strong></td><td>Entità (nome al singolare, maiuscolo)</td></tr>
+      <tr><td><strong>Rombo</strong></td><td>Relazione tra due entità (nome = verbo)</td></tr>
+      <tr><td><strong>Cerchietto vuoto</strong></td><td>Attributo, collegato all'entità con una linea</td></tr>
+      <tr><td><strong>Cerchietto pieno</strong></td><td>Attributo chiave (identificatore)</td></tr>
+      <tr><td><strong>Cerchietto tratteggiato</strong></td><td>Attributo derivato (calcolabile da altri)</td></tr>
+      <tr><td><strong>Cerchietto collegato al rombo</strong></td><td>Attributo della relazione (vedi sotto)</td></tr>
+      <tr><td><strong>(min, max)</strong></td><td>Scritto sopra la linea, vicino all'entità: quante istanze dell'altra entità si collegano a una istanza di questa (sezione 3)</td></tr>
+      <tr><td><strong>1 : N</strong> (o 1 : 1, N : M)</td><td>Tipo della relazione, scritto sopra il rombo: si ricava dai due max (sezione 5)</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Attributi della relazione</h3>
+  <p>Alcuni dati non appartengono a nessuna delle due entità, ma al loro <em>incontro</em>. La <strong>Quantità</strong> di un articolo in un ordine non è dell'ARTICOLO (lo stesso articolo si ordina in quantità diverse) né dell'ORDINE (che contiene molti articoli, ciascuno con la sua quantità): è un attributo della relazione COMPRENDE.</p>
+
+  <div class="erd-wrap"><svg class="erd" viewBox="0 0 700 168" role="img" aria-label="ORDINE COMPRENDE ARTICOLO"><line class="erd-l" x1="134.0" y1="58" x2="286.0" y2="58"/><line class="erd-l" x1="414.0" y1="58" x2="566.0" y2="58"/><rect class="erd-r" x="24.0" y="36" width="110.0" height="44" rx="3"/><text class="erd-n" x="79.0" y="63" text-anchor="middle">ORDINE</text><rect class="erd-r" x="566.0" y="36" width="110.0" height="44" rx="3"/><text class="erd-n" x="621.0" y="63" text-anchor="middle">ARTICOLO</text><polygon class="erd-d" points="350.0,22 414.0,58 350.0,94 286.0,58"/><text class="erd-rn" x="350.0" y="62" text-anchor="middle">COMPRENDE</text><text class="erd-ty" x="350.0" y="14" text-anchor="middle">N : M</text><text class="erd-p" x="142.0" y="51">(1,N)</text><text class="erd-p" x="558.0" y="51" text-anchor="end">(0,N)</text><line class="erd-l" x1="337.0" y1="94" x2="285.0" y2="124"/><circle class="erd-c" cx="285.0" cy="130" r="6"/><text class="erd-t" x="285.0" y="152" text-anchor="middle">Quantità</text><line class="erd-l" x1="363.0" y1="94" x2="415.0" y2="124"/><circle class="erd-c" cx="415.0" cy="130" r="6"/><text class="erd-t" x="415.0" y="152" text-anchor="middle">PrezzoUnitario</text></svg><p class="erd-cap">La relazione ha due attributi propri: si disegnano collegati al rombo</p></div>
+
+  <div class="callout info">
+    <div class="callout-icon">🔗</div>
+    <div class="callout-body">
+      <strong>Dove finiranno questi attributi</strong>
+      Nel modello logico ogni relazione N:M diventa una tabella a sé (la tabella associativa), ad esempio DETTAGLIO_ORDINE, che porta con sé Quantità e PrezzoUnitario. La vedrai nella parte 3.
+    </div>
+  </div>
+
+  <h3>Due notazioni, lo stesso diagramma</h3>
+  <p>A lezione e sulla carta si usa la <strong>notazione classica</strong> (cerchietti, coppie (min, max)): è quella che trovi in questa guida. I programmi di progettazione grafica usano di solito la <strong>notazione Chen</strong>. Cambia il disegno, non il significato.</p>
+  <p><strong>Notazione classica</strong></p>
+  <div class="erd-wrap"><svg class="erd" viewBox="0 0 700 152" role="img" aria-label="CLIENTE effettua ORDINE in notazione classica"><line class="erd-l" x1="134.0" y1="96" x2="286.0" y2="96"/><line class="erd-l" x1="414.0" y1="96" x2="566.0" y2="96"/><rect class="erd-r" x="24.0" y="74" width="110.0" height="44" rx="3"/><text class="erd-n" x="79.0" y="101" text-anchor="middle">CLIENTE</text><rect class="erd-r" x="566.0" y="74" width="110.0" height="44" rx="3"/><text class="erd-n" x="621.0" y="101" text-anchor="middle">ORDINE</text><polygon class="erd-d" points="350.0,60 414.0,96 350.0,132 286.0,96"/><text class="erd-rn" x="350.0" y="100" text-anchor="middle">EFFETTUA</text><text class="erd-ty" x="350.0" y="52" text-anchor="middle">1 : N</text><text class="erd-p" x="142.0" y="89">(0,N)</text><text class="erd-p" x="558.0" y="89" text-anchor="end">(1,1)</text><line class="erd-l" x1="69.4" y1="74" x2="51.5" y2="50"/><circle class="erd-c filled" cx="51.5" cy="44" r="6"/><text class="erd-t key" x="51.5" y="32" text-anchor="middle">ID_Cliente</text><line class="erd-l" x1="108.0" y1="74" x2="161.8" y2="50"/><circle class="erd-c" cx="161.8" cy="44" r="6"/><text class="erd-t" x="161.8" y="32" text-anchor="middle">Ragione_Sociale</text><line class="erd-l" x1="596.9" y1="74" x2="552.0" y2="50"/><circle class="erd-c filled" cx="552.0" cy="44" r="6"/><text class="erd-t key" x="552.0" y="32" text-anchor="middle">ID_Ordine</text><line class="erd-l" x1="629.4" y1="74" x2="645.1" y2="50"/><circle class="erd-c" cx="645.1" cy="44" r="6"/><text class="erd-t" x="645.1" y="32" text-anchor="middle">Data_Ordine</text></svg></div>
+  <p><strong>Notazione Chen</strong></p>
+  <div class="erd-wrap"><svg class="erd" viewBox="0 0 700 152" role="img" aria-label="CLIENTE effettua ORDINE in notazione Chen"><line class="erd-l" x1="170.0" y1="96" x2="286.0" y2="96"/><line class="erd-l" x1="414.0" y1="96" x2="530.0" y2="96"/><rect class="erd-r" x="60.0" y="74" width="110.0" height="44" rx="3"/><text class="erd-n" x="115.0" y="101" text-anchor="middle">CLIENTE</text><rect class="erd-r" x="530.0" y="74" width="110.0" height="44" rx="3"/><text class="erd-n" x="585.0" y="101" text-anchor="middle">ORDINE</text><polygon class="erd-d" points="350.0,60 414.0,96 350.0,132 286.0,96"/><text class="erd-rn" x="350.0" y="100" text-anchor="middle">EFFETTUA</text><text class="erd-p" x="178.0" y="89">1</text><text class="erd-p" x="522.0" y="89" text-anchor="end">N</text><line class="erd-l" x1="94.9" y1="74" x2="57.5" y2="54"/><ellipse class="erd-e" cx="57.5" cy="40" rx="49.5" ry="14"/><text class="erd-t key" x="57.5" y="44" text-anchor="middle">ID_Cliente</text><line class="erd-l" x1="137.7" y1="74" x2="179.8" y2="54"/><ellipse class="erd-e" cx="179.8" cy="40" rx="66.8" ry="14"/><text class="erd-t" x="179.8" y="44" text-anchor="middle">Ragione_Sociale</text><line class="erd-l" x1="565.4" y1="74" x2="529.0" y2="54"/><ellipse class="erd-e" cx="529.0" cy="40" rx="46.0" ry="14"/><text class="erd-t key" x="529.0" y="44" text-anchor="middle">ID_Ordine</text><line class="erd-l" x1="602.2" y1="74" x2="634.1" y2="54"/><ellipse class="erd-e" cx="634.1" cy="40" rx="53.0" ry="14"/><text class="erd-t" x="634.1" y="44" text-anchor="middle">Data_Ordine</text></svg></div>
+  <table class="guide-table">
+    <thead><tr><th>Elemento</th><th>Classica</th><th>Chen</th></tr></thead>
+    <tbody>
+      <tr><td>Attributo</td><td>Cerchietto con etichetta</td><td>Ovale con il nome dentro</td></tr>
+      <tr><td>Chiave</td><td>Cerchietto pieno</td><td>Nome sottolineato</td></tr>
+      <tr><td>Derivato</td><td>Cerchietto tratteggiato</td><td>Ovale tratteggiato</td></tr>
+      <tr><td>Multivalore</td><td>Si segnala con la coppia (min, max) sull'attributo</td><td>Ovale doppio</td></tr>
+      <tr><td>Cardinalità</td><td>Coppia (min, max) su ogni ramo</td><td>Di solito solo 1 / N (cioè il max); alcuni programmi permettono anche (min, max)</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ─── S03 · CARDINALITÀ (MIN, MAX) ─── -->
+<section id="s03">
+  <div class="section-label">Cardinalità</div>
+  <span class="section-num">03</span>
+  <h2>Cardinalità (min, max)</h2>
+
+  <p>La <strong>cardinalità</strong> dice quante istanze di un'entità possono (o devono) essere collegate a <em>una singola istanza</em> dell'altra. Si scrive con una coppia <strong>(min, max)</strong> su <strong>ciascun ramo</strong> della relazione: quindi ogni relazione binaria ha <strong>due coppie</strong>.</p>
+
+  <table class="guide-table">
+    <thead><tr><th>Valore</th><th>Significato</th><th>Esempio</th></tr></thead>
+    <tbody>
+      <tr><td><strong>min = 0</strong></td><td>Partecipazione <strong>facoltativa</strong>: l'istanza può esistere senza nessun collegamento.</td><td>Un CLIENTE appena registrato ha 0 ordini.</td></tr>
+      <tr><td><strong>min = 1</strong></td><td>Partecipazione <strong>obbligatoria</strong>: almeno un collegamento.</td><td>Un ORDINE ha sempre un cliente.</td></tr>
+      <tr><td><strong>max = 1</strong></td><td>Al massimo <strong>una</strong> istanza collegata.</td><td>Un ORDINE è intestato a un solo cliente.</td></tr>
+      <tr><td><strong>max = N</strong></td><td><strong>Molte</strong> istanze collegate, senza limite fisso.</td><td>Un CLIENTE può fare N ordini.</td></tr>
+    </tbody>
+  </table>
+  <p>Le combinazioni possibili sono quattro: <strong>(0,1)</strong>, <strong>(1,1)</strong>, <strong>(0,N)</strong>, <strong>(1,N)</strong>.</p>
+
+  <h3>Dove si scrive e come si legge</h3>
+  <p>La coppia scritta sul ramo <strong>vicino a un'entità</strong> dice quante istanze dell'<em>altra</em> entità si collegano a <strong>una</strong> istanza di quella vicina. Si scrive sopra la linea, vicino all'entità; sopra il rombo si scrive il tipo della relazione, che nella sezione 5 imparerai a ricavare.</p>
+
+  <div class="erd-wrap"><svg class="erd" viewBox="0 0 700 152" role="img" aria-label="CLIENTE EFFETTUA ORDINE"><line class="erd-l" x1="134.0" y1="96" x2="286.0" y2="96"/><line class="erd-l" x1="414.0" y1="96" x2="566.0" y2="96"/><rect class="erd-r" x="24.0" y="74" width="110.0" height="44" rx="3"/><text class="erd-n" x="79.0" y="101" text-anchor="middle">CLIENTE</text><rect class="erd-r" x="566.0" y="74" width="110.0" height="44" rx="3"/><text class="erd-n" x="621.0" y="101" text-anchor="middle">ORDINE</text><polygon class="erd-d" points="350.0,60 414.0,96 350.0,132 286.0,96"/><text class="erd-rn" x="350.0" y="100" text-anchor="middle">EFFETTUA</text><text class="erd-ty" x="350.0" y="52" text-anchor="middle">1 : N</text><text class="erd-p" x="142.0" y="89">(0,N)</text><text class="erd-p" x="558.0" y="89" text-anchor="end">(1,1)</text><line class="erd-l" x1="69.4" y1="74" x2="51.5" y2="50"/><circle class="erd-c filled" cx="51.5" cy="44" r="6"/><text class="erd-t key" x="51.5" y="32" text-anchor="middle">ID_Cliente</text><line class="erd-l" x1="106.8" y1="74" x2="158.3" y2="50"/><circle class="erd-c" cx="158.3" cy="44" r="6"/><text class="erd-t" x="158.3" y="32" text-anchor="middle">RagioneSociale</text><line class="erd-l" x1="599.3" y1="74" x2="558.9" y2="50"/><circle class="erd-c filled" cx="558.9" cy="44" r="6"/><text class="erd-t key" x="558.9" y="32" text-anchor="middle">ID_Ordine</text><line class="erd-l" x1="630.6" y1="74" x2="648.5" y2="50"/><circle class="erd-c" cx="648.5" cy="44" r="6"/><text class="erd-t" x="648.5" y="32" text-anchor="middle">DataOrdine</text></svg></div>
+
+  <ul class="rule-list">
+    <li class="rule-item">
+      <span class="rule-num" style="background:var(--db-amber);">→</span>
+      <div><strong>Lettura da CLIENTE verso ORDINE:</strong> si parte da <em>un</em> cliente e si legge la coppia vicina a CLIENTE, <b>(0,N)</b>. «Ogni cliente effettua da 0 a N ordini.»</div>
+    </li>
+    <li class="rule-item">
+      <span class="rule-num" style="background:var(--db-green);">←</span>
+      <div><strong>Lettura da ORDINE verso CLIENTE:</strong> si parte da <em>un</em> ordine e si legge la coppia vicina a ORDINE, <b>(1,1)</b>. «Ogni ordine è effettuato da 1 e un solo cliente.»</div>
+    </li>
+  </ul>
+
+  <div class="callout warning">
+    <div class="callout-icon">⚠️</div>
+    <div class="callout-body">
+      <strong>Il min dipende dalle regole dell'azienda, non dalla convenienza</strong>
+      CLIENTE–ORDINE è (0,N) se in anagrafica si registrano anche clienti che non hanno ancora comprato; sarebbe (1,N) solo se un cliente potesse esistere esclusivamente in quanto ha già ordinato. È la descrizione del problema a deciderlo.
+    </div>
+  </div>
+
+  <button class="exercise-toggle" onclick="toggleExercise('ex-set')">
+    <span>▶</span> <span class="toggle-arrow">›</span> Mettiti alla prova — Osserva le istanze
+  </button>
+  <div class="exercise-panel" id="ex-set">
+    <h4>⬡ Scegli uno scenario e guarda i collegamenti tra le singole istanze</h4>
+    <p style="font-size:0.82rem; color:var(--muted); margin-bottom:0.8rem;">Le istanze evidenziate in <strong>ambra</strong> non hanno nessun collegamento: è possibile solo dove il min è 0.</p>
+    <div class="set-tabs" id="set-tabs">
+      <button type="button" class="set-tab active" data-set="cliente-ordine">Cliente — Ordine</button>
+      <button type="button" class="set-tab" data-set="persona-passaporto">Persona — Passaporto</button>
+      <button type="button" class="set-tab" data-set="dipendente-auto">Dipendente — Auto</button>
+      <button type="button" class="set-tab" data-set="ordine-articolo">Ordine — Articolo</button>
+    </div>
+    <div class="set-stage"><svg id="set-svg" viewBox="0 0 680 340" role="img" aria-label="Collegamenti tra le istanze di due entità"></svg></div>
+    <div class="set-notes" id="set-notes"></div>
+  </div>
+</section>
+
+<!-- ─── S04 · DAL TESTO AL DIAGRAMMA ─── -->
+<section id="s04">
+  <div class="section-label">Metodo</div>
+  <span class="section-num">04</span>
+  <h2>Dal testo al diagramma</h2>
+
+  <p>Nella realtà nessuno ti consegna le coppie (min, max): ricevi una <strong>descrizione a parole</strong> del problema e devi <strong>ricavarle tu</strong>, ragionando sulle singole istanze.</p>
+
+  <h3>I passi</h3>
+  <ul class="rule-list">
+    <li class="rule-item">
+      <span class="rule-num">1</span>
+      <div><strong>Cerca le entità.</strong> Sono i sostantivi che indicano cose di cui conservare dati: <em>cliente, ordine, articolo</em>.</div>
+    </li>
+    <li class="rule-item">
+      <span class="rule-num">2</span>
+      <div><strong>Cerca le relazioni.</strong> Sono i verbi che le collegano: <em>il cliente effettua l'ordine</em>. Ogni relazione collega due entità.</div>
+    </li>
+    <li class="rule-item">
+      <span class="rule-num">3</span>
+      <div><strong>Parti da una istanza di A</strong> e chiediti: «può non avere nessuna istanza di B?» (min 0 o 1) e «può averne più di una?» (max 1 o N).</div>
+    </li>
+    <li class="rule-item">
+      <span class="rule-num">4</span>
+      <div><strong>Ripeti partendo da B</strong> verso A. Scrivi le due coppie, una per ramo.</div>
+    </li>
+    <li class="rule-item">
+      <span class="rule-num">5</span>
+      <div><strong>Ricava il tipo</strong> dai due max (sezione 5), poi assegna attributi e chiave a ogni entità.</div>
+    </li>
+  </ul>
+
+  <h3>Le parole spia</h3>
+  <table class="guide-table">
+    <thead><tr><th>Nel testo trovi…</th><th>Significa</th></tr></thead>
+    <tbody>
+      <tr><td><em>almeno uno, obbligatoriamente, deve, sempre</em></td><td><strong>min = 1</strong></td></tr>
+      <tr><td><em>può non avere, anche nessuno, eventualmente, a volte</em></td><td><strong>min = 0</strong></td></tr>
+      <tr><td><em>un solo, al massimo uno, uno e uno solo</em></td><td><strong>max = 1</strong></td></tr>
+      <tr><td><em>più, molti, diversi, ogni volta che</em></td><td><strong>max = N</strong></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Esempio svolto</h3>
+  <p><em>«Un negozio registra i clienti. Un cliente appena registrato può non aver ancora fatto ordini, ma può farne molti. Ogni ordine è intestato a un solo cliente.»</em></p>
+  <ul class="rule-list">
+    <li class="rule-item">
+      <span class="rule-num" style="background:var(--db-amber);">A→B</span>
+      <div>Da <b>CLIENTE</b>: può non avere ordini (min 0), può averne molti (max N) → <b>(0,N)</b>.</div>
+    </li>
+    <li class="rule-item">
+      <span class="rule-num" style="background:var(--db-green);">B→A</span>
+      <div>Da <b>ORDINE</b>: ha sempre un cliente (min 1), uno solo (max 1) → <b>(1,1)</b>.</div>
+    </li>
+  </ul>
+
+  <div class="callout warning">
+    <div class="callout-icon">⚠️</div>
+    <div class="callout-body">
+      <strong>Errori tipici nel diagramma</strong>
+      <b>1.</b> Scrivere la chiave esterna nell'entità (ID_Cliente dentro ORDINE): il collegamento è la relazione, la chiave esterna nascerà solo nel modello logico.<br>
+      <b>2.</b> Trasformare in entità un dato che è solo una proprietà, senza attributi propri né relazioni (es. il colore di un articolo).<br>
+      <b>3.</b> Scrivere le cardinalità "a intuito" invece di ragionare su una singola istanza, da entrambi i lati.<br>
+      <b>4.</b> Memorizzare dati ricavabili da altri (Età, totale dell'ordine): vedi la sezione 7.
+    </div>
+  </div>
+
+  <button class="exercise-toggle" onclick="toggleExercise('ex-pairs')">
+    <span>▶</span> <span class="toggle-arrow">›</span> Mettiti alla prova — Dal testo alle coppie
+  </button>
+  <div class="exercise-panel" id="ex-pairs">
+    <h4>⬡ Leggi la descrizione e scegli la coppia (min, max) di ciascun ramo</h4>
+    <div id="pairs-list"></div>
+  </div>
+</section>
+
+<!-- ─── S05 · IL TIPO DI RELAZIONE ─── -->
+<section id="s05">
+  <div class="section-label">Classificazione</div>
+  <span class="section-num">05</span>
+  <h2>Il tipo di relazione: 1:1, 1:N, N:M</h2>
+
+  <p>Il <strong>tipo</strong> di una relazione non si sceglie: si <strong>ricava dalle due coppie</strong>. Dipende <strong>solo dai due valori max</strong>; i valori min non entrano nella classificazione.</p>
+
+  <ul class="rule-list">
+    <li class="rule-item">
+      <span class="rule-num" style="background:var(--db-blue);">1:1</span>
+      <div><strong>Uno a Uno</strong> — entrambi i max valgono 1.<br><em>Esempio:</em> PERSONA — PASSAPORTO.</div>
+    </li>
+    <li class="rule-item">
+      <span class="rule-num" style="background:var(--db-green);">1:N</span>
+      <div><strong>Uno a Molti</strong> — un max vale 1 e l'altro N.<br><em>Esempio:</em> CLIENTE — ORDINE (un cliente fa più ordini; ogni ordine appartiene a un solo cliente).</div>
+    </li>
+    <li class="rule-item">
+      <span class="rule-num" style="background:var(--db-purple);">N:M</span>
+      <div><strong>Molti a Molti</strong> — entrambi i max valgono N.<br><em>Esempio:</em> STUDENTE — CORSO (uno studente segue più corsi; ogni corso ha più studenti).</div>
+    </li>
+  </ul>
+
+  <table class="guide-table">
+    <thead><tr><th>Relazione</th><th>Coppia lato A</th><th>Coppia lato B</th><th>I due max</th><th>Tipo</th></tr></thead>
+    <tbody>
+      <tr><td>PERSONA — PASSAPORTO</td><td>(0,1)</td><td>(1,1)</td><td>1 e 1</td><td><strong>1:1</strong></td></tr>
+      <tr><td>CLIENTE — ORDINE</td><td>(0,N)</td><td>(1,1)</td><td>N e 1</td><td><strong>1:N</strong></td></tr>
+      <tr><td>STUDENTE — CORSO</td><td>(0,N)</td><td>(0,N)</td><td>N e N</td><td><strong>N:M</strong></td></tr>
+      <tr><td>ORDINE — ARTICOLO</td><td>(1,N)</td><td>(0,N)</td><td>N e N</td><td><strong>N:M</strong></td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout warning">
+    <div class="callout-icon">⚠️</div>
+    <div class="callout-body">
+      <strong>Attenzione all'inversione</strong>
+      Il tipo si legge «quanti per ciascuno». In CLIENTE (0,N) — (1,1) ORDINE il max <b>N</b> è scritto vicino a CLIENTE (un cliente → N ordini) e il max <b>1</b> vicino a ORDINE (un ordine → 1 cliente): il tipo è <b>1:N</b>, cioè 1 cliente, N ordini.
+    </div>
+  </div>
+
+  <div class="callout tip">
+    <div class="callout-icon">💡</div>
+    <div class="callout-body">
+      <strong>Il min non cambia il tipo, ma conta</strong>
+      CLIENTE–ORDINE è 1:N sia con (0,N)–(1,1) sia con (1,N)–(1,1). Il min tornerà nel modello logico: decide se la chiave esterna è obbligatoria (<code>NOT NULL</code>) oppure può restare vuota.
+    </div>
+  </div>
+
+    <h3>La N:M va sempre ristrutturata (nel logico e nel fisico)</h3>
+  <p>Nel diagramma E-R una N:M si disegna così com'è, con un solo rombo. Ma un database relazionale <strong>non sa rappresentarla direttamente</strong>: nel modello logico e poi in quello fisico ogni N:M <strong>deve</strong> essere ristrutturata, con o senza attributi propri. Si mette in mezzo una nuova entità, che diventerà la <strong>tabella associativa</strong>, e si ottengono <strong>due relazioni 1:N</strong>. Se la N:M ha attributi propri, passano alla nuova entità.</p>
+  <p><strong>Prima</strong> — relazione N:M con un attributo proprio, come si disegna nel concettuale:</p>
+  <div class="erd-wrap"><svg class="erd" viewBox="0 0 700 206" role="img" aria-label="STUDENTE FREQUENTA CORSO"><line class="erd-l" x1="134.0" y1="96" x2="286.0" y2="96"/><line class="erd-l" x1="414.0" y1="96" x2="566.0" y2="96"/><rect class="erd-r" x="24.0" y="74" width="110.0" height="44" rx="3"/><text class="erd-n" x="79.0" y="101" text-anchor="middle">STUDENTE</text><rect class="erd-r" x="566.0" y="74" width="110.0" height="44" rx="3"/><text class="erd-n" x="621.0" y="101" text-anchor="middle">CORSO</text><polygon class="erd-d" points="350.0,60 414.0,96 350.0,132 286.0,96"/><text class="erd-rn" x="350.0" y="100" text-anchor="middle">FREQUENTA</text><text class="erd-ty" x="350.0" y="52" text-anchor="middle">N : M</text><text class="erd-p" x="142.0" y="89">(0,N)</text><text class="erd-p" x="558.0" y="89" text-anchor="end">(0,N)</text><line class="erd-l" x1="70.6" y1="74" x2="55.0" y2="50"/><circle class="erd-c filled" cx="55.0" cy="44" r="6"/><text class="erd-t key" x="55.0" y="32" text-anchor="middle">ID_Studente</text><line class="erd-l" x1="100.7" y1="74" x2="141.1" y2="50"/><circle class="erd-c" cx="141.1" cy="44" r="6"/><text class="erd-t" x="141.1" y="32" text-anchor="middle">Cognome</text><line class="erd-l" x1="609.6" y1="74" x2="588.3" y2="50"/><circle class="erd-c filled" cx="588.3" cy="44" r="6"/><text class="erd-t key" x="588.3" y="32" text-anchor="middle">ID_Corso</text><line class="erd-l" x1="634.9" y1="74" x2="660.6" y2="50"/><circle class="erd-c" cx="660.6" cy="44" r="6"/><text class="erd-t" x="660.6" y="32" text-anchor="middle">Titolo</text><line class="erd-l" x1="350.0" y1="132" x2="350.0" y2="162"/><circle class="erd-c" cx="350.0" cy="168" r="6"/><text class="erd-t" x="350.0" y="190" text-anchor="middle">Data_Iscrizione</text></svg></div>
+  <p><strong>Dopo</strong> — la ristrutturazione obbligatoria: l'entità ISCRIZIONE e due relazioni 1:N:</p>
+  <div class="erd-wrap"><svg class="erd wide" viewBox="0 0 900 152" role="img" aria-label="STUDENTE si iscrive a ISCRIZIONE, ISCRIZIONE riguarda CORSO"><rect class="erd-r" x="20.0" y="74" width="110.0" height="44" rx="3"/><text class="erd-n" x="75.0" y="101" text-anchor="middle">STUDENTE</text><line class="erd-l" x1="68.0" y1="74" x2="55.0" y2="50"/><circle class="erd-c filled" cx="55.0" cy="44" r="6"/><text class="erd-t key" x="55.0" y="32" text-anchor="middle">ID_Studente</text><line class="erd-l" x1="98.1" y1="74" x2="141.1" y2="50"/><circle class="erd-c" cx="141.1" cy="44" r="6"/><text class="erd-t" x="141.1" y="32" text-anchor="middle">Cognome</text><line class="erd-l" x1="130.0" y1="96" x2="203.2" y2="96"/><line class="erd-l" x1="319.2" y1="96" x2="392.4" y2="96"/><polygon class="erd-d" points="261.2,60 319.2,96 261.2,132 203.2,96"/><text class="erd-rn" x="261.2" y="100" text-anchor="middle">SI ISCRIVE</text><text class="erd-ty" x="261.2" y="52" text-anchor="middle">1 : N</text><text class="erd-p" x="136.0" y="89">(0,N)</text><text class="erd-p" x="386.4" y="89" text-anchor="end">(1,1)</text><rect class="erd-r" x="392.4" y="74" width="115.2" height="44" rx="3"/><text class="erd-n" x="450.0" y="101" text-anchor="middle">ISCRIZIONE</text><line class="erd-l" x1="427.7" y1="74" x2="386.2" y2="50"/><circle class="erd-c filled" cx="386.2" cy="44" r="6"/><text class="erd-t key" x="386.2" y="32" text-anchor="middle">ID_Iscrizione</text><line class="erd-l" x1="469.9" y1="74" x2="506.8" y2="50"/><circle class="erd-c" cx="506.8" cy="44" r="6"/><text class="erd-t" x="506.8" y="32" text-anchor="middle">Data_Iscrizione</text><line class="erd-l" x1="507.6" y1="96" x2="580.8" y2="96"/><line class="erd-l" x1="696.8" y1="96" x2="770.0" y2="96"/><polygon class="erd-d" points="638.8,60 696.8,96 638.8,132 580.8,96"/><text class="erd-rn" x="638.8" y="100" text-anchor="middle">RIGUARDA</text><text class="erd-ty" x="638.8" y="52" text-anchor="middle">1 : N</text><text class="erd-p" x="513.6" y="89">(1,1)</text><text class="erd-p" x="764.0" y="89" text-anchor="end">(0,N)</text><rect class="erd-r" x="770.0" y="74" width="110.0" height="44" rx="3"/><text class="erd-n" x="825.0" y="101" text-anchor="middle">CORSO</text><line class="erd-l" x1="812.8" y1="74" x2="790.0" y2="50"/><circle class="erd-c filled" cx="790.0" cy="44" r="6"/><text class="erd-t key" x="790.0" y="32" text-anchor="middle">ID_Corso</text><line class="erd-l" x1="838.1" y1="74" x2="862.3" y2="50"/><circle class="erd-c" cx="862.3" cy="44" r="6"/><text class="erd-t" x="862.3" y="32" text-anchor="middle">Titolo</text></svg><p class="erd-cap">Le coppie si leggono sempre vicino a un'entità: uno studente ha da 0 a N iscrizioni; ogni iscrizione riguarda uno studente e un corso, né più né meno.</p></div>
+  <div class="callout info">
+    <div class="callout-icon">🔎</div>
+    <div class="callout-body">
+      <strong>Due cose da notare</strong>
+      Le due relazioni nate dalla ristrutturazione hanno entrambe il lato (1,1) vicino a ISCRIZIONE: una iscrizione non esiste senza lo studente e senza il corso. E nel diagramma ISCRIZIONE ha un identificatore proprio (ID_Iscrizione); nel modello logico la tabella associativa si identifica di solito con la coppia delle due chiavi esterne, come vedrai nella parte 3. Le chiavi esterne non si scrivono mai nel diagramma.
+    </div>
+  </div>
+
+  <button class="exercise-toggle" onclick="toggleExercise('ex-tipo')">
+    <span>▶</span> <span class="toggle-arrow">›</span> Mettiti alla prova — Qual è il tipo?
+  </button>
+  <div class="exercise-panel" id="ex-tipo">
+    <h4>⬡ Dalle due coppie ricava il tipo di relazione</h4>
+    <div id="quiz-tipo"></div>
+  </div>
+</section>
+
+<!-- ─── S06 · LE TRE FACCE DEL 1:1 ─── -->
+<section id="s06">
+  <div class="section-label">Approfondimento</div>
+  <span class="section-num">06</span>
+  <h2>Le tre facce del 1:1</h2>
+
+  <p>Il tipo 1:1 è il più ingannevole: scritto così sembra una sola cosa, ma nasconde <strong>tre situazioni diverse</strong>. Il tipo non basta a distinguerle: lo fanno i valori <strong>min</strong> delle due coppie.</p>
+
+  <h3>A — Obbligatorio da entrambi i lati: (1,1) — (1,1)</h3>
+  <div class="erd-wrap"><svg class="erd" viewBox="0 0 700 152" role="img" aria-label="PERSONA POSSIEDE CODICE_FISCALE"><line class="erd-l" x1="134.0" y1="96" x2="286.0" y2="96"/><line class="erd-l" x1="414.0" y1="96" x2="526.2" y2="96"/><rect class="erd-r" x="24.0" y="74" width="110.0" height="44" rx="3"/><text class="erd-n" x="79.0" y="101" text-anchor="middle">PERSONA</text><rect class="erd-r" x="526.2" y="74" width="149.8" height="44" rx="3"/><text class="erd-n" x="601.1" y="101" text-anchor="middle">CODICE_FISCALE</text><polygon class="erd-d" points="350.0,60 414.0,96 350.0,132 286.0,96"/><text class="erd-rn" x="350.0" y="100" text-anchor="middle">POSSIEDE</text><text class="erd-ty" x="350.0" y="52" text-anchor="middle">1 : 1</text><text class="erd-p" x="142.0" y="89">(1,1)</text><text class="erd-p" x="518.2" y="89" text-anchor="end">(1,1)</text><line class="erd-l" x1="66.3" y1="74" x2="42.8" y2="50"/><circle class="erd-c filled" cx="42.8" cy="44" r="6"/><text class="erd-t key" x="42.8" y="32" text-anchor="middle">CF</text><line class="erd-l" x1="88.8" y1="74" x2="107.0" y2="50"/><circle class="erd-c" cx="107.0" cy="44" r="6"/><text class="erd-t" x="107.0" y="32" text-anchor="middle">Cognome</text><line class="erd-l" x1="538.1" y1="74" x2="421.1" y2="50"/><circle class="erd-c filled" cx="421.1" cy="44" r="6"/><text class="erd-t key" x="421.1" y="32" text-anchor="middle">Codice</text><line class="erd-l" x1="568.3" y1="74" x2="507.2" y2="50"/><circle class="erd-c" cx="507.2" cy="44" r="6"/><text class="erd-t" x="507.2" y="32" text-anchor="middle">DataRilascio</text><line class="erd-l" x1="610.5" y1="74" x2="627.8" y2="50"/><circle class="erd-c" cx="627.8" cy="44" r="6"/><text class="erd-t" x="627.8" y="32" text-anchor="middle">UfficioEmittente</text></svg></div>
+  <p>Ogni persona ha <strong>un solo</strong> codice fiscale e ogni codice fiscale appartiene a <strong>una sola</strong> persona. Se del codice fiscale interessa soltanto il valore, sarebbe semplicemente un attributo di PERSONA. Lo si modella come entità a sé quando porta <strong>informazioni proprie</strong> (data di rilascio, ufficio emittente) che non vogliamo incorporare nella scheda anagrafica.</p>
+
+  <h3>B — Facoltativo da un lato: (0,1) — (1,1)</h3>
+  <div class="erd-wrap"><svg class="erd" viewBox="0 0 700 152" role="img" aria-label="PERSONA POSSIEDE PASSAPORTO"><line class="erd-l" x1="134.0" y1="96" x2="286.0" y2="96"/><line class="erd-l" x1="414.0" y1="96" x2="560.8" y2="96"/><rect class="erd-r" x="24.0" y="74" width="110.0" height="44" rx="3"/><text class="erd-n" x="79.0" y="101" text-anchor="middle">PERSONA</text><rect class="erd-r" x="560.8" y="74" width="115.2" height="44" rx="3"/><text class="erd-n" x="618.4" y="101" text-anchor="middle">PASSAPORTO</text><polygon class="erd-d" points="350.0,60 414.0,96 350.0,132 286.0,96"/><text class="erd-rn" x="350.0" y="100" text-anchor="middle">POSSIEDE</text><text class="erd-ty" x="350.0" y="52" text-anchor="middle">1 : 1</text><text class="erd-p" x="142.0" y="89">(0,1)</text><text class="erd-p" x="552.8" y="89" text-anchor="end">(1,1)</text><line class="erd-l" x1="66.3" y1="74" x2="42.8" y2="50"/><circle class="erd-c filled" cx="42.8" cy="44" r="6"/><text class="erd-t key" x="42.8" y="32" text-anchor="middle">CF</text><line class="erd-l" x1="88.8" y1="74" x2="107.0" y2="50"/><circle class="erd-c" cx="107.0" cy="44" r="6"/><text class="erd-t" x="107.0" y="32" text-anchor="middle">Cognome</text><line class="erd-l" x1="604.5" y1="74" x2="578.8" y2="50"/><circle class="erd-c filled" cx="578.8" cy="44" r="6"/><text class="erd-t key" x="578.8" y="32" text-anchor="middle">Numero</text><line class="erd-l" x1="629.8" y1="74" x2="651.1" y2="50"/><circle class="erd-c" cx="651.1" cy="44" r="6"/><text class="erd-t" x="651.1" y="32" text-anchor="middle">Scadenza</text></svg></div>
+  <p>Una persona può <strong>non avere</strong> il passaporto, ma non ne ha mai più di uno; ogni passaporto è intestato a <strong>esattamente una</strong> persona. Stessa struttura per PERSONA — PATENTE. È la variante più frequente nella realtà: esiste un lato "dipendente" (il passaporto non esiste senza la persona) e uno "libero".</p>
+
+  <h3>C — Facoltativo da entrambi i lati: (0,1) — (0,1)</h3>
+  <div class="erd-wrap"><svg class="erd" viewBox="0 0 700 152" role="img" aria-label="DIPENDENTE UTILIZZA AUTO_AZIENDALE"><line class="erd-l" x1="139.2" y1="96" x2="286.0" y2="96"/><line class="erd-l" x1="414.0" y1="96" x2="526.2" y2="96"/><rect class="erd-r" x="24.0" y="74" width="115.2" height="44" rx="3"/><text class="erd-n" x="81.6" y="101" text-anchor="middle">DIPENDENTE</text><rect class="erd-r" x="526.2" y="74" width="149.8" height="44" rx="3"/><text class="erd-n" x="601.1" y="101" text-anchor="middle">AUTO_AZIENDALE</text><polygon class="erd-d" points="350.0,60 414.0,96 350.0,132 286.0,96"/><text class="erd-rn" x="350.0" y="100" text-anchor="middle">UTILIZZA</text><text class="erd-ty" x="350.0" y="52" text-anchor="middle">1 : 1</text><text class="erd-p" x="147.2" y="89">(0,1)</text><text class="erd-p" x="518.2" y="89" text-anchor="end">(0,1)</text><line class="erd-l" x1="69.9" y1="74" x2="48.0" y2="50"/><circle class="erd-c filled" cx="48.0" cy="44" r="6"/><text class="erd-t key" x="48.0" y="32" text-anchor="middle">Matricola</text><line class="erd-l" x1="97.6" y1="74" x2="127.2" y2="50"/><circle class="erd-c" cx="127.2" cy="44" r="6"/><text class="erd-t" x="127.2" y="32" text-anchor="middle">Cognome</text><line class="erd-l" x1="588.5" y1="74" x2="565.0" y2="50"/><circle class="erd-c filled" cx="565.0" cy="44" r="6"/><text class="erd-t key" x="565.0" y="32" text-anchor="middle">Targa</text><line class="erd-l" x1="611.4" y1="74" x2="630.4" y2="50"/><circle class="erd-c" cx="630.4" cy="44" r="6"/><text class="erd-t" x="630.4" y="32" text-anchor="middle">Modello</text></svg></div>
+  <p>Un dipendente ha <strong>al più</strong> un'auto aziendale (molti non ne hanno); un'auto è assegnata <strong>al più</strong> a un dipendente (può essere in deposito in attesa di riassegnazione).</p>
+
+  <table class="guide-table">
+    <thead><tr><th>Variante</th><th>Coppie</th><th>Esempio</th><th>Nel modello logico (parte 3)</th></tr></thead>
+    <tbody>
+      <tr><td><strong>A</strong></td><td>(1,1) — (1,1)</td><td>PERSONA — CODICE_FISCALE</td><td>Due tabelle, oppure una sola se non c'è nulla di proprio</td></tr>
+      <tr><td><strong>B</strong></td><td>(0,1) — (1,1)</td><td>PERSONA — PASSAPORTO</td><td>La chiave esterna sta nel lato (1,1), obbligatoria e unica</td></tr>
+      <tr><td><strong>C</strong></td><td>(0,1) — (0,1)</td><td>DIPENDENTE — AUTO_AZIENDALE</td><td>La chiave esterna è unica e può restare vuota</td></tr>
+    </tbody>
+  </table>
+
+  <button class="exercise-toggle" onclick="toggleExercise('ex-uno')">
+    <span>▶</span> <span class="toggle-arrow">›</span> Mettiti alla prova — Quale faccia del 1:1?
+  </button>
+  <div class="exercise-panel" id="ex-uno">
+    <h4>⬡ Leggi la situazione e riconosci la variante</h4>
+    <div id="quiz-uno"></div>
+  </div>
+</section>
+
+<!-- ─── S07 · RIDONDANZE ─── -->
+<section id="s07">
+  <div class="section-label">Qualità del diagramma</div>
+  <span class="section-num">07</span>
+  <h2>Ridondanze e dati derivati</h2>
+
+  <p>Una <strong>ridondanza</strong> nel diagramma E-R è un'informazione che può essere <strong>derivata</strong> da altre già presenti nel modello. Va identificata ed eliminata (o giustificata) durante la progettazione.</p>
+
+  <ul class="rule-list">
+    <li class="rule-item">
+      <span class="rule-num">1</span>
+      <div><strong>Attributo derivato.</strong> L'<em>Età</em> si ricava da DataNascita; il <em>TotaleOrdine</em> si ricava sommando Quantità × PrezzoUnitario di tutti gli articoli dell'ordine.</div>
+    </li>
+    <li class="rule-item">
+      <span class="rule-num">2</span>
+      <div><strong>Relazione derivata.</strong> Un legame CLIENTE — ARTICOLO («articoli acquistati») è ridondante: si ricava già passando da ORDINE.</div>
+    </li>
+  </ul>
+
+  <div class="callout warning">
+    <div class="callout-icon">⚠️</div>
+    <div class="callout-body">
+      <strong>Perché è un problema</strong>
+      Se memorizzi TotaleOrdine e poi modifichi una quantità senza aggiornare il totale, il database contiene due informazioni che si contraddicono: è un'<b>inconsistenza</b>. Un dato calcolato non può mai andare fuori sincrono.
+    </div>
+  </div>
+
+  <div class="callout tip">
+    <div class="callout-icon">💡</div>
+    <div class="callout-body">
+      <strong>Non tutto ciò che sembra ripetuto è ridondante</strong>
+      Il PrezzoUnitario applicato in un ordine <b>non</b> è ridondante rispetto al prezzo di listino: il listino cambia nel tempo, mentre il prezzo effettivamente pagato va conservato come dato storico.
+    </div>
+  </div>
+</section>
+
+<!-- ─── S08 · DIZIONARIO DEI DATI ─── -->
+<section id="s08">
+  <div class="section-label">Documentazione</div>
+  <span class="section-num">08</span>
+  <h2>Il dizionario dei dati</h2>
+
+  <p>Il diagramma mostra la <strong>struttura</strong> ma non descrive i dati. Il <strong>dizionario dei dati</strong> è la documentazione che lo accompagna: per ogni entità elenca gli attributi con significato, tipo, lunghezza, obbligatorietà e regole. È il documento da cui, nella progettazione logica, si "riempiono" le tabelle.</p>
+
+  <h3>Il diagramma completo dell'esempio</h3>
+  <p>Mettendo insieme tutto quello che hai imparato: entità con attributi e chiave, relazioni con le due coppie (min, max) e il tipo, attributi della relazione.</p>
+  <div class="erd-wrap"><svg class="erd wide" viewBox="0 0 900 206" role="img" aria-label="Diagramma E-R completo: clienti, ordini, articoli"><rect class="erd-r" x="20.0" y="74" width="110.0" height="44" rx="3"/><text class="erd-n" x="75.0" y="101" text-anchor="middle">CLIENTE</text><line class="erd-l" x1="66.8" y1="74" x2="51.5" y2="50"/><circle class="erd-c filled" cx="51.5" cy="44" r="6"/><text class="erd-t key" x="51.5" y="32" text-anchor="middle">ID_Cliente</text><line class="erd-l" x1="104.2" y1="74" x2="158.3" y2="50"/><circle class="erd-c" cx="158.3" cy="44" r="6"/><text class="erd-t" x="158.3" y="32" text-anchor="middle">RagioneSociale</text><line class="erd-l" x1="130.0" y1="96" x2="204.5" y2="96"/><line class="erd-l" x1="320.5" y1="96" x2="395.0" y2="96"/><polygon class="erd-d" points="262.5,60 320.5,96 262.5,132 204.5,96"/><text class="erd-rn" x="262.5" y="100" text-anchor="middle">EFFETTUA</text><text class="erd-ty" x="262.5" y="52" text-anchor="middle">1 : N</text><text class="erd-p" x="136.0" y="89">(0,N)</text><text class="erd-p" x="389.0" y="89" text-anchor="end">(1,1)</text><rect class="erd-r" x="395.0" y="74" width="110.0" height="44" rx="3"/><text class="erd-n" x="450.0" y="101" text-anchor="middle">ORDINE</text><line class="erd-l" x1="433.7" y1="74" x2="403.5" y2="50"/><circle class="erd-c filled" cx="403.5" cy="44" r="6"/><text class="erd-t key" x="403.5" y="32" text-anchor="middle">ID_Ordine</text><line class="erd-l" x1="465.1" y1="74" x2="493.0" y2="50"/><circle class="erd-c" cx="493.0" cy="44" r="6"/><text class="erd-t" x="493.0" y="32" text-anchor="middle">DataOrdine</text><line class="erd-l" x1="505.0" y1="96" x2="579.5" y2="96"/><line class="erd-l" x1="695.5" y1="96" x2="770.0" y2="96"/><polygon class="erd-d" points="637.5,60 695.5,96 637.5,132 579.5,96"/><text class="erd-rn" x="637.5" y="100" text-anchor="middle">COMPRENDE</text><text class="erd-ty" x="637.5" y="52" text-anchor="middle">N : M</text><text class="erd-p" x="511.0" y="89">(1,N)</text><text class="erd-p" x="764.0" y="89" text-anchor="end">(0,N)</text><line class="erd-l" x1="624.5" y1="132" x2="572.5" y2="162"/><circle class="erd-c" cx="572.5" cy="168" r="6"/><text class="erd-t" x="572.5" y="190" text-anchor="middle">Quantità</text><line class="erd-l" x1="650.5" y1="132" x2="702.5" y2="162"/><circle class="erd-c" cx="702.5" cy="168" r="6"/><text class="erd-t" x="702.5" y="190" text-anchor="middle">PrezzoUnitario</text><rect class="erd-r" x="770.0" y="74" width="110.0" height="44" rx="3"/><text class="erd-n" x="825.0" y="101" text-anchor="middle">ARTICOLO</text><line class="erd-l" x1="774.2" y1="74" x2="679.8" y2="50"/><circle class="erd-c filled" cx="679.8" cy="44" r="6"/><text class="erd-t key" x="679.8" y="32" text-anchor="middle">ID_Articolo</text><line class="erd-l" x1="809.1" y1="74" x2="779.6" y2="50"/><circle class="erd-c" cx="779.6" cy="44" r="6"/><text class="erd-t" x="779.6" y="32" text-anchor="middle">Descrizione</text><line class="erd-l" x1="838.1" y1="74" x2="862.3" y2="50"/><circle class="erd-c" cx="862.3" cy="44" r="6"/><text class="erd-t" x="862.3" y="32" text-anchor="middle">Prezzo</text></svg><p class="erd-cap">Per brevità sono mostrati solo alcuni attributi. Qui sotto, come esempio, il dizionario dell'entità CLIENTE e delle due relazioni.</p></div>
+
+  <h3>Entità CLIENTE</h3>
+  <table class="guide-table">
+    <thead><tr><th>Attributo</th><th>Descrizione</th><th>Tipo</th><th>Lungh.</th><th>Obbligatorio</th><th>Note</th></tr></thead>
+    <tbody>
+      <tr><td><strong>ID_Cliente</strong> (chiave)</td><td>Codice progressivo assegnato dal sistema</td><td>Intero</td><td>—</td><td>Sì</td><td>Univoco</td></tr>
+      <tr><td><strong>RagioneSociale</strong></td><td>Nome o ragione sociale</td><td>Testo</td><td>60</td><td>Sì</td><td></td></tr>
+      <tr><td><strong>PartitaIVA</strong></td><td>Partita IVA, se il cliente ne ha una</td><td>Testo</td><td>11</td><td>No</td><td>11 cifre esatte; i privati non la hanno</td></tr>
+      <tr><td><strong>DataRegistrazione</strong></td><td>Giorno di inserimento in anagrafica</td><td>Data</td><td>—</td><td>Sì</td><td></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Relazioni</h3>
+  <table class="guide-table">
+    <thead><tr><th>Relazione</th><th>Entità e coppie</th><th>Attributi</th><th>Regole</th></tr></thead>
+    <tbody>
+      <tr><td><strong>EFFETTUA</strong></td><td>CLIENTE (0,N) — ORDINE (1,1)</td><td>—</td><td>Un cliente può esistere senza ordini; ogni ordine ha un solo cliente</td></tr>
+      <tr><td><strong>COMPRENDE</strong></td><td>ORDINE (1,N) — ARTICOLO (0,N)</td><td>Quantità, PrezzoUnitario</td><td>Nessun ordine vuoto; il prezzo è quello applicato alla vendita</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout info">
+    <div class="callout-icon">📝</div>
+    <div class="callout-body">
+      <strong>Le regole che il disegno non mostra</strong>
+      Alcune regole aziendali non si vedono nel diagramma, ad esempio «un ordine contiene almeno un articolo» (è il min = 1 lato ORDINE, ma nessuna tabella potrà imporlo da sola). Vanno scritte nel dizionario, così chi realizza il database le conosce.
+    </div>
+  </div>
+
+  <h3>Dal concettuale al logico</h3>
+  <p>Il progetto concettuale è <strong>completo</strong> quando contiene entità con attributi e chiave, relazioni con le <strong>due coppie (min, max)</strong>, il tipo di ciascuna relazione e il dizionario. Nella parte 3 lo traduciamo in tabelle: ogni entità diventa una tabella, le relazioni 1:N una chiave esterna, le N:M una tabella associativa, e i valori min decidono se ogni chiave esterna è obbligatoria.</p>
+
+  <div class="callout info">
+    <div class="callout-icon">🔗</div>
+    <div class="callout-body">
+      <strong>Prossimo passo</strong>
+      Continua con la <a href="/database/guida-modello-logico/">Parte 3 — Modello Logico Relazionale</a>.
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ══════════════════════════════════════════════
+     FOOTER
+══════════════════════════════════════════════ -->
+<footer>
+  <strong>Formazione Digitale</strong> &middot; <a href="/">Torna alla home</a><br>
+  <a href="/database/guida-database/">← Parte 1 — Basi di Dati</a> &nbsp;&middot;&nbsp;
+  <a href="/database/guida-modello-logico/">Parte 3 — Modello Logico →</a><br>
+  Guida digitale libera e gratuita. Contenuti aggiornati al 2026.
+  <p style="margin-top:.5rem;font-size:.78rem;">
+    <a href="/privacy-policy.html">Privacy Policy</a> &nbsp;&middot;&nbsp;
+    <a href="/cookie-policy.html">Cookie Policy</a>
+  </p>
+</footer>
+
+<button class="back-to-top" id="back-to-top" aria-label="Torna su" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+/* ═══ Scroll-spy sul sommario ═══ */
+(function () {
+  var links = document.querySelectorAll('nav.toc a');
+  var secs = document.querySelectorAll('main section');
+  function spy() {
+    var cur = '';
+    secs.forEach(function (s) { if (s.getBoundingClientRect().top < 120) cur = s.id; });
+    links.forEach(function (a) { a.classList.toggle('active', a.getAttribute('href') === '#' + cur); });
+    var b = document.getElementById('back-to-top');
+    if (b) b.classList.toggle('visible', window.scrollY > 400);
+  }
+  window.addEventListener('scroll', spy, { passive: true });
+  spy();
+})();
+
+function toggleExercise(id) {
+  var panel = document.getElementById(id);
+  var btn = panel.previousElementSibling;
+  panel.classList.toggle('visible');
+  btn.classList.toggle('open');
+}
+
+/* Etichetta del max: 1 oppure N */
+function maxLabel(n) { return n > 1 ? 'N' : '1'; }
+
+/* ═══ S03 — Visualizzatore di istanze ═══ */
+var SETS = {
+  'cliente-ordine': {
+    L: 'CLIENTE', R: 'ORDINE',
+    left: ['Rossi', 'Bianchi', 'Verdi'], right: ['Ord. 101', 'Ord. 102', 'Ord. 103', 'Ord. 104'],
+    links: [[0, 0], [0, 1], [1, 2], [1, 3]],
+    txt: 'Verdi è appena registrato e non ha ordini: per questo il min vicino a CLIENTE è 0.'
+  },
+  'persona-passaporto': {
+    L: 'PERSONA', R: 'PASSAPORTO',
+    left: ['Anna', 'Bruno', 'Carla'], right: ['Pass. A1', 'Pass. B7'],
+    links: [[0, 0], [1, 1]],
+    txt: 'Carla non ha il passaporto (min 0), ma nessuno ne ha due (max 1); ogni passaporto ha un intestatario.'
+  },
+  'dipendente-auto': {
+    L: 'DIPENDENTE', R: 'AUTO',
+    left: ['Dip. 1', 'Dip. 2', 'Dip. 3'], right: ['Auto X', 'Auto Y', 'Auto Z'],
+    links: [[0, 0], [1, 1]],
+    txt: 'Dip. 3 non ha l\'auto aziendale e l\'Auto Z è in deposito: il min è 0 da entrambi i lati.'
+  },
+  'ordine-articolo': {
+    L: 'ORDINE', R: 'ARTICOLO',
+    left: ['Ord. 101', 'Ord. 102', 'Ord. 103'], right: ['Tastiera', 'Mouse', 'Monitor', 'Cavo HDMI'],
+    links: [[0, 0], [0, 1], [1, 1], [1, 2], [2, 0]],
+    txt: 'Il Cavo HDMI non è ancora stato ordinato da nessuno (min 0 lato ARTICOLO); ogni ordine ha almeno un articolo (min 1).'
+  }
+};
+
+function drawSet(key) {
+  var d = SETS[key], svg = document.getElementById('set-svg');
+  var cl = d.left.map(function () { return 0; }), cr = d.right.map(function () { return 0; });
+  d.links.forEach(function (l) { cl[l[0]]++; cr[l[1]]++; });
+  var NS = 'http://www.w3.org/2000/svg', out = '';
+  function y(i, n) { return n > 1 ? 70 + i * (230 / (n - 1)) : 185; }
+  var lx = 170, rx = 510;
+  d.links.forEach(function (l) {
+    out += '<line x1="' + lx + '" y1="' + y(l[0], d.left.length) + '" x2="' + rx + '" y2="' + y(l[1], d.right.length) + '" stroke="#1c4f8a" stroke-width="2"/>';
+  });
+  function node(x, yy, label, zero) {
+    var fill = zero ? '#fff0cc' : '#d4e6f8', st = zero ? '#7a4800' : '#1c4f8a';
+    return '<rect x="' + (x - 62) + '" y="' + (yy - 16) + '" width="124" height="32" rx="6" fill="' + fill + '" stroke="' + st + '" stroke-width="2"/>' +
+      '<text x="' + x + '" y="' + (yy + 5) + '" text-anchor="middle" font-family="Space Mono,monospace" font-size="12" fill="' + st + '">' + label + '</text>';
+  }
+  d.left.forEach(function (t, i) { out += node(lx, y(i, d.left.length), t, cl[i] === 0); });
+  d.right.forEach(function (t, i) { out += node(rx, y(i, d.right.length), t, cr[i] === 0); });
+  out += '<text x="' + lx + '" y="26" text-anchor="middle" font-family="Space Mono,monospace" font-size="13" font-weight="700" fill="#1c4f8a">' + d.L + '</text>';
+  out += '<text x="' + rx + '" y="26" text-anchor="middle" font-family="Space Mono,monospace" font-size="13" font-weight="700" fill="#1c4f8a">' + d.R + '</text>';
+  svg.innerHTML = out;
+  var pl = [Math.min.apply(null, cl), Math.max.apply(null, cl)];
+  var pr = [Math.min.apply(null, cr), Math.max.apply(null, cr)];
+  function cls() { return ''; }
+  function pairTxt(p) { return '(' + p[0] + ',' + maxLabel(p[1]) + ')'; }
+  document.getElementById('set-notes').innerHTML =
+    '<p>' + d.txt + '</p>' +
+    '<p>Vicino a <b>' + d.L + '</b>: <span class="er-pair ' + cls(pl) + '">' + pairTxt(pl) + '</span> ' +
+    'Vicino a <b>' + d.R + '</b>: <span class="er-pair ' + cls(pr) + '">' + pairTxt(pr) + '</span></p>';
+}
+document.querySelectorAll('.set-tab').forEach(function (b) {
+  b.addEventListener('click', function () {
+    document.querySelectorAll('.set-tab').forEach(function (x) { x.classList.remove('active'); });
+    b.classList.add('active');
+    drawSet(b.getAttribute('data-set'));
+  });
+});
+drawSet('cliente-ordine');
+
+/* ═══ S04 — Dal testo alle coppie ═══ */
+var PAIRS = [
+  { t: 'Una biblioteca registra i lettori e i prestiti. Un lettore può non aver mai preso un libro in prestito, ma può fare molti prestiti. Ogni prestito è fatto da un solo lettore.',
+    A: 'LETTORE', B: 'PRESTITO', pa: '0,N', pb: '1,1' },
+  { t: 'Un\'azienda assegna a ogni reparto almeno un dipendente (non esistono reparti vuoti) e un reparto ha molti dipendenti. Ogni dipendente lavora in un solo reparto.',
+    A: 'REPARTO', B: 'DIPENDENTE', pa: '1,N', pb: '1,1' },
+  { t: 'Una persona può possedere la patente oppure no, ma non più di una. Ogni patente appartiene a una e una sola persona.',
+    A: 'PERSONA', B: 'PATENTE', pa: '0,1', pb: '1,1' },
+  { t: 'Uno studente può seguire più corsi, ma anche nessuno se è appena iscritto. Un corso deve avere almeno uno studente iscritto per essere attivato.',
+    A: 'STUDENTE', B: 'CORSO', pa: '0,N', pb: '1,N' }
+];
+var OPTS = ['0,1', '1,1', '0,N', '1,N'];
+(function () {
+  var box = document.getElementById('pairs-list'), h = '';
+  function sel(id) {
+    return '<select id="' + id + '"><option value="">?</option>' +
+      OPTS.map(function (o) { return '<option value="' + o + '">(' + o + ')</option>'; }).join('') + '</select>';
+  }
+  PAIRS.forEach(function (p, i) {
+    h += '<div class="q-item"><div class="q-text">' + p.t + '</div><div class="q-row">' +
+      'Vicino a <b>' + p.A + '</b> ' + sel('pa' + i) + ' Vicino a <b>' + p.B + '</b> ' + sel('pb' + i) +
+      ' <button type="button" class="q-btn" onclick="checkPair(' + i + ')">Verifica</button></div>' +
+      '<div class="q-fb" id="pf' + i + '"></div></div>';
+  });
+  box.innerHTML = h;
+})();
+function checkPair(i) {
+  var p = PAIRS[i], a = document.getElementById('pa' + i).value, b = document.getElementById('pb' + i).value;
+  var fb = document.getElementById('pf' + i);
+  if (!a || !b) { fb.className = 'q-fb ko'; fb.textContent = 'Scegli la coppia per entrambi i rami.'; return; }
+  if (a === p.pa && b === p.pb) {
+    fb.className = 'q-fb ok';
+    fb.textContent = 'Esatto: ' + p.A + ' (' + p.pa + ') — (' + p.pb + ') ' + p.B + '.';
+  } else {
+    fb.className = 'q-fb ko';
+    fb.textContent = (a !== p.pa ? 'Rivedi il ramo di ' + p.A + ': parti da UN ' + p.A.toLowerCase() + ' e conta le istanze di ' + p.B + '. ' : '') +
+      (b !== p.pb ? 'Rivedi il ramo di ' + p.B + ': parti da UN ' + p.B.toLowerCase() + ' e conta le istanze di ' + p.A + '.' : '');
+  }
+}
+
+/* ═══ S05 — Qual è il tipo? ═══ */
+var TIPI = [
+  { n: 'CLIENTE (0,N) — (1,1) ORDINE', r: '1:N', e: 'I max sono N e 1: un cliente, molti ordini.' },
+  { n: 'STUDENTE (0,N) — (1,N) CORSO', r: 'N:M', e: 'Entrambi i max sono N: i min (0 e 1) non contano per il tipo.' },
+  { n: 'PERSONA (0,1) — (0,1) PASSAPORTO', r: '1:1', e: 'Entrambi i max sono 1.' },
+  { n: 'REPARTO (1,N) — (1,1) DIPENDENTE', r: '1:N', e: 'I max sono N e 1, anche se i min sono entrambi 1.' }
+];
+function checkTipo(i, v) {
+  var fb = document.getElementById('tf' + i), t = TIPI[i];
+  if (v === t.r) { fb.className = 'q-fb ok'; fb.textContent = 'Esatto: ' + t.r + '. ' + t.e; }
+  else { fb.className = 'q-fb ko'; fb.textContent = 'Non è ' + v + '. Guarda solo i due max. ' + t.e; }
+}
+(function () {
+  var h = '';
+  TIPI.forEach(function (t, i) {
+    h += '<div class="q-item"><div class="q-text"><b>' + t.n + '</b></div><div class="q-opts">' +
+      ['1:1', '1:N', 'N:M'].map(function (v) { return '<button type="button" onclick="checkTipo(' + i + ',\'' + v + '\')">' + v + '</button>'; }).join('') +
+      '</div><div class="q-fb" id="tf' + i + '"></div></div>';
+  });
+  document.getElementById('quiz-tipo').innerHTML = h;
+})();
+
+/* ═══ S06 — Quale faccia del 1:1? ═══ */
+var UNO = [
+  { t: 'Ogni cittadino ha esattamente una carta d\'identità e ogni carta appartiene a un solo cittadino; la carta ha numero, scadenza e comune di rilascio.', r: 'A', e: '(1,1) — (1,1): obbligatorio da entrambi i lati.' },
+  { t: 'Un socio può avere la tessera premium oppure no; ogni tessera premium è intestata a un solo socio.', r: 'B', e: '(0,1) — (1,1): la tessera non esiste senza il socio, il socio può esistere senza tessera.' },
+  { t: 'Un professore può essere coordinatore di una sola classe (ma molti non lo sono); ogni classe ha al più un coordinatore (può essere ancora da nominare).', r: 'C', e: '(0,1) — (0,1): facoltativo da entrambi i lati.' }
+];
+function checkUno(i, v) {
+  var fb = document.getElementById('uf' + i), u = UNO[i];
+  if (v === u.r) { fb.className = 'q-fb ok'; fb.textContent = 'Esatto, variante ' + u.r + ': ' + u.e; }
+  else { fb.className = 'q-fb ko'; fb.textContent = 'Non è la ' + v + '. Per ciascun lato chiediti se può esistere senza l\'altro. ' + u.e; }
+}
+(function () {
+  var h = '';
+  UNO.forEach(function (u, i) {
+    h += '<div class="q-item"><div class="q-text">' + u.t + '</div><div class="q-opts">' +
+      [['A', '(1,1) — (1,1)'], ['B', '(0,1) — (1,1)'], ['C', '(0,1) — (0,1)']].map(function (o) {
+        return '<button type="button" onclick="checkUno(' + i + ',\'' + o[0] + '\')">' + o[0] + ' · ' + o[1] + '</button>';
+      }).join('') + '</div><div class="q-fb" id="uf' + i + '"></div></div>';
+  });
+  document.getElementById('quiz-uno').innerHTML = h;
+})();
+
+</script>
+
+<script src="/scripts/ui.js" defer></script>
+</body>
+</html>
