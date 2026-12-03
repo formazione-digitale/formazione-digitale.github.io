@@ -264,14 +264,23 @@
             unifiedCatalog = result;
         }
 
+        // Colore fisso per ogni anno. Le classi sono scritte per intero: il CDN di Tailwind non riconosce i nomi costruiti a pezzi.
+        // Per una nuova edizione aggiungi una riga (prossime tinte previste: orange e cyan); senza riga si usa il grigio.
+        const YEAR_COLORS = {
+        '2022': { link: 'bg-sky-50 hover:bg-sky-100 text-sky-700 dark:bg-sky-950/70 dark:hover:bg-sky-900/70 dark:text-sky-300 border-sky-200 dark:border-sky-800', badge: 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300 border-sky-200 dark:border-sky-800', btn: 'bg-sky-600 hover:bg-sky-500 shadow-sky-600/20', borderHover: 'hover:border-sky-500/50', table: 'bg-sky-500/15 text-sky-600 dark:text-sky-400 border-sky-500/30' },
+        '2023': { link: 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 dark:bg-indigo-950/70 dark:hover:bg-indigo-900/70 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800', badge: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800', btn: 'bg-indigo-600 hover:bg-indigo-500 shadow-indigo-600/20', borderHover: 'hover:border-indigo-500/50', table: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border-indigo-500/30' },
+        '2024': { link: 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:hover:bg-emerald-900/70 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800', badge: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800', btn: 'bg-emerald-600 hover:bg-emerald-500 shadow-emerald-600/20', borderHover: 'hover:border-emerald-500/50', table: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30' },
+        '2025': { link: 'bg-purple-50 hover:bg-purple-100 text-purple-700 dark:bg-purple-950/70 dark:hover:bg-purple-900/70 dark:text-purple-300 border-purple-200 dark:border-purple-800', badge: 'bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300 border-purple-200 dark:border-purple-800', btn: 'bg-purple-600 hover:bg-purple-500 shadow-purple-600/20', borderHover: 'hover:border-purple-500/50', table: 'bg-purple-500/15 text-purple-600 dark:text-purple-400 border-purple-500/30' },
+        default: { link: 'bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700', badge: 'bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700', btn: 'bg-slate-600 hover:bg-slate-500 shadow-slate-600/20', borderHover: 'hover:border-slate-500/50', table: 'bg-slate-500/15 text-slate-600 dark:text-slate-400 border-slate-500/30' }
+        };
+        const yearColor = (year) => YEAR_COLORS[year] || YEAR_COLORS.default;
+
         function populateHeaderAndFilters() {
             const editions = getEditionsList();
             const headerLinks = document.getElementById('header-quick-links');
             if (headerLinks) {
                 const linksHtml = editions.map(ed => {
-                    const cls = ed.accent === 'emerald'
-                        ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:hover:bg-emerald-900/70 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
-                        : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 dark:bg-indigo-950/70 dark:hover:bg-indigo-900/70 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800';
+                    const cls = yearColor(ed.year).link;
                     return `<a href="${AlgoEngine.escapeHtml(ed.file)}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${cls}"><span>Olinfo ${AlgoEngine.escapeHtml(ed.year)}</span></a>`;
                 }).join('');
                 headerLinks.insertAdjacentHTML('afterbegin', linksHtml);
@@ -316,15 +325,10 @@
                 const items = unifiedCatalog.filter(q => q.year === ed.year);
                 const sec1 = items.filter(q => q.section === 'Sezione 1').length;
                 const sec2 = items.filter(q => q.section === 'Sezione 2').length;
-                const isEmerald = ed.accent === 'emerald';
-
-                const badgeClass = isEmerald
-                    ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
-                    : 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800';
-                const btnClass = isEmerald
-                    ? 'bg-emerald-600 hover:bg-emerald-500 shadow-emerald-600/20'
-                    : 'bg-indigo-600 hover:bg-indigo-500 shadow-indigo-600/20';
-                const borderHover = isEmerald ? 'hover:border-emerald-500/50' : 'hover:border-indigo-500/50';
+                const yc = yearColor(ed.year);
+                const badgeClass = yc.badge;
+                const btnClass = yc.btn;
+                const borderHover = yc.borderHover;
 
                 return `
                 <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 ${borderHover} rounded-2xl p-6 shadow-sm flex flex-col justify-between space-y-5 transition-all">
@@ -442,9 +446,7 @@
             }
 
             tbody.innerHTML = filtered.map(q => {
-                const yearBadge = q.year === '2024'
-                    ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
-                    : 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border-indigo-500/30';
+                const yearBadge = yearColor(q.year).table;
                 const deepLink = `${AlgoEngine.escapeHtml(q.file)}#q-${encodeURIComponent(q.id)}`;
 
                 return `
