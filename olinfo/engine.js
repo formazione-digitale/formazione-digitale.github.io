@@ -58,6 +58,26 @@ window.AlgoEngine = (function () {
             .replace(/'/g, "&#39;");
     }
 
+    // Presenta la riga "• Opzioni: a | b | c" come elenco puntato (una opzione per riga).
+    // Lavora solo sul rendering: i dati dei quesiti (e il localStorage) non vengono toccati.
+    function formatOptionsAsList(html) {
+        const marker = "• <strong>Opzioni:</strong> ";
+        const start = html.indexOf(marker);
+        if (start === -1) return html;
+        const bodyStart = start + marker.length;
+        // La riga delle opzioni finisce al primo blocco successivo (figura, codice) o a fine testo
+        const next = /<(div|svg|pre)[\s>]/.exec(html.slice(bodyStart));
+        const end = next ? bodyStart + next.index : html.length;
+        const items = html.slice(bodyStart, end).split(" | ").map((t) => t.trim()).filter(Boolean);
+        if (items.length < 2) return html;
+        const head = html.slice(0, start).replace(/<br>\s*$/, "");
+        const lis = items.map((t) => `<li>${t}</li>`).join("");
+        return head
+            + `<div class="mt-2 font-bold text-slate-900 dark:text-white">Opzioni:</div>`
+            + `<ul class="list-disc pl-6 space-y-1 marker:text-slate-400">${lis}</ul>`
+            + html.slice(end);
+    }
+
     function stripHtml(html) {
         const tmp = document.createElement("div");
         tmp.innerHTML = String(html ?? "");
@@ -313,6 +333,8 @@ window.AlgoEngine = (function () {
     // RENDER SCHEDE ANALITICHE & TABELLA RIASSUNTIVA
     // ----------------------------------------------------------------------
     function toggleCard(id) {
+        // In Modalità Allenamento le soluzioni restano chiuse
+        if (isQuizMode) return;
         if (expandedSet.has(id)) {
             expandedSet.delete(id);
         } else {
@@ -353,7 +375,8 @@ window.AlgoEngine = (function () {
 
         container.innerHTML = filteredQuestions.map((q) => {
             const realIndex = questions.findIndex((item) => item.id === q.id);
-            const isOpen = expandedSet.has(q.id);
+            // In Modalità Allenamento la soluzione non può essere aperta
+            const isOpen = !isQuizMode && expandedSet.has(q.id);
             const stepsHtml = (q.steps || []).map((st) => `<li>${st}</li>`).join("");
 
             return `
@@ -378,13 +401,17 @@ window.AlgoEngine = (function () {
                     <h3 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mb-1.5">${escapeHtml(q.title)}</h3>
                     ${q.techName ? `<div class="text-xs font-semibold ${isIndigo ? "text-indigo-600 dark:text-indigo-400" : "text-emerald-600 dark:text-emerald-400"} mb-3"><i class="fa-solid fa-microchip mr-1"></i>${escapeHtml(q.techName)}</div>` : ""}
 
-                    <div class="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed space-y-2">${q.fullText || escapeHtml(q.problem)}</div>
+                    <div class="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed space-y-2">${q.fullText ? formatOptionsAsList(q.fullText) : escapeHtml(q.problem)}</div>
 
                     <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
-                        <button type="button" onclick="AlgoEngine.toggleCard('${escapeHtml(q.id)}')" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold ${btnAccent} text-white shadow-sm transition-all">
+                        ${isQuizMode
+                            ? `<span title="Disattiva la Modalità Allenamento per vedere le soluzioni" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/40 cursor-not-allowed select-none">
+                                <i class="fa-solid fa-lock"></i><span>Soluzione nascosta (Allenamento attivo)</span>
+                            </span>`
+                            : `<button type="button" onclick="AlgoEngine.toggleCard('${escapeHtml(q.id)}')" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold ${btnAccent} text-white shadow-sm transition-all">
                             <i class="fa-solid ${isOpen ? "fa-eye-slash" : "fa-lightbulb"}"></i>
                             <span>${isOpen ? "Nascondi Analisi & Soluzione" : "Mostra Analisi & Soluzione"}</span>
-                        </button>
+                        </button>`}
                         ${q.descName ? `<span class="text-xs text-slate-400 italic">${escapeHtml(q.descName)}</span>` : ""}
                     </div>
 
