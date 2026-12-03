@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Olimpiadi & Logica 2022 — Dashboard Risolutiva</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+
+    <script>
+        (function() {
+            const saved = localStorage.getItem('algosolver_theme') || localStorage.getItem('algosolver_theme_2022');
+            document.documentElement.classList.toggle('light', saved === 'light');
+            document.documentElement.classList.toggle('dark', saved !== 'light');
+        })();
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: { 850: '#151e2e', 950: '#0a0f1a' }
+                    }
+                }
+            }
+        };
+    </script>
+    <script src="engine.js"></script>
+    <script src="questions-2022.js"></script>
+	<script src="svg-2022.js"></script>
+	
+    <!-- Configurazione MathJax: deve precedere il caricamento della libreria. Senza di essa le formule $...$ restano testo grezzo. Identica a olinfo-2024.html -->
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] },
+            chtml: { displayAlign: 'left', scale: 1 }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 selection:bg-indigo-500 selection:text-white">
+
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <input type="file" id="json-import-input" accept=".json" class="hidden" onchange="AlgoEngine.handleImportJSON(event)">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/85 dark:bg-slate-900/85 glass-card">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <a href="index.html" title="Torna al Portale Generale" class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/25">
+                    <i class="fa-solid fa-brain text-lg"></i>
+                </a>
+                <div>
+                    <h1 class="font-bold text-base sm:text-lg tracking-tight leading-tight flex flex-wrap items-center gap-2">
+                        <a href="index.html" class="hover:text-indigo-500 transition-colors">AlgoSolver Hub</a>
+                        <a href="index.html" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors">
+                            <i class="fa-solid fa-compass text-[10px]"></i>
+                            <span>Portale</span>
+                        </a>
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+                            Edizione 2022
+                        </span>
+                        <a href="olinfo-2023.html" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-50 hover:bg-sky-100 text-sky-700 dark:bg-sky-950/70 dark:hover:bg-sky-900/70 dark:text-sky-300 border border-sky-200 dark:border-sky-800 transition-colors">
+                            <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                            <span>Edizione 2023</span>
+                        </a>
+                        <a href="olinfo-2024.html" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:hover:bg-emerald-900/70 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 transition-colors">
+                            <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                            <span>Edizione 2024</span>
+                        </a>
+                        <a href="olinfo-2025.html" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 dark:bg-indigo-950/70 dark:hover:bg-indigo-900/70 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 transition-colors">
+                            <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                            <span>Edizione 2025</span>
+                        </a>
+                    </h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">Archivio Dinamico & Analisi Algoritmica (OIS / Fibonacci 2022)</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button type="button" id="training-mode-btn" onclick="AlgoEngine.toggleTrainingMode()" title="Oscura le risposte per esercitarti" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-all cursor-pointer">
+                    <i class="fa-solid fa-graduation-cap text-amber-500"></i>
+                    <span class="hidden sm:inline">Allenamento</span>
+                </button>
+
+                <button onclick="AlgoEngine.openAddModal()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-600/20 transition-all active:scale-95">
+                    <i class="fa-solid fa-plus"></i>
+                    <span class="hidden md:inline">Nuovo Quesito</span>
+                </button>
+
+                <div class="relative inline-block text-left" id="export-menu-wrapper">
+                    <button onclick="AlgoEngine.toggleExportMenu()" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-all">
+                        <i class="fa-solid fa-file-export text-indigo-500"></i>
+                        <span class="hidden sm:inline">Gestione Dati</span>
+                        <i class="fa-solid fa-chevron-down text-[10px] opacity-70"></i>
+                    </button>
+                    <div id="export-dropdown" class="hidden absolute right-0 mt-2 w-56 rounded-2xl shadow-xl bg-white dark:bg-slate-850 border border-slate-200 dark:border-slate-700 py-1.5 z-50">
+                        <button onclick="AlgoEngine.exportCSV()" class="w-full text-left px-4 py-2.5 text-sm hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-3 transition-colors">
+                            <i class="fa-solid fa-table text-emerald-500 w-4"></i>
+                            <div>
+                                <div class="font-medium">Esporta CSV (2022)</div>
+                                <div class="text-[11px] text-slate-400">Pronto per Google Fogli / Excel</div>
+                            </div>
+                        </button>
+                        <button onclick="AlgoEngine.exportJSON()" class="w-full text-left px-4 py-2.5 text-sm hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-3 transition-colors">
+                            <i class="fa-solid fa-download text-amber-500 w-4"></i>
+                            <div>
+                                <div class="font-medium">Esporta JSON (2022)</div>
+                                <div class="text-[11px] text-slate-400">Backup completo database</div>
+                            </div>
+                        </button>
+                        <button onclick="AlgoEngine.triggerImportJSON()" class="w-full text-left px-4 py-2.5 text-sm hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-3 transition-colors">
+                            <i class="fa-solid fa-upload text-indigo-500 w-4"></i>
+                            <div>
+                                <div class="font-medium">Importa JSON</div>
+                                <div class="text-[11px] text-slate-400">Carica archivio salvato</div>
+                            </div>
+                        </button>
+                        <div class="my-1 border-t border-slate-200 dark:border-slate-700"></div>
+                        <button onclick="AlgoEngine.copySummaryToClipboard()" class="w-full text-left px-4 py-2.5 text-sm hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-3 transition-colors">
+                            <i class="fa-regular fa-copy text-sky-500 w-4"></i>
+                            <div>
+                                <div class="font-medium">Copia Tabella Risposte</div>
+                                <div class="text-[11px] text-slate-400">Negli appunti (formato testo)</div>
+                            </div>
+                        </button>
+                        <button onclick="AlgoEngine.resetDatabase()" class="w-full text-left px-4 py-2.5 text-sm hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center gap-3 transition-colors">
+                            <i class="fa-solid fa-rotate-left w-4"></i>
+                            <div>
+                                <div class="font-medium">Ripristina Iniziali (20)</div>
+                                <div class="text-[11px] opacity-75">Resetta modifiche locali 2022</div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="button" id="theme-toggle-btn" onclick="AlgoEngine.toggleTheme()" title="Cambia tema Chiaro/Scuro" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-400 border border-slate-200 dark:border-slate-700 transition-all cursor-pointer">
+                    <i id="theme-icon" class="fa-solid fa-sun"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+        <!-- Top KPI Stats -->
+        <section class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xl shrink-0">
+                    <i class="fa-solid fa-layer-group"></i>
+                </div>
+                <div>
+                    <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Totale Quesiti 2022</div>
+                    <div id="stat-total" class="text-2xl font-extrabold tracking-tight">20</div>
+                </div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl shrink-0">
+                    <i class="fa-solid fa-diagram-project"></i>
+                </div>
+                <div>
+                    <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Sezione 1: Logico-Mat.</div>
+                    <div id="stat-sec1" class="text-2xl font-extrabold tracking-tight">6</div>
+                </div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-violet-500/10 text-violet-600 dark:text-violet-400 flex items-center justify-center text-xl shrink-0">
+                    <i class="fa-solid fa-terminal"></i>
+                </div>
+                <div>
+                    <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Sezione 2: Programmazione</div>
+                    <div id="stat-sec2" class="text-2xl font-extrabold tracking-tight">6</div>
+                </div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center text-xl shrink-0">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                </div>
+                <div>
+                    <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Sezione 3: Algoritmico (aperte)</div>
+                    <div id="stat-sec3" class="text-2xl font-extrabold tracking-tight">8</div>
+                </div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xl shrink-0">
+                    <i class="fa-solid fa-tags"></i>
+                </div>
+                <div>
+                    <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Aree Tematiche</div>
+                    <div id="stat-topics" class="text-2xl font-extrabold tracking-tight">9</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- View Switcher Tabs -->
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-3">
+            <div class="flex flex-wrap gap-2" role="tablist">
+                <button onclick="AlgoEngine.switchMainTab('cards')" id="tab-btn-cards" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white shadow-sm transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-rectangle-list"></i> Schede Analitiche
+                </button>
+                <button onclick="AlgoEngine.switchMainTab('summary')" id="tab-btn-summary" class="px-4 py-2 rounded-xl text-sm font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-table-list"></i> Tabella Riassuntiva Rapida
+                </button>
+            </div>
+
+            <div id="bulk-actions" class="flex items-center gap-2">
+                <button onclick="AlgoEngine.toggleAllCards(true)" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-200/70 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors">
+                    <i class="fa-solid fa-angles-down mr-1"></i> Espandi Tutte
+                </button>
+                <button onclick="AlgoEngine.toggleAllCards(false)" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-200/70 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors">
+                    <i class="fa-solid fa-angles-up mr-1"></i> Comprimi Tutte
+                </button>
+            </div>
+        </div>
+
+        <!-- TAB 1: CARDS & FILTERS -->
+        <div id="view-cards" class="space-y-6">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                    <div class="md:col-span-6 relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                        <input type="text" id="search-input" oninput="AlgoEngine.applyFilters()" placeholder="Cerca per titolo, algoritmo (es. Fibonacci, Grafi, Tabelle, Stallo), testo..." class="w-full pl-10 pr-4 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all">
+                    </div>
+                    <div class="md:col-span-3">
+                        <select id="section-filter" onchange="AlgoEngine.applyFilters()" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="ALL">Tutte le Sezioni</option>
+                            <option value="Sezione 1">Sezione 1: Logico-Matematici</option>
+                            <option value="Sezione 2">Sezione 2: Programmazione</option>
+                            <option value="Sezione 3">Sezione 3: Algoritmico (aperte)</option>
+                        </select>
+                    </div>
+                    <div class="md:col-span-3">
+                        <select id="category-filter" onchange="AlgoEngine.applyFilters()" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="ALL">Tutte le Categorie</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="category-pills" class="flex flex-wrap gap-1.5 pt-1"></div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 px-1">
+                <span id="results-count">Visualizzati 20 su 20 quesiti</span>
+                <span>Ogni scheda include il testo integrale, i diagrammi vettoriali ricostruiti e la soluzione passo-passo</span>
+            </div>
+
+            <div id="questions-container" class="space-y-4"></div>
+        </div>
+
+        <!-- TAB 2: QUICK SUMMARY TABLE -->
+        <div id="view-summary" class="hidden">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+                <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold">Matrice Riassuntiva delle Soluzioni — Edizione 2022</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Panoramica immediata di classificazioni, tecniche chiave e risposte esatte</p>
+                    </div>
+                    <button onclick="AlgoEngine.exportCSV()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition-colors flex items-center gap-2">
+                        <i class="fa-solid fa-file-csv"></i> Scarica per Google Fogli
+                    </button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-slate-100/80 dark:bg-slate-850 text-slate-600 dark:text-slate-300 text-xs uppercase tracking-wider border-b border-slate-200 dark:border-slate-800">
+                                <th class="py-3.5 px-4 font-bold">ID</th>
+                                <th class="py-3.5 px-4 font-bold">Quesito</th>
+                                <th class="py-3.5 px-4 font-bold">Classificazione</th>
+                                <th class="py-3.5 px-4 font-bold">Tecnica Chiave</th>
+                                <th class="py-3.5 px-4 font-bold text-right">Risposta Esatta</th>
+                            </tr>
+                        </thead>
+                        <tbody id="summary-table-body" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal: Add / Edit Question -->
+    <div id="question-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <h3 id="modal-title" class="font-bold text-lg flex items-center gap-2">
+                    <i class="fa-solid fa-circle-plus text-indigo-500"></i> Aggiungi Nuovo Quesito (2022)
+                </h3>
+                <button onclick="AlgoEngine.closeAddModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form id="question-form" onsubmit="AlgoEngine.saveQuestionForm(event)" class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+                <input type="hidden" id="form-edit-index" value="-1">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Codice / ID *</label>
+                        <input type="text" id="form-id" required placeholder="es. 11.1" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold mb-1">Titolo Quesito *</label>
+                        <input type="text" id="form-title" required placeholder="es. Cammini su Griglia Pesata" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Sezione *</label>
+                        <select id="form-section" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                            <option value="Sezione 1: Logico-Matematico">Sezione 1: Logico-Matematico</option>
+                            <option value="Sezione 2: Programmazione">Sezione 2: Programmazione</option>
+                            <option value="Sezione 3: Algoritmico (risposta aperta)">Sezione 3: Algoritmico (risposta aperta)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Categoria / Classificazione *</label>
+                        <input type="text" id="form-category" required placeholder="es. Teoria dei Grafi" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Sintesi del Testo / Problema *</label>
+                    <textarea id="form-problem" rows="2" required class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">1. Classificazione & Modellazione Matematica *</label>
+                    <textarea id="form-classification" rows="2" required class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">2. Logiche Risolutive Generali *</label>
+                    <textarea id="form-logic" rows="3" required class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">3. Logica per la Specifica Soluzione (una riga per passo) *</label>
+                    <textarea id="form-solution-steps" rows="4" required class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Risposta Esatta Finale *</label>
+                    <input type="text" id="form-answer" required class="w-full px-3 py-2 rounded-xl text-sm font-bold text-emerald-600 dark:text-emerald-400 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                </div>
+                <div class="pt-3 flex items-center justify-end gap-3 border-t border-slate-200 dark:border-slate-800">
+                    <button type="button" onclick="AlgoEngine.closeAddModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700">Annulla</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-md">Salva Quesito</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        window.addEventListener('DOMContentLoaded', () => {
+            const ed2022 = window.ALGOSOLVER_EDITIONS?.["2022"] || {};
+            AlgoEngine.init({
+                year: '2022',
+                storageKey: ed2022.storageKey || 'algosolver_questions_2022_v1',
+                accent: 'indigo',
+                initialQuestions: ed2022.questions || []
+            });
+        });
+    </script>
+</body>
+</html>

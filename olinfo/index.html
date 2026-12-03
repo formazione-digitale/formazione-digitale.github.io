@@ -216,6 +216,7 @@
 
     <!-- Single Source of Truth: Engine + Edition Data Files -->
     <script src="engine.js"></script>
+    <script src="questions-2022.js"></script>
     <script src="questions-2023.js"></script>
     <script src="questions-2024.js"></script>
     <script src="questions-2025.js"></script>
@@ -251,7 +252,7 @@
                         file: ed.file,
                         id: q.id,
                         title: q.title,
-                        section: q.section.startsWith('Sezione 1') ? 'Sezione 1' : 'Sezione 2', // Sezione 2 e 3 (2023) contate insieme come Coding
+                        section: q.section.startsWith('Sezione 1') ? 'Sezione 1' : 'Sezione 2', // Sezione 2 e 3 (2022 e 2023) contate insieme come Coding
                         category: q.category,
                         techName: q.techName || q.category,
                         descName: q.descName || AlgoEngine.stripHtml(q.problem),

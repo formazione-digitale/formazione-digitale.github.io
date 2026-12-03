@@ -234,7 +234,7 @@ window.AlgoEngine = (function () {
         const total = questions.length;
         const sec1 = questions.filter((q) => (q.section || "").includes("1")).length;
         const sec2 = questions.filter((q) => (q.section || "").includes("2")).length;
-        const sec3 = questions.filter((q) => (q.section || "").includes("3")).length; // solo edizioni con la Sezione 3 (2023)
+        const sec3 = questions.filter((q) => (q.section || "").includes("3")).length; // solo edizioni con la Sezione 3 (2022 e 2023)
         const topics = new Set(questions.map((q) => q.category).filter(Boolean)).size;
 
         const elTotal = document.getElementById("stat-total");
