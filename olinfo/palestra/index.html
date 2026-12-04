@@ -31,20 +31,17 @@ const AREE = ['Grafi', 'Ricerca', 'Numeri', 'Greedy', 'Tabelle', 'Ricorsione', '
 function disegnaIndice() {
   const dati = window.PALESTRA_LEGAMI || {}, esc = Palestra.esc;
   const voci = Object.keys(dati).map(k => dati[k]).filter(d => d.file && d.titolo);
-  let h = '';
-  AREE.concat([...new Set(voci.map(v => v.area))].filter(a => AREE.indexOf(a) < 0)).forEach(area => {
-    const lista = voci.filter(v => v.area === area);
-    if (!lista.length) return;
-    h += `<h2>${esc(area)}</h2><div class="griglia">`;
-    lista.forEach(v => {
-      const chip = (v.quesiti || []).map(q => `<span class="chip">${esc(q.q)}</span>`).join('');
-      h += `<div class="scheda"><h3>${esc(v.titolo)}</h3><p>${esc(v.descr || '')}</p>` +
-           (chip ? `<div><span class="chip" style="border:none;padding-left:0">Quesiti:</span>${chip}</div>` : '') +
-           `<a class="apri" href="${esc(v.file)}">Apri</a></div>`;
-    });
-    h += '</div>';
+  // ordine: prima per area (nell'ordine di AREE), poi per titolo
+  const pos = a => { const i = AREE.indexOf(a); return i < 0 ? 99 : i; };
+  voci.sort((x, y) => pos(x.area) - pos(y.area) || x.titolo.localeCompare(y.titolo, 'it'));
+  let h = '<div class="griglia">';
+  voci.forEach(v => {
+    const chip = (v.quesiti || []).map(q => `<span class="chip">${esc(q.q)}</span>`).join('');
+    h += `<div class="scheda"><span class="area">${esc(v.area || '')}</span><h3>${esc(v.titolo)}</h3><p>${esc(v.descr || '')}</p>` +
+         (chip ? `<div><span class="chip" style="border:none;padding-left:0">Quesiti:</span>${chip}</div>` : '') +
+         `<a class="apri" href="${esc(v.file)}">Apri</a></div>`;
   });
-  document.getElementById('catalogo').innerHTML = h || '<p class="sub">Nessuna pagina disponibile.</p>';
+  document.getElementById('catalogo').innerHTML = voci.length ? h + '</div>' : '<p class="sub">Nessuna pagina disponibile.</p>';
 }
 disegnaIndice();
 Palestra.init();

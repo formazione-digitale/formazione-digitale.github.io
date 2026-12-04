@@ -8,8 +8,6 @@
 <style>
   #msg.take { background:var(--ok-bg); border-color:var(--ok); }
   #msg.skip { background:var(--no-bg); border-color:var(--no); }
-  button.si { border-color:var(--ok); color:var(--ok); }
-  button.no { border-color:var(--no); color:var(--no); }
   label.chk { display:inline-flex; gap:6px; align-items:center; cursor:pointer; }
   #gruppi { margin:10px 0; color:var(--muted); }
   #gruppi b { color:var(--ink); }
@@ -140,7 +138,7 @@ function carica(pesi) {
 }
 function azzera() {
   fermaAuto(); passo = 0; decisioni = []; errori = 0; errId = null; msgTxt = ''; msgCls = '';
-  sel = (modo === 'prova' && mostra) ? prossimo() : null;
+  sel = null;   // nessuna preselezione: è lo studente a scegliere la strada da esaminare
   disegna();
 }
 function pesiCasuali() { return BASE.map(() => 1 + Math.floor(Math.random() * 20)); }
@@ -189,7 +187,6 @@ function percorso(a, b, preseIds) {
 }
 // Prossima strada da esaminare (la più economica non ancora decisa)
 function nonEsaminate() { const fatte = new Set(decisioni.map(d => d.id)); return ordine.filter(e => !fatte.has(e.id)); }
-function prossimo() { const r = nonEsaminate(); return r.length ? r[0].id : null; }
 
 // ---------- Disegno ----------
 // Geometria di una strada: tracciato SVG e punto dove mettere l'etichetta
@@ -248,7 +245,13 @@ function disegna() {
     }
   } else {
     msg.className = msgCls;
-    msg.textContent = msgTxt || 'Scegli una strada (cliccala sul grafo), poi decidi: la prendi o la scarti? Si parte sempre dalla più economica.';
+    let extra = '';
+    // Con la soluzione mostrata: se più strade hanno lo stesso costo minimo lo si dice, ma senza sceglierne una
+    if (mostra && s.prese < N - 1) {
+      const r = nonEsaminate(); const min = r.length ? r[0].w : 0, n = r.filter(e => e.w === min).length;
+      if (n > 1) extra = ` Le ${n} strade di costo ${min} sono alla pari: scegli tu da quale iniziare. Se ne prendi una, altre potrebbero chiudere un giro e andranno scartate.`;
+    }
+    msg.textContent = (msgTxt || 'Scegli una strada (cliccala sul grafo o nell\'elenco), poi decidi: la prendi o la scarti? Si parte sempre dalla più economica.') + extra;
   }
 
   // gruppi
@@ -312,7 +315,7 @@ function decidi(esito) {
   if (s2.prese === N - 1) {
     msgTxt += ` Hai collegato tutte le città con ${s2.prese} strade. Costo totale ${s2.totale}. Errori commessi: ${errori}.`;
     sel = null;
-  } else sel = mostra ? prossimo() : null;
+  } else sel = null;   // nessuna preselezione
   disegna();
 }
 function seleziona(id) {
@@ -347,7 +350,7 @@ $('iniziale').onclick = () => carica(null);
 $('prendo').onclick = () => decidi('take');
 $('scarto').onclick = () => decidi('skip');
 $('reset-p').onclick = azzera;
-$('mostra').onchange = e => { mostra = e.target.checked; sel = mostra ? prossimo() : null; disegna(); };
+$('mostra').onchange = e => { mostra = e.target.checked; disegna(); };
 document.addEventListener('click', ev => {
   const el = ev.target.closest && ev.target.closest('[data-id]');
   if (el) seleziona(Number(el.getAttribute('data-id')));

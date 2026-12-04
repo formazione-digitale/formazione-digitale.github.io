@@ -6,13 +6,18 @@
 <title>Ricerca binaria – Palestra AlgoSolver</title>
 <link rel="stylesheet" href="palestra.css">
 <style>
-  .seg { display:inline-flex; gap:0; }
-  .seg button { border-radius:0; margin-left:-1px; padding:8px 14px; }
-  .seg button:first-child { border-radius:8px 0 0 8px; margin-left:0; }
-  .seg button:last-child { border-radius:0 8px 8px 0; }
   .etic { color:var(--muted); }
-  #k-val { font-weight:700; min-width:5.5em; }
-  input[type=range] { flex:1; min-width:160px; accent-color:var(--accent); }
+  input[type=range] { width:100%; accent-color:var(--accent); margin:6px 0; }
+  .domanda { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:14px 0 4px; font-size:1.2rem; font-weight:600; }
+  #k-num { width:5em; text-align:center; font:inherit; font-size:1.25rem; font-weight:700; padding:7px 6px; border-radius:10px;
+           border:2px solid var(--btn-line); background:var(--card); color:var(--ink); }
+  #k-num:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  #k-meno, #k-piu { width:44px; padding:7px 0; justify-content:center; font-size:1.3rem; }
+  #chiedi { font-size:1.1rem; padding:10px 28px; }
+  #risposta { margin:10px 0 0; }
+  .risp { display:flex; align-items:center; gap:14px; padding:12px 16px; border-radius:10px; border:2px solid var(--accent); background:var(--accent-soft); }
+  .risp .grande { font-size:2rem; font-weight:800; }
+  .risp.si .grande { color:var(--ok); } .risp.no .grande { color:var(--accent); }
   #passi { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:8px; margin-top:8px; }
   .p { border:1px solid var(--line); border-radius:8px; padding:8px 10px; background:var(--card); }
   .p .t { font-weight:600; }
@@ -36,7 +41,7 @@
   <div class="intro">
     <strong>Il problema</strong>
     <p style="margin:6px 0 0">Un numero è nascosto tra 1 e N. Puoi fare solo domande del tipo <b>«il numero è ≤ k?»</b> e ricevi sì o no. Qual è il numero minimo di domande che garantisce di trovarlo, <em>anche se sei sfortunato</em>?</p>
-    <p style="margin:8px 0 0">È lo stesso schema di «trova l'interruttore rotto tra 512»: ogni misura ti dice se il guasto è in un gruppo o no.</p>
+    <p style="margin:8px 0 0">È lo stesso schema di «trova l'interruttore rotto tra tante porte» (WallMars): ogni misura ti dice se il guasto è in un gruppo o no.</p>
   </div>
 
   <div class="barra">
@@ -62,13 +67,29 @@
     <span class="stato" id="stato-g"></span>
   </div>
 
-  <div class="barra nascosto" id="ctl-prova">
-    <span id="k-val"></span>
+  <div class="nascosto" id="ctl-prova">
+    <div class="intro" style="margin-top:14px">
+      <strong>Come si gioca</strong>
+      <ol>
+        <li>Il computer ha pensato un numero tra 1 e <b><span id="n-testo"></span></b>. Tu non lo vedi.</li>
+        <li>Completa la domanda «Il numero è ≤ k?» scegliendo k (con − e +, con il cursore o cliccando sulla barra), poi premi <b>Chiedi</b>.</li>
+        <li>Il computer risponde <b>Sì</b> o <b>No</b> e la barra colorata si restringe. Quando resta un solo numero lo hai trovato: cerca di usare meno domande possibili.</li>
+      </ol>
+    </div>
+    <div class="domanda">
+      <span>Il numero è ≤</span>
+      <button id="k-meno" aria-label="Diminuisci k">−</button>
+      <input type="number" id="k-num" inputmode="numeric" aria-label="Valore di k">
+      <button id="k-piu" aria-label="Aumenta k">+</button>
+      <span>?</span>
+      <button id="chiedi" class="primary">Chiedi</button>
+    </div>
     <input type="range" id="k-slider" aria-label="Valore di k">
-    <button id="meta">A metà</button>
-    <button id="chiedi" class="primary">Chiedi</button>
-    <button id="reset-p">Ricomincia prova</button>
-    <span class="stato" id="stato-p"></span>
+    <div class="barra">
+      <button id="reset-p">Ricomincia prova</button>
+      <span class="stato" id="stato-p"></span>
+    </div>
+    <div id="risposta"></div>
   </div>
 
   <div id="msg"></div>
@@ -99,7 +120,7 @@ let N = 32, modo = 'guarda';
 let bersaglio = 1;                                 // numero nascosto
 let passiG = [], passo = 0, timer = null;          // modo Guarda
 let lo = 1, hi = 32, storia = [], domande = 0, errori = 0, subottime = 0, finito = false;  // modo Prova
-let kScelto = 16, msgTxt = '', msgCls = '';
+let kScelto = 16, msgTxt = '', msgCls = '', ultima = null;   // ultima = ultima risposta ricevuta
 
 const $ = id => document.getElementById(id);
 const minimoDomande = (m) => { let q = 0; while (Math.pow(2, q) < m) q++; return q; };   // ⌈log₂ m⌉
@@ -121,8 +142,9 @@ function azzera(rigenera) {
   if (rigenera) nuovoNumero();
   passiG = passiDa(bersaglio, N); passo = 0;
   lo = 1; hi = N; storia = []; domande = 0; errori = 0; subottime = 0; finito = false;
-  kScelto = Math.floor((1 + N) / 2); msgTxt = ''; msgCls = '';
+  kScelto = 1; msgTxt = ''; msgCls = ''; ultima = null;
   const s = $('k-slider'); s.min = 1; s.max = N - 1; s.value = kScelto;
+  const nu = $('k-num'); nu.min = 1; nu.max = N - 1;
   disegna();
 }
 
@@ -175,33 +197,37 @@ function disegna() {
     }
   } else {
     msg.className = msgCls;
-    msg.textContent = msgTxt || `Scegli k con il cursore (o cliccando sulla barra) e premi Chiedi. Ti dirò se il numero è ≤ k.`;
+    msg.textContent = msgTxt || 'Completa la domanda «Il numero è ≤ k?» e premi Chiedi: ti rispondo Sì o No.';
   }
 
   // elenco dei passaggi
   let rows = '';
   const lista = g ? passiG.slice(0, passo) : storia;
   lista.forEach((p, i) => {
-    rows += `<div class="p${p.sprecata ? ' sprecata' : ''}"><div class="t">${i + 1}. ≤ ${p.k}? ${p.si ? 'Sì' : 'No'}</div><div class="s">restano ${p.lo}–${p.hi} (${p.hi - p.lo + 1})</div></div>`;
+    rows += `<div class="p${(!g && finito && p.sprecata) ? ' sprecata' : ''}"><div class="t">${i + 1}. ≤ ${p.k}? ${p.si ? 'Sì' : 'No'}</div><div class="s">restano ${p.lo}–${p.hi} (${p.hi - p.lo + 1})</div></div>`;
   });
   $('passi').innerHTML = rows;
   $('titolo-passi').textContent = lista.length ? 'Domande fatte' : '';
 
   // controlli
   $('stato-g').textContent = `Domanda ${passo} di ${passiG.length}`;
-  $('stato-p').textContent = `Domande: ${domande} · Massimo ottimale: ${minimoDomande(N)} · Errori: ${errori}`;
+  $('stato-p').textContent = `Domande: ${domande} · Errori: ${errori}`;
   $('indietro').disabled = passo === 0;
   $('avanti').disabled = passo === passiG.length;
-  $('chiedi').disabled = finito; $('meta').disabled = finito; $('k-slider').disabled = finito;
-  $('k-val').textContent = `k = ${kScelto}`;
+  $('chiedi').disabled = finito; $('k-slider').disabled = finito;
+  $('n-testo').textContent = N;
+  if (document.activeElement !== $('k-num')) $('k-num').value = kScelto;
   $('k-slider').value = kScelto;
+  $('k-num').disabled = finito; $('k-meno').disabled = finito || kScelto <= 1; $('k-piu').disabled = finito || kScelto >= N - 1;
+  $('risposta').innerHTML = ultima
+    ? `<div class="risp ${ultima.si ? 'si' : 'no'}"><span class="grande">${ultima.si ? 'SÌ' : 'NO'}</span><span>Il numero ${ultima.si ? 'è ≤' : 'è maggiore di'} ${ultima.k}</span></div>` : '';
   $('m-guarda').classList.toggle('on', g);
   $('m-prova').classList.toggle('on', !g);
   $('ctl-guarda').classList.toggle('nascosto', !g);
   $('ctl-prova').classList.toggle('nascosto', g);
   $('hint').textContent = g
     ? 'Suggerimento: puoi usare le frecce ← → della tastiera. Con «Nuovo numero» cambia il numero nascosto: il numero di domande non cambia di molto.'
-    : 'Una domanda inutile (già sai la risposta) viene segnalata come errore. «A metà» mette k nel punto migliore, ma sta a te premere Chiedi.';
+    : 'Una domanda inutile (di cui già sai la risposta) viene segnalata come errore. Quante domande bastano al massimo? Scoprilo tu: alla fine il confronto.';
   // tabella: domande necessarie
   const vals = [8, 16, 32, 64, 512, 1024, 1000000];
   $('tabella').innerHTML = '<tr><th>N</th>' + vals.map(v => `<th>${v.toLocaleString('it-IT')}</th>`).join('') + '</tr>' +
@@ -224,22 +250,18 @@ function chiedi() {
   if (si) hi = k; else lo = k + 1;
   domande++;
   storia.push({ k, si, lo, hi, sprecata });
+  ultima = { k, si };
   msgCls = ''; msgTxt = `Il numero è ≤ ${k}? ${si ? 'Sì' : 'No'}. Restano ${lo}–${hi} (${hi - lo + 1} numeri).`;
-  if (sprecata) {
-    subottime++;
-    msgTxt += ` Non era la domanda migliore: nel caso peggiore restavano fino a ${peggiore} numeri, a metà ne sarebbero rimasti al più ${meta}.`;
-  }
+  if (sprecata) subottime++;   // solo conteggio: nessun suggerimento durante la prova
   if (lo === hi) {
     finito = true; msgCls = 'ok';
     msgTxt = `Trovato: il numero è ${lo}, in ${domande} domande. Con la strategia migliore ne bastano al massimo ${minimoDomande(N)}` +
       (domande > minimoDomande(N) ? ` (ne hai usate ${domande - minimoDomande(N)} in più).` : ' e le hai rispettate.') +
       ` Uno alla volta ne sarebbero servite fino a ${N - 1}.`;
-  } else {
-    kScelto = Math.min(Math.max(Math.floor((lo + hi) / 2), 1), N - 1);
   }
   disegna();
 }
-function aMeta() { kScelto = Math.min(Math.max(Math.floor((lo + hi) / 2), 1), N - 1); disegna(); }
+function impostaK(v) { if (!isFinite(v)) return; kScelto = Math.min(Math.max(Math.round(v), 1), N - 1); disegna(); }
 // Dalla coordinata orizzontale (nel disegno) alla casella cliccata
 function kDaX(xv) { const w = LARG / N; return Math.min(Math.max(Math.floor((xv - X0) / w) + 1, 1), N - 1); }
 
@@ -270,8 +292,10 @@ $('reset-p').onclick = () => azzera(false);
 $('auto').onclick = toggleAuto;
 $('nuovo').onclick = () => azzera(true);
 $('chiedi').onclick = chiedi;
-$('meta').onclick = aMeta;
-$('k-slider').oninput = e => { kScelto = Number(e.target.value); disegna(); };
+$('k-slider').oninput = e => impostaK(Number(e.target.value));
+$('k-meno').onclick = () => impostaK(kScelto - 1);
+$('k-piu').onclick = () => impostaK(kScelto + 1);
+$('k-num').onchange = e => { impostaK(Number(e.target.value)); $('k-num').value = kScelto; };
 $('m-guarda').onclick = () => impostaModo('guarda');
 $('m-prova').onclick = () => impostaModo('prova');
 document.addEventListener('click', ev => {

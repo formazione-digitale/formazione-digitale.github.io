@@ -16,7 +16,8 @@ window.Palestra = (function () {
     const nav = document.getElementById('nav');
     if (nav) {
       const inIndice = nav.getAttribute('data-indice') !== null;
-      nav.innerHTML = (inIndice ? '' : '<a href="index.html">← Palestra</a>') + '<a href="../index.html">Olimpiadi</a>';
+      nav.innerHTML = inIndice ? '<a href="../index.html">← Torna alle Olimpiadi</a>'
+                               : '<a href="index.html">← Palestra</a><a href="../index.html">Olimpiadi</a>';
     }
     let s = null;
     try { s = localStorage.getItem('palestra-tema'); } catch (e) {}

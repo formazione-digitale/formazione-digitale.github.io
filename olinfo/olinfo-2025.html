@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="comune/styles.css">
 
     <script>
         (function() {
@@ -32,10 +32,11 @@
             }
         };
     </script>
-    <script src="engine.js"></script>
-    <script src="livelli.js"></script>
-    <script src="questions-2025.js"></script>
-	<script src="svg-2025.js"></script>
+    <script src="comune/engine.js"></script>
+    <script src="comune/livelli.js"></script>
+    <script src="comune/edizioni.js"></script>
+    <script src="edizioni/2025/questions-2025.js"></script>
+	<script src="edizioni/2025/svg-2025.js"></script>
 	
     <!-- Configurazione MathJax: deve precedere il caricamento della libreria. Senza di essa le formule $...$ restano testo grezzo. Identica a olinfo-2024.html -->
     <script>
@@ -54,7 +55,7 @@
     <!-- Top Navigation Bar -->
     <header class="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/85 dark:bg-slate-900/85 glass-card">
         <div class="h-[3px] bg-purple-500" aria-hidden="true"></div>
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[4rem] py-2 flex items-center justify-between gap-4">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[4rem] py-2 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
                 <a href="index.html" title="Torna al Portale Generale" class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/25">
                     <i class="fa-solid fa-brain text-lg"></i>
@@ -66,22 +67,6 @@
                             <i class="fa-solid fa-compass text-[10px]"></i>
                             <span>Portale</span>
                         </a>
-                        <a href="palestra/index.html" title="Palestra: algoritmi interattivi" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-700 dark:bg-amber-950/70 dark:hover:bg-amber-900/70 dark:text-amber-300 border border-amber-200 dark:border-amber-800 transition-colors">
-                            <i class="fa-solid fa-dumbbell text-[10px]"></i>
-                            <span>Palestra</span>
-                        </a>
-                        <a href="olinfo-2022.html" title="Vai all'edizione 2022" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-50 hover:bg-sky-100 text-sky-700 dark:bg-sky-950/70 dark:hover:bg-sky-900/70 dark:text-sky-300 border border-sky-200 dark:border-sky-800 transition-colors">
-                            <i class="fa-solid fa-arrow-left text-[10px]"></i>
-                            <span>2022</span>
-                        </a>
-                        <a href="olinfo-2023.html" title="Vai all'edizione 2023" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 dark:bg-indigo-950/70 dark:hover:bg-indigo-900/70 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 transition-colors">
-                            <i class="fa-solid fa-arrow-left text-[10px]"></i>
-                            <span>2023</span>
-                        </a>
-                        <a href="olinfo-2024.html" title="Vai all'edizione 2024" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:hover:bg-emerald-900/70 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 transition-colors">
-                            <i class="fa-solid fa-arrow-left text-[10px]"></i>
-                            <span>2024</span>
-                        </a>
                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300 border border-purple-200 dark:border-purple-800">
                             Edizione 2025
                         </span>
@@ -90,7 +75,10 @@
                 </div>
             </div>
 
-            <div class="flex items-center gap-2 sm:gap-3">
+            <div class="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
+                <a href="palestra/index.html" title="Palestra: algoritmi interattivi" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold bg-amber-500 hover:bg-amber-400 text-slate-900 shadow-md shadow-amber-500/30 transition-all active:scale-95">
+                        <i class="fa-solid fa-dumbbell"></i><span>Palestra</span>
+                    </a>
                 <button type="button" id="training-mode-btn" onclick="AlgoEngine.toggleTrainingMode()" title="Oscura le risposte per esercitarti" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-all cursor-pointer">
                     <i class="fa-solid fa-graduation-cap text-amber-500"></i>
                     <span class="hidden sm:inline">Allenamento</span>
@@ -151,6 +139,9 @@
                     <i id="theme-icon" class="fa-solid fa-sun"></i>
                 </button>
             </div>
+        </div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-3">
+            <div id="nav-edizioni" data-anno="2025" class="grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-2"></div>
         </div>
     </header>
 

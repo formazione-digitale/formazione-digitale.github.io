@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="comune/styles.css">
 
     <script>
         tailwind.config = {
@@ -39,7 +39,7 @@
 
     <!-- Top Navigation Bar -->
     <header class="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/85 dark:bg-slate-900/85 glass-card">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[4rem] py-2 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
                 <a href="index.html" class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-emerald-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/25">
                     <i class="fa-solid fa-compass text-lg"></i>
@@ -50,17 +50,15 @@
                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200/80 text-slate-800 dark:bg-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700">
                             Portale Generale
                         </span>
-                        <a href="palestra/index.html" title="Palestra: algoritmi interattivi" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-700 dark:bg-amber-950/70 dark:hover:bg-amber-900/70 dark:text-amber-300 border border-amber-200 dark:border-amber-800 transition-colors">
-                            <i class="fa-solid fa-dumbbell text-[10px]"></i>
-                            <span>Palestra</span>
-                        </a>
                     </h1>
                     <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">Indice delle Edizioni & Tassonomia Logico-Algoritmica</p>
                 </div>
             </div>
 
-            <div id="header-quick-links" class="flex items-center gap-2 sm:gap-3">
-                <!-- Populated dynamically from ALGOSOLVER_EDITIONS -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <a href="palestra/index.html" title="Palestra: algoritmi interattivi" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold bg-amber-500 hover:bg-amber-400 text-slate-900 shadow-md shadow-amber-500/30 transition-all active:scale-95">
+                        <i class="fa-solid fa-dumbbell"></i><span>Palestra</span>
+                    </a>
                 <button onclick="exportAllEditionsCSV()" title="Esporta catalogo unificato di tutte le edizioni in CSV" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-all">
                     <i class="fa-solid fa-file-csv text-emerald-500"></i>
                     <span class="hidden sm:inline">Esporta Tutto</span>
@@ -68,6 +66,11 @@
                 <button type="button" id="theme-toggle-btn" onclick="AlgoEngine.toggleTheme()" title="Cambia tema Chiaro/Scuro" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-400 border border-slate-200 dark:border-slate-700 transition-all cursor-pointer">
                     <i id="theme-icon" class="fa-solid fa-sun"></i>
                 </button>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-3">
+            <div id="header-quick-links" class="grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-2">
+                <!-- Popolato dinamicamente da ALGOSOLVER_EDITIONS: una griglia, per gestire molte edizioni -->
             </div>
         </div>
     </header>
@@ -222,12 +225,13 @@
     </main>
 
     <!-- Single Source of Truth: Engine + Edition Data Files -->
-    <script src="engine.js"></script>
-    <script src="livelli.js"></script>
-    <script src="questions-2022.js"></script>
-    <script src="questions-2023.js"></script>
-    <script src="questions-2024.js"></script>
-    <script src="questions-2025.js"></script>
+    <script src="comune/engine.js"></script>
+    <script src="comune/livelli.js"></script>
+    <script src="comune/edizioni.js"></script>
+    <script src="edizioni/2022/questions-2022.js"></script>
+    <script src="edizioni/2023/questions-2023.js"></script>
+    <script src="edizioni/2024/questions-2024.js"></script>
+    <script src="edizioni/2025/questions-2025.js"></script>
 
     <script>
         let unifiedCatalog = [];
@@ -276,13 +280,7 @@
 
         // Colore fisso per ogni anno. Le classi sono scritte per intero: il CDN di Tailwind non riconosce i nomi costruiti a pezzi.
         // Per una nuova edizione aggiungi una riga (prossime tinte previste: orange e cyan); senza riga si usa il grigio.
-        const YEAR_COLORS = {
-        '2022': { link: 'bg-sky-50 hover:bg-sky-100 text-sky-700 dark:bg-sky-950/70 dark:hover:bg-sky-900/70 dark:text-sky-300 border-sky-200 dark:border-sky-800', badge: 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300 border-sky-200 dark:border-sky-800', btn: 'bg-sky-600 hover:bg-sky-500 shadow-sky-600/20', borderHover: 'hover:border-sky-500/50', table: 'bg-sky-500/15 text-sky-600 dark:text-sky-400 border-sky-500/30' },
-        '2023': { link: 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 dark:bg-indigo-950/70 dark:hover:bg-indigo-900/70 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800', badge: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800', btn: 'bg-indigo-600 hover:bg-indigo-500 shadow-indigo-600/20', borderHover: 'hover:border-indigo-500/50', table: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border-indigo-500/30' },
-        '2024': { link: 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:hover:bg-emerald-900/70 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800', badge: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800', btn: 'bg-emerald-600 hover:bg-emerald-500 shadow-emerald-600/20', borderHover: 'hover:border-emerald-500/50', table: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30' },
-        '2025': { link: 'bg-purple-50 hover:bg-purple-100 text-purple-700 dark:bg-purple-950/70 dark:hover:bg-purple-900/70 dark:text-purple-300 border-purple-200 dark:border-purple-800', badge: 'bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300 border-purple-200 dark:border-purple-800', btn: 'bg-purple-600 hover:bg-purple-500 shadow-purple-600/20', borderHover: 'hover:border-purple-500/50', table: 'bg-purple-500/15 text-purple-600 dark:text-purple-400 border-purple-500/30' },
-        default: { link: 'bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700', badge: 'bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700', btn: 'bg-slate-600 hover:bg-slate-500 shadow-slate-600/20', borderHover: 'hover:border-slate-500/50', table: 'bg-slate-500/15 text-slate-600 dark:text-slate-400 border-slate-500/30' }
-        };
+        const YEAR_COLORS = window.ALGOSOLVER_YEAR_COLORS; // definito in comune/edizioni.js
         const yearColor = (year) => YEAR_COLORS[year] || YEAR_COLORS.default;
 
         function populateHeaderAndFilters() {
@@ -291,9 +289,9 @@
             if (headerLinks) {
                 const linksHtml = editions.map(ed => {
                     const cls = yearColor(ed.year).link;
-                    return `<a href="${AlgoEngine.escapeHtml(ed.file)}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${cls}"><span>Olinfo ${AlgoEngine.escapeHtml(ed.year)}</span></a>`;
+                    return `<a href="${AlgoEngine.escapeHtml(ed.file)}" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${cls}"><span>Olinfo ${AlgoEngine.escapeHtml(ed.year)}</span></a>`;
                 }).join('');
-                headerLinks.insertAdjacentHTML('afterbegin', linksHtml);
+                headerLinks.innerHTML = linksHtml;
             }
 
             const edSelect = document.getElementById('taxonomy-edition-filter');

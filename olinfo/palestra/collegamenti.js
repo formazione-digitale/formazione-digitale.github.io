@@ -1,5 +1,6 @@
 // Collegamenti tra pagine della palestra e quesiti delle edizioni (una sola fonte di dati).
 // Regola: al massimo 4 righe per pagina, solo quesiti che si risolvono davvero con quell'algoritmo.
+// ATTENZIONE: 2024 e 2025 verranno rifatti con valori diversi: qui niente risultati numerici dei quesiti, solo il metodo.
 // Formato quesito: "ANNO/numero" come nel catalogo (es. "2024/7.1").
 window.PALESTRA_LEGAMI = {
   hanoi: {
@@ -17,9 +18,9 @@ window.PALESTRA_LEGAMI = {
     descr: 'Trovare un elemento nascosto dimezzando ogni volta le possibilità: log₂ N domande invece di N.',
     quesiti: [
       { q: '2025/4.2', riconosci: 'trovare l\'unico elemento speciale con una misura che dice se è in un gruppo',
-        riconduci: 'ogni misura sul gruppo giusto dimezza i candidati: per 512 porte bastano 9 misure (log₂ 512 = 9)' },
+        riconduci: 'ogni misura sul gruppo giusto dimezza i candidati: per N porte bastano ⌈log₂ N⌉ misure' },
       { q: '2025/4.1', riconosci: 'lo stesso problema, ma senza la misura sul gruppo',
-        riconduci: 'senza una domanda che dimezza non c\'è nulla da dimezzare: si prova un interruttore alla volta (1022 minuti)' }
+        riconduci: 'senza una domanda che dimezza non c\'è nulla da dimezzare: si prova un interruttore alla volta' }
     ]
   },
   kruskal: {
