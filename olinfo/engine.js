@@ -15,6 +15,7 @@ window.AlgoEngine = (function () {
     let questions = [];
     let filteredQuestions = [];
     let activePillCategory = "ALL";
+    let activeLevel = 0; // 0 = tutti i livelli
     let isQuizMode = false;
     let expandedSet = new Set();
 
@@ -56,6 +57,91 @@ window.AlgoEngine = (function () {
             .replace(/>/g, "&gt;")
             .replace(/"/g, "&quot;")
             .replace(/'/g, "&#39;");
+    }
+
+    // ----------------------------------------------------------------------
+    // LIVELLI DI PREREQUISITI (tabella in livelli.js, indipendente dai dati dei quesiti)
+    // ----------------------------------------------------------------------
+    function getLevelsInfo() {
+        const L = window.ALGOSOLVER_LEVELS;
+        return L && L.nomi ? L.nomi : null;
+    }
+
+    // Livello (1-5) di un quesito; 0 se non assegnato (es. quesiti aggiunti a mano)
+    function getLevel(year, id) {
+        const L = window.ALGOSOLVER_LEVELS;
+        const n = L && L.quesiti && L.quesiti[String(year)] ? L.quesiti[String(year)][String(id)] : 0;
+        return Number.isInteger(n) ? n : 0;
+    }
+
+    // Cinque pallini: pieni fino al livello, grigio chiaro il resto
+    // onActive = true quando i pallini stanno sul pulsante evidenziato (colori invertiti)
+    function levelPipsHtml(level, onActive) {
+        const full = onActive ? "text-white dark:text-slate-900" : "text-slate-700 dark:text-slate-200";
+        const empty = onActive ? "text-slate-500 dark:text-slate-400" : "text-slate-300 dark:text-slate-600";
+        let html = "";
+        for (let i = 1; i <= 5; i++) {
+            html += `<span class="${i <= level ? full : empty}">●</span>`;
+        }
+        return `<span class="tracking-tighter" aria-hidden="true">${html}</span>`;
+    }
+
+    function levelBadgeHtml(year, id) {
+        const lv = getLevel(year, id);
+        const info = getLevelsInfo();
+        if (!lv || !info || !info[lv]) return "";
+        const tip = `Livello ${lv} – ${info[lv].nome}: ${info[lv].descrizione}`;
+        return `<span title="${escapeHtml(tip)}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 whitespace-nowrap">${levelPipsHtml(lv)}<span>Livello ${lv} · ${escapeHtml(info[lv].nome)}</span></span>`;
+    }
+
+    // Legenda ripiegabile con la definizione dei cinque livelli
+    function levelLegendHtml() {
+        const info = getLevelsInfo();
+        if (!info) return "";
+        const rows = [1, 2, 3, 4, 5].filter((n) => info[n]).map((n) =>
+            `<li class="flex items-start gap-2"><span class="shrink-0 mt-0.5">${levelPipsHtml(n)}</span><span><strong>${escapeHtml(info[n].nome)}</strong>: ${escapeHtml(info[n].descrizione)}</span></li>`
+        ).join("");
+        return `<details class="text-xs text-slate-500 dark:text-slate-400"><summary class="cursor-pointer select-none hover:text-slate-700 dark:hover:text-slate-200">Cosa significano i livelli</summary><ul class="mt-2 space-y-1.5">${rows}<li class="text-slate-400">Il livello indica cosa bisogna saper fare, non quanto è lungo il quesito: vale la via più semplice sui numeri reali.</li></ul></details>`;
+    }
+
+    function renderLevelPills() {
+        const info = getLevelsInfo();
+        const anchorEl = document.getElementById("category-pills");
+        if (!info || !anchorEl) return;
+        const levels = questions.map((q) => getLevel(config.year, q.id));
+        if (!levels.some((n) => n > 0)) return; // edizione senza livelli: niente filtro
+        let box = document.getElementById("level-pills");
+        if (!box) {
+            box = document.createElement("div");
+            box.id = "level-pills";
+            box.className = "space-y-2 mb-3";
+            anchorEl.parentNode.insertBefore(box, anchorEl);
+        }
+        const mk = (n, label, count) => {
+            const active = activeLevel === n;
+            return `<button type="button" data-level="${n}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors ${
+                active
+                    ? "bg-slate-800 text-white border-slate-800 dark:bg-slate-200 dark:text-slate-900 dark:border-slate-200"
+                    : "bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800"
+            }">${n ? levelPipsHtml(n, active) : ""}<span>${escapeHtml(label)}</span><span class="opacity-60">${count}</span></button>`;
+        };
+        let html = `<div class="flex flex-wrap items-center gap-1.5"><span class="text-xs font-semibold uppercase tracking-wider text-slate-400 mr-1">Livello</span>` + mk(0, "Tutti", questions.length);
+        [1, 2, 3, 4, 5].forEach((n) => {
+            if (!info[n]) return;
+            html += mk(n, info[n].nome, levels.filter((x) => x === n).length);
+        });
+        html += `</div>` + levelLegendHtml();
+        // non ridisegnare mentre la legenda è aperta: si conserva lo stato del <details>
+        const wasOpen = box.querySelector("details")?.open;
+        box.innerHTML = html;
+        if (wasOpen) { const d = box.querySelector("details"); if (d) d.open = true; }
+        box.querySelectorAll("button[data-level]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const n = Number(btn.getAttribute("data-level"));
+                activeLevel = activeLevel === n ? 0 : n;
+                applyFilters();
+            });
+        });
     }
 
     // Presenta la riga "• Opzioni: a | b | c" come elenco puntato (una opzione per riga).
@@ -316,6 +402,7 @@ window.AlgoEngine = (function () {
         filteredQuestions = questions.filter((q) => {
             if (secVal !== "ALL" && !(q.section || "").includes(secVal)) return false;
             if (catVal !== "ALL" && q.category !== catVal) return false;
+            if (activeLevel && getLevel(config.year, q.id) !== activeLevel) return false;
             if (!query) return true;
             const hay = [
                 q.id, q.title, q.category, q.section,
@@ -326,6 +413,7 @@ window.AlgoEngine = (function () {
         });
 
         populateCategoryControls();
+        renderLevelPills();
         renderCards();
     }
 
@@ -386,6 +474,7 @@ window.AlgoEngine = (function () {
                         <div class="flex flex-wrap items-center gap-2">
                             <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold border ${badgeAccent}">Quesito ${escapeHtml(q.id)}</span>
                             <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${escapeHtml(q.category)}</span>
+                            ${levelBadgeHtml(config.year, q.id)}
                             <span class="text-xs text-slate-400 hidden sm:inline">${escapeHtml(q.section || "")}</span>
                         </div>
                         <div class="flex items-center gap-1.5">
@@ -447,7 +536,7 @@ window.AlgoEngine = (function () {
         tbody.innerHTML = questions.map((q) => `
             <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
                 <td class="py-3 px-4 font-mono font-bold text-xs">${escapeHtml(q.id)}</td>
-                <td class="py-3 px-4 font-semibold text-slate-900 dark:text-white">${escapeHtml(q.title)}</td>
+                <td class="py-3 px-4 font-semibold text-slate-900 dark:text-white">${escapeHtml(q.title)}<div class="mt-1 font-normal">${levelBadgeHtml(config.year, q.id)}</div></td>
                 <td class="py-3 px-4 text-xs text-slate-600 dark:text-slate-300">${escapeHtml(q.category)}</td>
                 <td class="py-3 px-4 text-xs text-slate-500 dark:text-slate-400">${escapeHtml(q.techName || q.classification || "")}</td>
                 <td class="py-3 px-4 text-right font-mono font-bold">
@@ -547,9 +636,9 @@ window.AlgoEngine = (function () {
     // EXPORT / IMPORT / RESET
     // ----------------------------------------------------------------------
     function exportCSV() {
-        const headers = ["ID", "Sezione", "Categoria", "Titolo", "Tecnica", "Risposta"];
+        const headers = ["ID", "Sezione", "Categoria", "Livello", "Titolo", "Tecnica", "Risposta"];
         const rows = questions.map((q) => [
-            q.id, q.section, q.category, q.title, q.techName || "", q.answer
+            q.id, q.section, q.category, getLevel(config.year, q.id) || "", q.title, q.techName || "", q.answer
         ].map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","));
         downloadFile("\uFEFF" + [headers.join(","), ...rows].join("\n"), `olinfo-${config.year}.csv`, "text/csv;charset=utf-8;");
         toggleExportMenu();
@@ -689,6 +778,11 @@ window.AlgoEngine = (function () {
         escapeHtml,
         stripHtml,
         getCategoryBadgeStyle,
+        getLevel,
+        getLevelsInfo,
+        levelPipsHtml,
+        levelBadgeHtml,
+        levelLegendHtml,
         downloadFile,
         showToast
     };

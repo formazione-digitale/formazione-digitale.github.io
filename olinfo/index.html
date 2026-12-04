@@ -182,6 +182,8 @@
                     </div>
                 </div>
 
+                <div id="taxonomy-level-pills" class="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2"></div>
+
                 <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
                     <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">Distribuzione per Macro-Area Tematica (clicca per filtrare)</div>
                     <div id="macro-distribution-bars" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
@@ -200,6 +202,7 @@
                             <tr class="bg-slate-100/80 dark:bg-slate-850 text-slate-600 dark:text-slate-300 text-xs uppercase tracking-wider border-b border-slate-200 dark:border-slate-800">
                                 <th class="py-3.5 px-4 font-bold">Edizione & ID</th>
                                 <th class="py-3.5 px-4 font-bold">Macro-Area</th>
+                                <th class="py-3.5 px-4 font-bold">Livello</th>
                                 <th class="py-3.5 px-4 font-bold">Nome Tecnico (Algoritmo / Teoria)</th>
                                 <th class="py-3.5 px-4 font-bold">Descrizione Intuitiva (Cosa si fa in pratica)</th>
                                 <th class="py-3.5 px-4 font-bold">Quesito</th>
@@ -216,6 +219,7 @@
 
     <!-- Single Source of Truth: Engine + Edition Data Files -->
     <script src="engine.js"></script>
+    <script src="livelli.js"></script>
     <script src="questions-2022.js"></script>
     <script src="questions-2023.js"></script>
     <script src="questions-2024.js"></script>
@@ -223,6 +227,7 @@
 
     <script>
         let unifiedCatalog = [];
+        let taxonomyLevel = 0; // filtro livello del catalogo: 0 = tutti
 
         function getEditionsList() {
             return Object.values(window.ALGOSOLVER_EDITIONS || {}).sort((a, b) => a.year.localeCompare(b.year));
@@ -256,6 +261,7 @@
                         category: q.category,
                         techName: q.techName || q.category,
                         descName: q.descName || AlgoEngine.stripHtml(q.problem),
+                        level: AlgoEngine.getLevel(ed.year, q.id),
                         answer: q.answer || ''
                     });
                 });
@@ -390,6 +396,30 @@
             renderTaxonomy();
         }
 
+        // Pulsanti del filtro per livello (conteggi sull'edizione scelta) e legenda
+        function renderTaxonomyLevelPills(subset) {
+            const box = document.getElementById('taxonomy-level-pills');
+            const info = AlgoEngine.getLevelsInfo();
+            if (!box || !info) return;
+            const wasOpen = box.querySelector('details')?.open;
+            const mk = (n, label, count) => {
+                const active = taxonomyLevel === n;
+                return `<button type="button" data-level="${n}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors ${active ? 'bg-slate-800 text-white border-slate-800 dark:bg-slate-200 dark:text-slate-900 dark:border-slate-200' : 'bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800'}">${n ? AlgoEngine.levelPipsHtml(n, active) : ''}<span>${AlgoEngine.escapeHtml(label)}</span><span class="opacity-60">${count}</span></button>`;
+            };
+            let html = '<div class="flex flex-wrap items-center gap-1.5"><span class="text-xs font-semibold uppercase tracking-wider text-slate-400 mr-1">Livello</span>' + mk(0, 'Tutti', subset.length);
+            [1, 2, 3, 4, 5].forEach(n => { if (info[n]) html += mk(n, info[n].nome, subset.filter(q => q.level === n).length); });
+            html += '</div>' + AlgoEngine.levelLegendHtml();
+            box.innerHTML = html;
+            if (wasOpen) { const d = box.querySelector('details'); if (d) d.open = true; }
+            box.querySelectorAll('button[data-level]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const n = Number(btn.getAttribute('data-level'));
+                    taxonomyLevel = taxonomyLevel === n ? 0 : n;
+                    renderTaxonomy();
+                });
+            });
+        }
+
         function renderTaxonomy() {
             const query = (document.getElementById('taxonomy-search')?.value || '').trim().toLowerCase();
             const yearFilter = document.getElementById('taxonomy-edition-filter')?.value || 'ALL';
@@ -400,6 +430,7 @@
             yearSubset.forEach(q => {
                 macroCounts[q.category] = (macroCounts[q.category] || 0) + 1;
             });
+            renderTaxonomyLevelPills(yearSubset);
             const sortedMacros = Object.entries(macroCounts).sort((a, b) => b[1] - a[1]);
             const maxMacroCount = sortedMacros.length ? sortedMacros[0][1] : 1;
 
@@ -425,6 +456,7 @@
             const filtered = unifiedCatalog.filter(q => {
                 if (yearFilter !== 'ALL' && q.year !== yearFilter) return false;
                 if (macroFilter !== 'ALL' && q.category !== macroFilter) return false;
+                if (taxonomyLevel && q.level !== taxonomyLevel) return false;
                 if (query) {
                     const blob = `${q.year} ${q.id} ${q.title} ${q.category} ${q.techName} ${q.descName}`.toLowerCase();
                     if (!blob.includes(query)) return false;
@@ -441,7 +473,7 @@
             if (!tbody) return;
 
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="py-10 px-4 text-center text-slate-500 dark:text-slate-400">Nessuna classificazione corrisponde ai criteri cercati.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="7" class="py-10 px-4 text-center text-slate-500 dark:text-slate-400">Nessuna classificazione corrisponde ai criteri cercati.</td></tr>`;
                 return;
             }
 
@@ -462,6 +494,7 @@
                             ${AlgoEngine.escapeHtml(q.category)}
                         </span>
                     </td>
+                    <td class="py-3.5 px-4 whitespace-nowrap">${AlgoEngine.levelBadgeHtml(q.year, q.id) || '<span class="text-xs text-slate-400">n.d.</span>'}</td>
                     <td class="py-3.5 px-4">
                         <div class="font-semibold text-xs sm:text-sm text-slate-900 dark:text-white">${AlgoEngine.escapeHtml(q.techName)}</div>
                     </td>
@@ -481,8 +514,8 @@
         }
 
         function exportAllEditionsCSV() {
-            const headers = ['Edizione', 'ID Quesito', 'Sezione', 'Titolo', 'Macro-Area', 'Nome Tecnico', 'Descrizione Intuitiva', 'Risposta Esatta', 'File Destinazione'];
-            const rows = unifiedCatalog.map(q => [q.year, q.id, q.section, q.title, q.category, q.techName, q.descName, q.answer, `${q.file}#q-${q.id}`]);
+            const headers = ['Edizione', 'ID Quesito', 'Sezione', 'Titolo', 'Macro-Area', 'Livello', 'Nome Tecnico', 'Descrizione Intuitiva', 'Risposta Esatta', 'File Destinazione'];
+            const rows = unifiedCatalog.map(q => [q.year, q.id, q.section, q.title, q.category, q.level || '', q.techName, q.descName, q.answer, `${q.file}#q-${q.id}`]);
             const csvContent = '\uFEFF' + [headers, ...rows]
                 .map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
                 .join('\n');
