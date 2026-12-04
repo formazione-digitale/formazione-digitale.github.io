@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algoritmo di Kruskal – Palestra AlgoSolver</title>
+<link rel="stylesheet" href="palestra.css">
+<style>
+  #msg.take { background:var(--ok-bg); border-color:var(--ok); }
+  #msg.skip { background:var(--no-bg); border-color:var(--no); }
+  button.si { border-color:var(--ok); color:var(--ok); }
+  button.no { border-color:var(--no); color:var(--no); }
+  label.chk { display:inline-flex; gap:6px; align-items:center; cursor:pointer; }
+  #gruppi { margin:10px 0; color:var(--muted); }
+  #gruppi b { color:var(--ink); }
+  #titolo-elenco { margin:12px 0 0; color:var(--muted); font-size:.9rem; }
+  #elenco { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; margin-top:8px; }
+  .e { border:1px solid var(--line); border-radius:8px; padding:8px 10px; background:var(--card); }
+  .e .t { font-weight:600; }
+  .e .s { font-size:.85rem; color:var(--muted); }
+  .e.take { border-color:var(--ok); background:var(--ok-bg); } .e.take .s { color:var(--ok); }
+  .e.skip { border-color:var(--no); background:var(--no-bg); } .e.skip .s { color:var(--no); }
+  .e.now { outline:3px solid var(--accent); }
+  .e.cliccabile { cursor:pointer; }
+  #selez { font-weight:600; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <div id="nav" class="nav"></div>
+      <h1>Algoritmo di Kruskal</h1>
+      <p class="sub">Collegare tutte le città con strade spendendo il meno possibile (albero di copertura minimo).</p>
+    </div>
+    <button id="tema" aria-label="Cambia tema"></button>
+  </header>
+
+  <div class="intro">
+    <strong>Il problema</strong>
+    <p style="margin:6px 0 0">Ci sono delle città e delle possibili strade tra alcune di esse, ognuna con un costo. Bisogna scegliere quali strade costruire in modo che da ogni città si possa arrivare a ogni altra, spendendo il meno possibile.</p>
+    <strong style="display:block;margin-top:10px">La regola in due righe</strong>
+    <ol>
+      <li>Metti le strade in ordine di costo, dalla più economica.</li>
+      <li>Prendi la prossima strada <em>solo se</em> collega due città che non sono ancora collegate tra loro (altrimenti chiuderebbe un giro inutile). Fermati quando hai n − 1 strade.</li>
+    </ol>
+  </div>
+
+  <div class="barra">
+    <button id="m-guarda">Guarda</button>
+    <button id="m-prova">Prova tu</button>
+    <span class="sep"></span>
+    <button id="casuali">Nuovi pesi (1–20)</button>
+    <button id="iniziale">Esempio iniziale</button>
+  </div>
+
+  <div class="box">
+    <svg id="svg" viewBox="0 -30 680 370" role="img" aria-label="Grafo con sei città e nove strade">
+      <g id="archi"></g><g id="nodi"></g>
+    </svg>
+  </div>
+
+  <div class="barra" id="ctl-guarda">
+    <button id="indietro">◀ Indietro</button>
+    <button id="avanti" class="primary">Avanti ▶</button>
+    <button id="auto">Riproduci</button>
+    <button id="reset">Ricomincia</button>
+    <span class="stato" id="stato-g"></span>
+  </div>
+
+  <div class="barra nascosto" id="ctl-prova">
+    <span id="selez"></span>
+    <button id="prendo" class="si">Prendo</button>
+    <button id="scarto" class="no">Scarto</button>
+    <button id="reset-p">Ricomincia prova</button>
+    <label class="chk"><input type="checkbox" id="mostra" checked> Mostra soluzione</label>
+    <span class="stato" id="stato-p"></span>
+  </div>
+
+  <div id="msg"></div>
+  <div id="gruppi"></div>
+  <div id="titolo-elenco"></div>
+  <div id="elenco"></div>
+  <p class="hint" id="hint"></p>
+
+  <h2>L'idea in breve</h2>
+  <div class="spiega">
+    <ul>
+      <li><b>È un algoritmo goloso:</b> a ogni passo prende la strada più economica che può permettersi, senza ripensarci. Per questo problema funziona sempre.</li>
+      <li><b>I gruppi:</b> le città già collegate tra loro formano un gruppo (stesso colore). Una strada che unisce due gruppi diversi serve; una strada con le due estremità nello stesso gruppo chiuderebbe un giro e si scarta.</li>
+      <li><b>Quando fermarsi:</b> per collegare n città bastano n − 1 strade. Con 6 città, 5 strade: le altre non servono.</li>
+      <li><b>Costi uguali:</b> a parità di costo si può guardare prima una qualsiasi, il costo totale finale non cambia (può cambiare quali strade sono scelte).</li>
+    </ul>
+  </div>
+
+  <div class="legami" id="legami"></div>
+</main>
+
+<script src="collegamenti.js"></script>
+<script src="palestra.js"></script>
+<script>
+// ---------- Dati ----------
+const NODI = { A:[110,170], B:[260,60], C:[260,280], D:[450,60], E:[450,280], F:[600,170] };
+// c = punto di controllo: se presente la strada è una curva (così B–F gira all'esterno senza incrociare D–E)
+const BASE = [
+  {a:'B',b:'C',w:1}, {a:'A',b:'C',w:2}, {a:'D',b:'E',w:3}, {a:'A',b:'B',w:4}, {a:'D',b:'F',w:4},
+  {a:'B',b:'D',w:5}, {a:'C',b:'D',w:8}, {a:'C',b:'E',w:10}, {a:'B',b:'F',w:6,c:[440,-90]}
+];
+const N = Object.keys(NODI).length;
+const TEMI = {
+  dark: {
+    gruppi: { A:['#312e81','#a5b4fc','#e0e7ff'], B:['#134e4a','#5eead4','#ccfbf1'], C:['#7c2d12','#fdba74','#ffedd5'],
+              D:['#78350f','#fcd34d','#fef3c7'], E:['#831843','#f9a8d4','#fce7f3'], F:['#1e3a8a','#93c5fd','#dbeafe'] },
+    grigio:['#334155','#94a3b8','#e2e8f0'],
+    attesa:'#64748b', take:'#2dd4bf', skip:'#f87171', sel:'#818cf8', etichetta:'#1e293b', testo:'#e2e8f0'
+  },
+  light: {
+    gruppi: { A:['#c7d2fe','#4338ca','#312e81'], B:['#99f6e4','#0f766e','#134e4a'], C:['#fed7aa','#c2410c','#7c2d12'],
+              D:['#fde68a','#b45309','#78350f'], E:['#fbcfe8','#be185d','#831843'], F:['#bfdbfe','#1d4ed8','#1e3a8a'] },
+    grigio:['#e2e8f0','#64748b','#1e293b'],
+    attesa:'#94a3b8', take:'#0f766e', skip:'#b91c1c', sel:'#4f46e5', etichetta:'#ffffff', testo:'#1e293b'
+  }
+};
+
+// ---------- Stato ----------
+let modo = 'guarda';
+let archi = [], ordine = [];      // archi con id; ordine = archi ordinati per costo (a parità: id)
+let passo = 0, timer = null;      // modo Guarda
+let decisioni = [], sel = null, errori = 0, errId = null, mostra = true;  // modo Prova
+let msgTxt = '', msgCls = '';
+
+const $ = id => document.getElementById(id);
+const arco = id => archi.find(e => e.id === id);
+
+// Carica pesi (null = quelli dell'esempio iniziale) e azzera tutto
+function carica(pesi) {
+  archi = BASE.map((e, i) => ({ id:i, a:e.a, b:e.b, w: pesi ? pesi[i] : e.w, c: e.c || null }));
+  ordine = [...archi].sort((x, y) => x.w - y.w || x.id - y.id);
+  azzera();
+}
+function azzera() {
+  fermaAuto(); passo = 0; decisioni = []; errori = 0; errId = null; msgTxt = ''; msgCls = '';
+  sel = (modo === 'prova' && mostra) ? prossimo() : null;
+  disegna();
+}
+function pesiCasuali() { return BASE.map(() => 1 + Math.floor(Math.random() * 20)); }
+
+// ---------- Logica di Kruskal ----------
+// Dato un elenco di decisioni {id, esito}, costruisce gruppi, totale, ecc.
+function stato(lista) {
+  const padre = {}; Object.keys(NODI).forEach(n => padre[n] = n);
+  const trova = x => padre[x] === x ? x : (padre[x] = trova(padre[x]));
+  const esiti = {}; let totale = 0, prese = 0; const preseIds = [];
+  lista.forEach(d => {
+    esiti[d.id] = d.esito;
+    if (d.esito === 'take') {
+      const e = arco(d.id), ra = trova(e.a), rb = trova(e.b);
+      if (ra < rb) padre[rb] = ra; else padre[ra] = rb;
+      totale += e.w; prese++; preseIds.push(d.id);
+    }
+  });
+  const gruppi = {};
+  Object.keys(NODI).forEach(n => { const g = trova(n); (gruppi[g] = gruppi[g] || []).push(n); });
+  return { esiti, totale, prese, preseIds, gruppi, trova };
+}
+// Esito corretto di Kruskal sulle prime k strade dell'ordine
+function simula(k) {
+  const lista = [];
+  for (let i = 0; i < k; i++) {
+    const e = ordine[i], s = stato(lista);
+    lista.push({ id: e.id, esito: s.trova(e.a) === s.trova(e.b) ? 'skip' : 'take' });
+  }
+  return lista;
+}
+// Percorso tra due città usando solo le strade già prese (per spiegare l'errore)
+function percorso(a, b, preseIds) {
+  const prev = { [a]: null }, coda = [a];
+  while (coda.length) {
+    const x = coda.shift();
+    if (x === b) break;
+    preseIds.forEach(id => {
+      const e = arco(id); let y = null;
+      if (e.a === x) y = e.b; else if (e.b === x) y = e.a;
+      if (y && !(y in prev)) { prev[y] = x; coda.push(y); }
+    });
+  }
+  const p = []; for (let x = b; x !== null && x !== undefined; x = prev[x]) p.unshift(x);
+  return p;
+}
+// Prossima strada da esaminare (la più economica non ancora decisa)
+function nonEsaminate() { const fatte = new Set(decisioni.map(d => d.id)); return ordine.filter(e => !fatte.has(e.id)); }
+function prossimo() { const r = nonEsaminate(); return r.length ? r[0].id : null; }
+
+// ---------- Disegno ----------
+// Geometria di una strada: tracciato SVG e punto dove mettere l'etichetta
+function forma(e) {
+  const [x1, y1] = NODI[e.a], [x2, y2] = NODI[e.b];
+  if (!e.c) return { d:`M${x1} ${y1} L${x2} ${y2}`, mx:(x1+x2)/2, my:(y1+y2)/2 };
+  const [cx, cy] = e.c;   // curva quadratica: punto a metà = 1/4 P0 + 1/2 C + 1/4 P1
+  return { d:`M${x1} ${y1} Q${cx} ${cy} ${x2} ${y2}`, mx:(x1+2*cx+x2)/4, my:(y1+2*cy+y2)/4 };
+}
+function disegna() {
+  const T = TEMI[Palestra.tema()];
+  const lista = modo === 'guarda' ? simula(passo) : decisioni;
+  const s = stato(lista);
+  const nasconde = modo === 'prova' && !mostra;      // soluzione nascosta
+  const ultimo = modo === 'guarda' && passo > 0 ? ordine[passo - 1].id : null;
+
+  let h = '';
+  archi.forEach(e => {
+    const f = forma(e), mx = f.mx, my = f.my;
+    const st = s.esiti[e.id] || 'attesa';
+    let col = T.attesa, w = 2, dash = '';
+    if (st === 'take') { col = T.take; w = 5; }
+    if (st === 'skip') { col = T.skip; w = 2; dash = '6 5'; }
+    if (e.id === ultimo) w += 2;
+    if (e.id === errId) { col = T.skip; w = 8; dash = ''; }
+    if (modo === 'prova' && e.id === sel)
+      h += `<path d="${f.d}" fill="none" stroke="${T.sel}" stroke-width="13" stroke-opacity=".45" stroke-linecap="round"/>`;
+    h += `<path d="${f.d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-dasharray="${dash}" stroke-linecap="round"/>`;
+    h += `<rect x="${mx-15}" y="${my-12}" width="30" height="24" rx="5" fill="${T.etichetta}" stroke="${col}"/>`;
+    h += `<text x="${mx}" y="${my}" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="600" fill="${T.testo}">${e.w}</text>`;
+    if (modo === 'prova')   // area cliccabile invisibile, più larga della linea
+      h += `<path data-id="${e.id}" d="${f.d}" fill="none" stroke="transparent" stroke-width="22" style="cursor:pointer"/>`;
+  });
+  $('archi').innerHTML = h;
+
+  let n = '';
+  Object.keys(NODI).forEach(k => {
+    const g = s.trova(k), isolato = s.gruppi[g].length === 1;
+    const c = (nasconde || isolato) ? T.grigio : T.gruppi[g];
+    const [x, y] = NODI[k];
+    n += `<circle cx="${x}" cy="${y}" r="24" fill="${c[0]}" stroke="${c[1]}" stroke-width="2"/>`;
+    n += `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="20" font-weight="700" fill="${c[2]}">${k}</text>`;
+  });
+  $('nodi').innerHTML = n;
+
+  // messaggio
+  const msg = $('msg');
+  if (modo === 'guarda') {
+    msg.className = ''; msg.textContent = 'Le strade sono già in ordine di costo. Premi Avanti: a ogni passo guardo la prossima strada.';
+    if (passo > 0) {
+      const e = ordine[passo - 1], st = s.esiti[e.id]; msg.className = st;
+      msg.textContent = `${e.a}–${e.b} (costo ${e.w}): ` + (st === 'take'
+        ? `${e.a} e ${e.b} sono in gruppi diversi, quindi la prendo.`
+        : `${e.a} e ${e.b} sono già collegate (si arriva dall'una all'altra con strade già prese), quindi la scarto.`);
+      if (s.prese === N - 1) msg.textContent += ` Ho ${s.prese} strade = ${N} − 1: tutto è collegato, posso fermarmi. Costo totale ${s.totale}.`;
+    }
+  } else {
+    msg.className = msgCls;
+    msg.textContent = msgTxt || 'Scegli una strada (cliccala sul grafo), poi decidi: la prendi o la scarti? Si parte sempre dalla più economica.';
+  }
+
+  // gruppi
+  $('gruppi').classList.toggle('nascosto', nasconde);
+  $('gruppi').innerHTML = 'Gruppi di città collegate: <b>' + Object.values(s.gruppi).map(l => '{' + l.join(', ') + '}').join('  ') + '</b>';
+
+  // elenco: ordinato (soluzione) oppure, a soluzione nascosta, le decisioni dell'utente
+  let l = '', righe;
+  if (nasconde) {
+    $('titolo-elenco').textContent = 'Le tue decisioni, in ordine';
+    righe = decisioni.map(d => arco(d.id));
+  } else {
+    $('titolo-elenco').textContent = 'Strade in ordine di costo';
+    righe = ordine;
+  }
+  righe.forEach((e, i) => {
+    const st = s.esiti[e.id] || '';
+    const eti = st === 'take' ? 'presa' : st === 'skip' ? 'scartata' : 'da guardare';
+    const cl = modo === 'prova' && !nasconde && !st;
+    l += `<div class="e ${st}${(e.id === ultimo || (modo === 'prova' && e.id === sel)) ? ' now' : ''}${cl ? ' cliccabile' : ''}" ${cl ? `data-id="${e.id}"` : ''}>` +
+         `<div class="t">${i+1}. ${e.a}–${e.b} · costo ${e.w}</div><div class="s">${eti}</div></div>`;
+  });
+  $('elenco').innerHTML = l;
+
+  // controlli
+  $('indietro').disabled = passo === 0;
+  $('avanti').disabled = passo === ordine.length;
+  $('stato-g').textContent = `Strade prese: ${s.prese} · Costo totale: ${s.totale}`;
+  $('stato-p').textContent = `Prese: ${s.prese} · Costo: ${s.totale} · Errori: ${errori}`;
+  const finito = modo === 'prova' && s.prese === N - 1;
+  const e = sel !== null ? arco(sel) : null;
+  $('selez').textContent = e ? `Selezionata: ${e.a}–${e.b} (costo ${e.w})` : 'Nessuna strada selezionata';
+  $('prendo').disabled = $('scarto').disabled = !e || finito;
+  $('m-guarda').classList.toggle('on', modo === 'guarda');
+  $('m-prova').classList.toggle('on', modo === 'prova');
+  $('ctl-guarda').classList.toggle('nascosto', modo !== 'guarda');
+  $('ctl-prova').classList.toggle('nascosto', modo !== 'prova');
+  $('hint').textContent = modo === 'guarda'
+    ? 'Suggerimento: puoi usare le frecce ← → della tastiera. Le città con lo stesso colore sono già collegate tra loro; quelle grigie sono ancora isolate. A parità di costo si può guardare prima una qualsiasi: il risultato finale non cambia.'
+    : 'Clicca una strada sul grafo (o nell\'elenco) per selezionarla, poi premi Prendo o Scarto. Gli errori vengono segnalati subito e non fanno avanzare la prova. Togli la spunta da «Mostra soluzione» per allenarti senza aiuti.';
+}
+
+// ---------- Modo Prova ----------
+function flash(id) { errId = id; setTimeout(() => { errId = null; disegna(); }, 1200); }
+function decidi(esito) {
+  const e = arco(sel); if (!e) return;
+  const s = stato(decisioni);
+  const min = nonEsaminate()[0].w;
+  const errore = txt => { errori++; msgCls = 'skip'; msgTxt = 'Errore: ' + txt; flash(e.id); disegna(); };
+  if (e.w > min) return errore(`esiste ancora una strada non esaminata che costa meno (costo ${min}). Si parte sempre dalla più economica.`);
+  const collegate = s.trova(e.a) === s.trova(e.b);
+  if (esito === 'take' && collegate)
+    return errore(`${e.a} e ${e.b} sono già collegate (${percorso(e.a, e.b, s.preseIds).join('–')}): prendendo ${e.a}–${e.b} chiuderesti un giro inutile.`);
+  if (esito === 'skip' && !collegate)
+    return errore(`${e.a} e ${e.b} non sono ancora collegate: questa strada serve, non puoi scartarla.`);
+  decisioni.push({ id: e.id, esito });
+  msgCls = esito; msgTxt = esito === 'take'
+    ? `Giusto: ${e.a} e ${e.b} erano in gruppi diversi, strada presa.`
+    : `Giusto: ${e.a} e ${e.b} erano già collegate, strada scartata.`;
+  const s2 = stato(decisioni);
+  if (s2.prese === N - 1) {
+    msgTxt += ` Hai collegato tutte le città con ${s2.prese} strade. Costo totale ${s2.totale}. Errori commessi: ${errori}.`;
+    sel = null;
+  } else sel = mostra ? prossimo() : null;
+  disegna();
+}
+function seleziona(id) {
+  if (modo !== 'prova' || stato(decisioni).prese === N - 1) return;
+  if (decisioni.some(d => d.id === id)) return;     // già decisa
+  sel = id; disegna();
+}
+
+// ---------- Modo Guarda ----------
+function avanti() { if (passo < ordine.length) { passo++; disegna(); } else fermaAuto(); }
+function indietro() { if (passo > 0) { passo--; disegna(); } }
+function fermaAuto() { if (timer) { clearInterval(timer); timer = null; } $('auto').textContent = 'Riproduci'; }
+function toggleAuto() {
+  if (timer) { fermaAuto(); return; }
+  if (passo === ordine.length) passo = 0;
+  $('auto').textContent = 'Pausa'; disegna();
+  timer = setInterval(avanti, 1800);
+}
+
+// ---------- Modo ----------
+function impostaModo(m) { modo = m; azzera(); }
+
+// ---------- Eventi ----------
+$('avanti').onclick = () => { fermaAuto(); avanti(); };
+$('indietro').onclick = () => { fermaAuto(); indietro(); };
+$('reset').onclick = azzera;
+$('auto').onclick = toggleAuto;
+$('m-guarda').onclick = () => impostaModo('guarda');
+$('m-prova').onclick = () => impostaModo('prova');
+$('casuali').onclick = () => carica(pesiCasuali());
+$('iniziale').onclick = () => carica(null);
+$('prendo').onclick = () => decidi('take');
+$('scarto').onclick = () => decidi('skip');
+$('reset-p').onclick = azzera;
+$('mostra').onchange = e => { mostra = e.target.checked; sel = mostra ? prossimo() : null; disegna(); };
+document.addEventListener('click', ev => {
+  const el = ev.target.closest && ev.target.closest('[data-id]');
+  if (el) seleziona(Number(el.getAttribute('data-id')));
+});
+document.addEventListener('keydown', e => {
+  if (modo !== 'guarda') return;
+  if (e.key === 'ArrowRight') { fermaAuto(); avanti(); }
+  if (e.key === 'ArrowLeft') { fermaAuto(); indietro(); }
+});
+
+// ---------- Avvio ----------
+Palestra.onTema(disegna);
+carica(null);
+Palestra.legami('legami', 'kruskal');
+Palestra.init();
+</script>
+</body>
+</html>

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Torre di Hanoi – Palestra AlgoSolver</title>
+<link rel="stylesheet" href="palestra.css">
+<style>
+  .seg { display:inline-flex; gap:0; }
+  .seg button { border-radius:0; margin-left:-1px; padding:8px 14px; }
+  .seg button:first-child { border-radius:8px 0 0 8px; margin-left:0; }
+  .seg button:last-child { border-radius:0 8px 8px 0; }
+  .etic { color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <div id="nav" class="nav"></div>
+      <h1>Torre di Hanoi</h1>
+      <p class="sub">Il problema classico per capire la ricorsione.</p>
+    </div>
+    <button id="tema" aria-label="Cambia tema"></button>
+  </header>
+
+  <div class="intro">
+    <strong>Il problema</strong>
+    <p style="margin:6px 0 0">Ci sono tre pioli (A, B, C) e dei dischi di grandezza diversa, tutti impilati su A dal più grande (sotto) al più piccolo (sopra). Bisogna portarli tutti su C, rispettando tre regole:</p>
+    <ol>
+      <li>si muove un disco alla volta;</li>
+      <li>si può prendere solo il disco in cima a un piolo;</li>
+      <li>un disco non può mai stare sopra uno più piccolo.</li>
+    </ol>
+  </div>
+
+  <div class="barra">
+    <button id="m-guarda">Guarda</button>
+    <button id="m-prova">Prova tu</button>
+    <span class="sep"></span>
+    <span class="etic">Dischi</span>
+    <span class="seg" id="seg-n"></span>
+  </div>
+
+  <div class="box">
+    <svg id="svg" viewBox="0 0 680 300" role="img" aria-label="Tre pioli con i dischi">
+      <g id="scena"></g>
+    </svg>
+  </div>
+
+  <div class="barra" id="ctl-guarda">
+    <button id="indietro">◀ Indietro</button>
+    <button id="avanti" class="primary">Avanti ▶</button>
+    <button id="auto">Riproduci</button>
+    <button id="reset">Ricomincia</button>
+    <select id="vel" aria-label="Velocità">
+      <option value="1600">Lenta</option>
+      <option value="900" selected>Media</option>
+      <option value="400">Veloce</option>
+    </select>
+    <span class="stato" id="stato-g"></span>
+  </div>
+
+  <div class="barra nascosto" id="ctl-prova">
+    <button id="aiuto">Suggerimento</button>
+    <button id="reset-p">Ricomincia prova</button>
+    <span class="stato" id="stato-p"></span>
+  </div>
+
+  <div id="msg"></div>
+  <p class="hint" id="hint"></p>
+
+  <h2>L'idea in breve</h2>
+  <div class="spiega">
+    <p style="margin:0">Per portare <b>n</b> dischi da A a C:</p>
+    <ol>
+      <li>porta i <b>n − 1</b> dischi più piccoli da A a B (usando C);</li>
+      <li>porta il disco più grande da A a C;</li>
+      <li>porta i <b>n − 1</b> dischi da B a C (usando A).</li>
+    </ol>
+    <p>I punti 1 e 3 sono <em>lo stesso problema</em> con un disco in meno: per questo si dice che la soluzione è <b>ricorsiva</b>. Si va avanti finché resta un disco solo, che si sposta e basta.</p>
+    <p>Contare le mosse: se M(n) è il numero di mosse per n dischi, allora M(n) = 2·M(n − 1) + 1, cioè <b>2ⁿ − 1</b>. Ogni disco in più raddoppia (quasi) il lavoro.</p>
+    <p style="margin-bottom:0"><b>Per risolverla a mano:</b> a mosse alterne sposta il disco più piccolo, sempre nello stesso verso (con n pari A→B→C→A…, con n dispari A→C→B→A…), e nell'altra mossa fai l'unica mossa possibile tra gli altri due pioli.</p>
+  </div>
+  <table class="tab" id="tabella"></table>
+
+  <div class="legami" id="legami"></div>
+</main>
+
+<script src="collegamenti.js"></script>
+<script src="palestra.js"></script>
+<script>
+// ---------- Dati ----------
+const PIOLI = [130, 340, 550];            // posizione orizzontale dei tre pioli
+const NOMI = ['A', 'B', 'C'];
+const BASE_Y = 250, ALTEZZA = 24, PASSO_Y = 26;
+const COLORI = {
+  dark:  [null, '#f87171', '#fb923c', '#facc15', '#4ade80', '#38bdf8', '#a78bfa'],
+  light: [null, '#dc2626', '#ea580c', '#ca8a04', '#16a34a', '#0284c7', '#7c3aed']
+};
+
+// ---------- Stato ----------
+let n = 4, modo = 'guarda';
+let pos = [];                  // pos[k] = piolo (0, 1, 2) del disco k; disco 1 = il più piccolo
+let soluzione = [], passo = 0, timer = null;                       // modo Guarda
+let mosse = 0, errori = 0, aiuti = 0, sel = null, suggerito = null, finito = false;  // modo Prova
+let msgTxt = '', msgCls = '', ultimoDisco = null;
+
+const $ = id => document.getElementById(id);
+
+// ---------- Logica ----------
+function inizio() { const p = [null]; for (let k = 1; k <= n; k++) p.push(0); return p; }
+
+// Mosse ottimali [disco, da, a] per portare tutti i dischi sul piolo "dest" partendo da p
+function mosseDa(p0, dest) {
+  const p = p0.slice(), m = [];
+  (function r(k, d) {
+    if (k === 0) return;
+    if (p[k] === d) { r(k - 1, d); return; }          // il disco k è già a posto
+    const alt = 3 - p[k] - d;                           // il terzo piolo, quello d'appoggio
+    r(k - 1, alt);                                      // 1) i più piccoli sul piolo d'appoggio
+    m.push([k, p[k], d]); p[k] = d;                     // 2) il disco k va a destinazione
+    r(k - 1, d);                                        // 3) i più piccoli sopra di lui
+  })(n, dest);
+  return m;
+}
+// Disco in cima al piolo q (il più piccolo tra quelli presenti), oppure null
+function cima(p, q) { for (let k = 1; k <= n; k++) if (p[k] === q) return k; return null; }
+function posAlPasso(k) {
+  const p = inizio();
+  for (let i = 0; i < k; i++) p[soluzione[i][0]] = soluzione[i][2];
+  return p;
+}
+const tuttiSuC = p => { for (let k = 1; k <= n; k++) if (p[k] !== 2) return false; return true; };
+const minimo = () => Math.pow(2, n) - 1;
+
+function azzera() {
+  fermaAuto();
+  pos = inizio();
+  soluzione = mosseDa(pos, 2); passo = 0;
+  mosse = 0; errori = 0; aiuti = 0; sel = null; suggerito = null; finito = false;
+  msgTxt = ''; msgCls = ''; ultimoDisco = null;
+  disegna();
+}
+
+// ---------- Disegno ----------
+function disegna() {
+  const T = Palestra.tema(), col = COLORI[T];
+  const p = modo === 'guarda' ? posAlPasso(passo) : pos;
+  const ult = modo === 'guarda' && passo > 0 ? soluzione[passo - 1][0] : ultimoDisco;
+  const verde = T === 'dark' ? '#2dd4bf' : '#0f766e';
+  let h = '';
+  for (let q = 0; q < 3; q++) {
+    const x = PIOLI[q];
+    // piolo, base ed etichetta
+    h += `<rect x="${x-96}" y="${BASE_Y}" width="192" height="10" rx="4" style="fill:var(--line)"/>`;
+    h += `<rect x="${x-4}" y="70" width="8" height="${BASE_Y-70}" rx="3" style="fill:var(--line)"/>`;
+    const evid = modo === 'prova' && ((sel === q) || (suggerito && suggerito[2] === q));
+    h += `<text x="${x}" y="${BASE_Y+34}" text-anchor="middle" font-size="18" font-weight="700" style="fill:${evid ? 'var(--accent)' : 'var(--muted)'}">${NOMI[q]}${q === 2 ? ' (arrivo)' : ''}</text>`;
+    // dischi dal basso verso l'alto: prima i più grandi
+    const dischi = []; for (let k = n; k >= 1; k--) if (p[k] === q) dischi.push(k);
+    dischi.forEach((k, livello) => {
+      const w = 40 + k * 26;
+      const sollevato = modo === 'prova' && sel === q && livello === dischi.length - 1;
+      const y = sollevato ? 28 : BASE_Y - (livello + 1) * PASSO_Y;
+      const evidenzia = (k === ult) || (suggerito && suggerito[0] === k);
+      h += `<rect x="${x - w/2}" y="${y}" width="${w}" height="${ALTEZZA}" rx="6" fill="${col[k]}" stroke="${evidenzia ? 'var(--ink)' : 'none'}" stroke-width="3"/>`;
+      h += `<text x="${x}" y="${y + ALTEZZA/2}" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="700" fill="#0f172a">${k}</text>`;
+    });
+    if (modo === 'prova')   // area cliccabile del piolo
+      h += `<rect data-peg="${q}" x="${x-100}" y="10" width="200" height="${BASE_Y+20}" fill="transparent" style="cursor:pointer"/>`;
+  }
+  $('scena').innerHTML = h;
+
+  // messaggio
+  const msg = $('msg');
+  if (modo === 'guarda') {
+    msg.className = ''; msg.textContent = `Premi Avanti: la soluzione automatica richiede ${minimo()} mosse.`;
+    if (passo > 0) {
+      const [k, da, a] = soluzione[passo - 1];
+      msg.textContent = `Mossa ${passo}: sposto il disco ${k} da ${NOMI[da]} a ${NOMI[a]}.`;
+      if (passo === soluzione.length) { msg.className = 'ok'; msg.textContent += ` Fatto: ${passo} mosse = 2^${n} − 1.`; }
+    }
+  } else {
+    msg.className = msgCls;
+    msg.textContent = msgTxt || 'Clicca il piolo da cui vuoi prendere il disco in cima, poi il piolo dove vuoi metterlo.';
+  }
+
+  $('stato-g').textContent = `Mossa ${passo} di ${soluzione.length}`;
+  $('stato-p').textContent = `Mosse: ${mosse} · Minimo: ${minimo()} · Errori: ${errori}`;
+  $('indietro').disabled = passo === 0;
+  $('avanti').disabled = passo === soluzione.length;
+  $('aiuto').disabled = finito;
+  $('m-guarda').classList.toggle('on', modo === 'guarda');
+  $('m-prova').classList.toggle('on', modo === 'prova');
+  $('ctl-guarda').classList.toggle('nascosto', modo !== 'guarda');
+  $('ctl-prova').classList.toggle('nascosto', modo !== 'prova');
+  $('hint').textContent = modo === 'guarda'
+    ? 'Suggerimento: puoi usare le frecce ← → della tastiera. Il numero sul disco è la sua grandezza (1 = il più piccolo).'
+    : 'Il disco selezionato si solleva. Se sbagli, la mossa non viene eseguita e l\'errore viene contato. Il pulsante Suggerimento indica la prossima mossa giusta dalla posizione in cui sei.';
+  // tabella mosse minime
+  let t = '<tr><th>Dischi</th>' + [1,2,3,4,5,6,7,8,10].map(i => `<th>${i}</th>`).join('') + '</tr><tr class="ev0"><td>Mosse minime (2ⁿ − 1)</td>' +
+          [1,2,3,4,5,6,7,8,10].map(i => `<td${i === n ? ' style="background:var(--ok-bg);font-weight:700"' : ''}>${Math.pow(2, i) - 1}</td>`).join('') + '</tr>';
+  $('tabella').innerHTML = t;
+}
+
+// ---------- Modo Prova ----------
+function clicca(q) {
+  if (modo !== 'prova' || finito) return;
+  suggerito = null; ultimoDisco = null;
+  if (sel === null) {
+    if (cima(pos, q) === null) { msgCls = ''; msgTxt = `Il piolo ${NOMI[q]} è vuoto: scegli un piolo che abbia dei dischi.`; }
+    else { sel = q; msgCls = ''; msgTxt = `Hai preso il disco ${cima(pos, q)} da ${NOMI[q]}. Dove lo metti?`; }
+    return disegna();
+  }
+  if (sel === q) { sel = null; msgCls = ''; msgTxt = 'Mossa annullata.'; return disegna(); }
+  const k = cima(pos, sel), sopra = cima(pos, q);
+  if (sopra !== null && sopra < k) {
+    errori++; msgCls = 'err';
+    msgTxt = `Errore: il disco ${k} è più grande del disco ${sopra}, non puoi metterlo sopra. Un disco grande non sta mai su uno più piccolo.`;
+    sel = null; return disegna();
+  }
+  pos[k] = q; mosse++; ultimoDisco = k; msgCls = 'ok';
+  msgTxt = `Disco ${k} spostato da ${NOMI[sel]} a ${NOMI[q]}.`;
+  sel = null;
+  if (tuttiSuC(pos)) {
+    finito = true;
+    msgTxt += ` Completato in ${mosse} mosse (minimo possibile ${minimo()}). Errori: ${errori}.` +
+              (mosse === minimo() ? ' Soluzione perfetta!' : ` Con ${mosse - minimo()} mosse in più del necessario.`);
+  }
+  disegna();
+}
+function suggerisci() {
+  if (finito) return;
+  sel = null;
+  const m = mosseDa(pos, 2)[0];
+  suggerito = m; aiuti++; msgCls = '';
+  msgTxt = `Suggerimento: sposta il disco ${m[0]} da ${NOMI[m[1]]} a ${NOMI[m[2]]}.`;
+  disegna();
+}
+
+// ---------- Modo Guarda ----------
+function avanti() { if (passo < soluzione.length) { passo++; disegna(); } else fermaAuto(); }
+function indietro() { if (passo > 0) { passo--; disegna(); } }
+function fermaAuto() { if (timer) { clearInterval(timer); timer = null; } $('auto').textContent = 'Riproduci'; }
+function toggleAuto() {
+  if (timer) { fermaAuto(); return; }
+  if (passo === soluzione.length) passo = 0;
+  $('auto').textContent = 'Pausa'; disegna();
+  timer = setInterval(avanti, Number($('vel').value));
+}
+
+// ---------- Scelte ----------
+function impostaN(v) {
+  n = v;
+  $('seg-n').innerHTML = [3, 4, 5, 6].map(i => `<button data-n="${i}" class="${i === n ? 'on' : ''}">${i}</button>`).join('');
+  azzera();
+}
+function impostaModo(m) { modo = m; azzera(); }
+
+// ---------- Eventi ----------
+$('avanti').onclick = () => { fermaAuto(); avanti(); };
+$('indietro').onclick = () => { fermaAuto(); indietro(); };
+$('reset').onclick = azzera;
+$('reset-p').onclick = azzera;
+$('auto').onclick = toggleAuto;
+$('aiuto').onclick = suggerisci;
+$('m-guarda').onclick = () => impostaModo('guarda');
+$('m-prova').onclick = () => impostaModo('prova');
+$('vel').onchange = () => { if (timer) { fermaAuto(); toggleAuto(); } };
+document.addEventListener('click', ev => {
+  const b = ev.target.closest && ev.target.closest('[data-n]');
+  if (b) return impostaN(Number(b.getAttribute('data-n')));
+  const c = ev.target.closest && ev.target.closest('[data-peg]');
+  if (c) clicca(Number(c.getAttribute('data-peg')));
+});
+document.addEventListener('keydown', e => {
+  if (modo !== 'guarda') return;
+  if (e.key === 'ArrowRight') { fermaAuto(); avanti(); }
+  if (e.key === 'ArrowLeft') { fermaAuto(); indietro(); }
+});
+
+// ---------- Avvio ----------
+Palestra.onTema(disegna);
+impostaN(4);
+Palestra.legami('legami', 'hanoi');
+Palestra.init();
+</script>
+</body>
+</html>

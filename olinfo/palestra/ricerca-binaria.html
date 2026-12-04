@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ricerca binaria – Palestra AlgoSolver</title>
+<link rel="stylesheet" href="palestra.css">
+<style>
+  .seg { display:inline-flex; gap:0; }
+  .seg button { border-radius:0; margin-left:-1px; padding:8px 14px; }
+  .seg button:first-child { border-radius:8px 0 0 8px; margin-left:0; }
+  .seg button:last-child { border-radius:0 8px 8px 0; }
+  .etic { color:var(--muted); }
+  #k-val { font-weight:700; min-width:5.5em; }
+  input[type=range] { flex:1; min-width:160px; accent-color:var(--accent); }
+  #passi { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:8px; margin-top:8px; }
+  .p { border:1px solid var(--line); border-radius:8px; padding:8px 10px; background:var(--card); }
+  .p .t { font-weight:600; }
+  .p .s { font-size:.85rem; color:var(--muted); }
+  .p.sprecata { border-color:var(--no); background:var(--no-bg); }
+  .p.sprecata .s { color:var(--no); }
+  #titolo-passi { margin:12px 0 0; color:var(--muted); font-size:.9rem; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <div id="nav" class="nav"></div>
+      <h1>Ricerca binaria</h1>
+      <p class="sub">Trovare un elemento nascosto dimezzando ogni volta le possibilità.</p>
+    </div>
+    <button id="tema" aria-label="Cambia tema"></button>
+  </header>
+
+  <div class="intro">
+    <strong>Il problema</strong>
+    <p style="margin:6px 0 0">Un numero è nascosto tra 1 e N. Puoi fare solo domande del tipo <b>«il numero è ≤ k?»</b> e ricevi sì o no. Qual è il numero minimo di domande che garantisce di trovarlo, <em>anche se sei sfortunato</em>?</p>
+    <p style="margin:8px 0 0">È lo stesso schema di «trova l'interruttore rotto tra 512»: ogni misura ti dice se il guasto è in un gruppo o no.</p>
+  </div>
+
+  <div class="barra">
+    <button id="m-guarda">Guarda</button>
+    <button id="m-prova">Prova tu</button>
+    <span class="sep"></span>
+    <span class="etic">Numeri da 1 a</span>
+    <span class="seg" id="seg-n"></span>
+    <button id="nuovo">Nuovo numero</button>
+  </div>
+
+  <div class="box">
+    <svg id="svg" viewBox="0 0 680 200" role="img" aria-label="Barra dei numeri ancora possibili">
+      <g id="scena"></g>
+    </svg>
+  </div>
+
+  <div class="barra" id="ctl-guarda">
+    <button id="indietro">◀ Indietro</button>
+    <button id="avanti" class="primary">Avanti ▶</button>
+    <button id="auto">Riproduci</button>
+    <button id="reset">Ricomincia</button>
+    <span class="stato" id="stato-g"></span>
+  </div>
+
+  <div class="barra nascosto" id="ctl-prova">
+    <span id="k-val"></span>
+    <input type="range" id="k-slider" aria-label="Valore di k">
+    <button id="meta">A metà</button>
+    <button id="chiedi" class="primary">Chiedi</button>
+    <button id="reset-p">Ricomincia prova</button>
+    <span class="stato" id="stato-p"></span>
+  </div>
+
+  <div id="msg"></div>
+  <p class="hint" id="hint"></p>
+  <div id="titolo-passi"></div>
+  <div id="passi"></div>
+
+  <h2>L'idea in breve</h2>
+  <div class="spiega">
+    <ul>
+      <li><b>Dimezzare:</b> chiedi sempre «il numero è ≤ metà dell'intervallo?». Qualunque sia la risposta, metà dei numeri sparisce.</li>
+      <li><b>Quante domande:</b> dopo q domande restano al più N / 2<sup>q</sup> numeri. Ti fermi quando ne resta uno: servono tante domande quante servono per far arrivare 2<sup>q</sup> a N, cioè <b>⌈log₂ N⌉</b>.</li>
+      <li><b>Perché è potente:</b> cercando «uno alla volta» servirebbero fino a N − 1 domande; con la ricerca binaria il numero cresce pochissimo anche se N cresce moltissimo.</li>
+      <li><b>Quando si può usare:</b> serve una domanda con risposta «sì» fino a un certo punto e «no» dopo (qui: «≤ k?»). Se le cose sono in ordine, o ogni misura dice «da questa parte o dall'altra», si può dimezzare.</li>
+    </ul>
+  </div>
+  <table class="tab" id="tabella"></table>
+
+  <div class="legami" id="legami"></div>
+</main>
+
+<script src="collegamenti.js"></script>
+<script src="palestra.js"></script>
+<script>
+// ---------- Dati ----------
+const X0 = 20, LARG = 640, Y0 = 70, ALT = 56;     // barra nel disegno
+let N = 32, modo = 'guarda';
+let bersaglio = 1;                                 // numero nascosto
+let passiG = [], passo = 0, timer = null;          // modo Guarda
+let lo = 1, hi = 32, storia = [], domande = 0, errori = 0, subottime = 0, finito = false;  // modo Prova
+let kScelto = 16, msgTxt = '', msgCls = '';
+
+const $ = id => document.getElementById(id);
+const minimoDomande = (m) => { let q = 0; while (Math.pow(2, q) < m) q++; return q; };   // ⌈log₂ m⌉
+
+// ---------- Logica ----------
+// Tutti i passi della ricerca binaria per un dato numero nascosto
+function passiDa(x, n) {
+  let a = 1, b = n; const r = [];
+  while (a < b) {
+    const k = Math.floor((a + b) / 2), si = x <= k;
+    if (si) b = k; else a = k + 1;
+    r.push({ k, si, lo: a, hi: b });
+  }
+  return r;
+}
+function nuovoNumero() { bersaglio = 1 + Math.floor(Math.random() * N); }
+function azzera(rigenera) {
+  fermaAuto();
+  if (rigenera) nuovoNumero();
+  passiG = passiDa(bersaglio, N); passo = 0;
+  lo = 1; hi = N; storia = []; domande = 0; errori = 0; subottime = 0; finito = false;
+  kScelto = Math.floor((1 + N) / 2); msgTxt = ''; msgCls = '';
+  const s = $('k-slider'); s.min = 1; s.max = N - 1; s.value = kScelto;
+  disegna();
+}
+
+// ---------- Disegno ----------
+function disegna() {
+  const g = modo === 'guarda';
+  const a = g ? (passo > 0 ? passiG[passo - 1].lo : 1) : lo;
+  const b = g ? (passo > 0 ? passiG[passo - 1].hi : N) : hi;
+  const mostraNum = g || finito;                 // in "Prova tu" il numero resta nascosto fino alla fine
+  const w = LARG / N, x = i => X0 + (i - 1) * w; // inizio della casella i
+  let h = '';
+  // zone: scartata (sinistra), ancora possibile, scartata (destra)
+  if (a > 1) h += `<rect x="${x(1)}" y="${Y0}" width="${x(a) - x(1)}" height="${ALT}" style="fill:var(--line)" fill-opacity=".5"/>`;
+  h += `<rect x="${x(a)}" y="${Y0}" width="${x(b + 1) - x(a)}" height="${ALT}" style="fill:var(--accent)" fill-opacity=".35"/>`;
+  if (b < N) h += `<rect x="${x(b + 1)}" y="${Y0}" width="${x(N + 1) - x(b + 1)}" height="${ALT}" style="fill:var(--line)" fill-opacity=".5"/>`;
+  // separatori e numeri
+  if (N <= 64) for (let i = 1; i <= N + 1; i++) h += `<line x1="${x(i)}" y1="${Y0}" x2="${x(i)}" y2="${Y0 + ALT}" style="stroke:var(--line)" stroke-width="1"/>`;
+  h += `<rect x="${X0}" y="${Y0}" width="${LARG}" height="${ALT}" fill="none" style="stroke:var(--muted)" stroke-width="1.5"/>`;
+  if (N <= 32) for (let i = 1; i <= N; i++)
+    h += `<text x="${x(i) + w/2}" y="${Y0 + ALT/2}" text-anchor="middle" dominant-baseline="central" font-size="${N <= 16 ? 15 : 11}" style="fill:var(--ink)">${i}</text>`;
+  else for (const t of [1, N / 4, N / 2, 3 * N / 4, N])
+    h += `<text x="${x(t) + (t === N ? w : 0)}" y="${Y0 + ALT + 18}" text-anchor="middle" font-size="12" style="fill:var(--muted)">${t}</text>`;
+  // estremi dell'intervallo ancora possibile
+  h += `<text x="${(x(a) + x(b + 1)) / 2}" y="${Y0 - 14}" text-anchor="middle" font-size="15" font-weight="700" style="fill:var(--accent)">restano ${a}–${b} (${b - a + 1} numeri)</text>`;
+  // numero nascosto
+  if (mostraNum) {
+    const cx = x(bersaglio) + w / 2;
+    h += `<path d="M${cx} ${Y0 + ALT + 4} l-8 14 h16 z" style="fill:var(--ok)"/>`;
+    h += `<text x="${cx}" y="${Y0 + ALT + 40}" text-anchor="middle" font-size="14" font-weight="700" style="fill:var(--ok)">${bersaglio}</text>`;
+  } else {
+    h += `<text x="${X0}" y="${Y0 + ALT + 40}" font-size="14" style="fill:var(--muted)">Numero nascosto: ?</text>`;
+  }
+  // domanda scelta (solo in "Prova tu")
+  if (!g && !finito) {
+    const xb = x(kScelto + 1);
+    h += `<line x1="${xb}" y1="${Y0 - 6}" x2="${xb}" y2="${Y0 + ALT + 6}" style="stroke:var(--ink)" stroke-width="2.5" stroke-dasharray="5 4"/>`;
+    h += `<text x="${xb}" y="${Y0 + ALT + 92}" text-anchor="middle" font-size="13" style="fill:var(--ink)">«≤ ${kScelto}?»</text>`;
+    h += `<rect data-barra="1" x="${X0}" y="${Y0 - 10}" width="${LARG}" height="${ALT + 20}" fill="transparent" style="cursor:pointer"/>`;
+  }
+  $('scena').innerHTML = h;
+
+  // messaggio
+  const msg = $('msg');
+  if (g) {
+    msg.className = ''; msg.textContent = `Il numero nascosto è ${bersaglio}. Premi Avanti: a ogni passo chiedo se è ≤ della metà dell'intervallo.`;
+    if (passo > 0) {
+      const p = passiG[passo - 1];
+      msg.textContent = `Domanda ${passo}: il numero è ≤ ${p.k}? ${p.si ? 'Sì' : 'No'}. Restano ${p.lo}–${p.hi} (${p.hi - p.lo + 1} numeri).`;
+      if (p.lo === p.hi) { msg.className = 'ok'; msg.textContent += ` Trovato: ${p.lo}, in ${passo} domande (massimo possibile ${minimoDomande(N)}).`; }
+    }
+  } else {
+    msg.className = msgCls;
+    msg.textContent = msgTxt || `Scegli k con il cursore (o cliccando sulla barra) e premi Chiedi. Ti dirò se il numero è ≤ k.`;
+  }
+
+  // elenco dei passaggi
+  let rows = '';
+  const lista = g ? passiG.slice(0, passo) : storia;
+  lista.forEach((p, i) => {
+    rows += `<div class="p${p.sprecata ? ' sprecata' : ''}"><div class="t">${i + 1}. ≤ ${p.k}? ${p.si ? 'Sì' : 'No'}</div><div class="s">restano ${p.lo}–${p.hi} (${p.hi - p.lo + 1})</div></div>`;
+  });
+  $('passi').innerHTML = rows;
+  $('titolo-passi').textContent = lista.length ? 'Domande fatte' : '';
+
+  // controlli
+  $('stato-g').textContent = `Domanda ${passo} di ${passiG.length}`;
+  $('stato-p').textContent = `Domande: ${domande} · Massimo ottimale: ${minimoDomande(N)} · Errori: ${errori}`;
+  $('indietro').disabled = passo === 0;
+  $('avanti').disabled = passo === passiG.length;
+  $('chiedi').disabled = finito; $('meta').disabled = finito; $('k-slider').disabled = finito;
+  $('k-val').textContent = `k = ${kScelto}`;
+  $('k-slider').value = kScelto;
+  $('m-guarda').classList.toggle('on', g);
+  $('m-prova').classList.toggle('on', !g);
+  $('ctl-guarda').classList.toggle('nascosto', !g);
+  $('ctl-prova').classList.toggle('nascosto', g);
+  $('hint').textContent = g
+    ? 'Suggerimento: puoi usare le frecce ← → della tastiera. Con «Nuovo numero» cambia il numero nascosto: il numero di domande non cambia di molto.'
+    : 'Una domanda inutile (già sai la risposta) viene segnalata come errore. «A metà» mette k nel punto migliore, ma sta a te premere Chiedi.';
+  // tabella: domande necessarie
+  const vals = [8, 16, 32, 64, 512, 1024, 1000000];
+  $('tabella').innerHTML = '<tr><th>N</th>' + vals.map(v => `<th>${v.toLocaleString('it-IT')}</th>`).join('') + '</tr>' +
+    '<tr><td>Ricerca binaria ⌈log₂ N⌉</td>' + vals.map(v => `<td${v === N ? ' style="background:var(--ok-bg);font-weight:700"' : ''}>${minimoDomande(v)}</td>`).join('') + '</tr>' +
+    '<tr><td>Uno alla volta (N − 1)</td>' + vals.map(v => `<td>${(v - 1).toLocaleString('it-IT')}</td>`).join('') + '</tr>';
+}
+
+// ---------- Modo Prova ----------
+function chiedi() {
+  if (finito) return;
+  const k = kScelto, n = hi - lo + 1;
+  if (k < lo || k >= hi) {
+    errori++; msgCls = 'err';
+    msgTxt = `Errore: domanda inutile. Sai già che il numero è tra ${lo} e ${hi}, quindi la risposta a «≤ ${k}?» è ${k >= hi ? 'sì' : 'no'} e non ti dice nulla di nuovo.`;
+    return disegna();
+  }
+  const si = bersaglio <= k;
+  const sinistra = k - lo + 1, destra = hi - k, peggiore = Math.max(sinistra, destra), meta = Math.ceil(n / 2);
+  const sprecata = peggiore > meta;
+  if (si) hi = k; else lo = k + 1;
+  domande++;
+  storia.push({ k, si, lo, hi, sprecata });
+  msgCls = ''; msgTxt = `Il numero è ≤ ${k}? ${si ? 'Sì' : 'No'}. Restano ${lo}–${hi} (${hi - lo + 1} numeri).`;
+  if (sprecata) {
+    subottime++;
+    msgTxt += ` Non era la domanda migliore: nel caso peggiore restavano fino a ${peggiore} numeri, a metà ne sarebbero rimasti al più ${meta}.`;
+  }
+  if (lo === hi) {
+    finito = true; msgCls = 'ok';
+    msgTxt = `Trovato: il numero è ${lo}, in ${domande} domande. Con la strategia migliore ne bastano al massimo ${minimoDomande(N)}` +
+      (domande > minimoDomande(N) ? ` (ne hai usate ${domande - minimoDomande(N)} in più).` : ' e le hai rispettate.') +
+      ` Uno alla volta ne sarebbero servite fino a ${N - 1}.`;
+  } else {
+    kScelto = Math.min(Math.max(Math.floor((lo + hi) / 2), 1), N - 1);
+  }
+  disegna();
+}
+function aMeta() { kScelto = Math.min(Math.max(Math.floor((lo + hi) / 2), 1), N - 1); disegna(); }
+// Dalla coordinata orizzontale (nel disegno) alla casella cliccata
+function kDaX(xv) { const w = LARG / N; return Math.min(Math.max(Math.floor((xv - X0) / w) + 1, 1), N - 1); }
+
+// ---------- Modo Guarda ----------
+function avanti() { if (passo < passiG.length) { passo++; disegna(); } else fermaAuto(); }
+function indietro() { if (passo > 0) { passo--; disegna(); } }
+function fermaAuto() { if (timer) { clearInterval(timer); timer = null; } $('auto').textContent = 'Riproduci'; }
+function toggleAuto() {
+  if (timer) { fermaAuto(); return; }
+  if (passo === passiG.length) passo = 0;
+  $('auto').textContent = 'Pausa'; disegna();
+  timer = setInterval(avanti, 1400);
+}
+
+// ---------- Scelte ----------
+function impostaN(v) {
+  N = v;
+  $('seg-n').innerHTML = [16, 32, 64, 512].map(i => `<button data-n="${i}" class="${i === N ? 'on' : ''}">${i}</button>`).join('');
+  azzera(true);
+}
+function impostaModo(m) { modo = m; azzera(false); }
+
+// ---------- Eventi ----------
+$('avanti').onclick = () => { fermaAuto(); avanti(); };
+$('indietro').onclick = () => { fermaAuto(); indietro(); };
+$('reset').onclick = () => azzera(false);
+$('reset-p').onclick = () => azzera(false);
+$('auto').onclick = toggleAuto;
+$('nuovo').onclick = () => azzera(true);
+$('chiedi').onclick = chiedi;
+$('meta').onclick = aMeta;
+$('k-slider').oninput = e => { kScelto = Number(e.target.value); disegna(); };
+$('m-guarda').onclick = () => impostaModo('guarda');
+$('m-prova').onclick = () => impostaModo('prova');
+document.addEventListener('click', ev => {
+  const b = ev.target.closest && ev.target.closest('[data-n]');
+  if (b) return impostaN(Number(b.getAttribute('data-n')));
+  const br = ev.target.closest && ev.target.closest('[data-barra]');
+  if (br && modo === 'prova' && !finito) {
+    const r = $('svg').getBoundingClientRect();
+    if (r.width) { kScelto = kDaX((ev.clientX - r.left) / r.width * 680); disegna(); }
+  }
+});
+document.addEventListener('keydown', e => {
+  if (modo !== 'guarda') return;
+  if (e.key === 'ArrowRight') { fermaAuto(); avanti(); }
+  if (e.key === 'ArrowLeft') { fermaAuto(); indietro(); }
+});
+
+// ---------- Avvio ----------
+Palestra.onTema(disegna);
+impostaN(32);
+Palestra.legami('legami', 'ricerca-binaria');
+Palestra.init();
+</script>
+</body>
+</html>

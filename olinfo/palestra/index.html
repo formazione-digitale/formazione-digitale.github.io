@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Palestra – AlgoSolver Hub</title>
+<link rel="stylesheet" href="palestra.css">
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <div id="nav" class="nav" data-indice></div>
+      <h1>Palestra</h1>
+      <p class="sub">Piccole pagine interattive per capire gli algoritmi che compaiono nei quesiti delle Olimpiadi: guarda la soluzione passo per passo, poi prova tu.</p>
+    </div>
+    <button id="tema" aria-label="Cambia tema"></button>
+  </header>
+
+  <div class="intro">
+    Ogni pagina ha la stessa struttura: <b>il problema</b>, un <b>esempio dinamico</b> (con la soluzione automatica e la modalità «Prova tu», che segnala subito gli errori) e una <b>spiegazione breve</b>. In fondo trovi <b>dove lo ritrovi</b>: i quesiti delle edizioni che si risolvono con lo stesso algoritmo.
+  </div>
+
+  <div id="catalogo"></div>
+</main>
+<script src="collegamenti.js"></script>
+<script src="palestra.js"></script>
+<script>
+// Ordine delle aree nell'indice; le aree senza pagine non compaiono
+const AREE = ['Grafi', 'Ricerca', 'Numeri', 'Greedy', 'Tabelle', 'Ricorsione', 'Logica', 'Contare'];
+function disegnaIndice() {
+  const dati = window.PALESTRA_LEGAMI || {}, esc = Palestra.esc;
+  const voci = Object.keys(dati).map(k => dati[k]).filter(d => d.file && d.titolo);
+  let h = '';
+  AREE.concat([...new Set(voci.map(v => v.area))].filter(a => AREE.indexOf(a) < 0)).forEach(area => {
+    const lista = voci.filter(v => v.area === area);
+    if (!lista.length) return;
+    h += `<h2>${esc(area)}</h2><div class="griglia">`;
+    lista.forEach(v => {
+      const chip = (v.quesiti || []).map(q => `<span class="chip">${esc(q.q)}</span>`).join('');
+      h += `<div class="scheda"><h3>${esc(v.titolo)}</h3><p>${esc(v.descr || '')}</p>` +
+           (chip ? `<div><span class="chip" style="border:none;padding-left:0">Quesiti:</span>${chip}</div>` : '') +
+           `<a class="apri" href="${esc(v.file)}">Apri</a></div>`;
+    });
+    h += '</div>';
+  });
+  document.getElementById('catalogo').innerHTML = h || '<p class="sub">Nessuna pagina disponibile.</p>';
+}
+disegnaIndice();
+Palestra.init();
+</script>
+</body>
+</html>
