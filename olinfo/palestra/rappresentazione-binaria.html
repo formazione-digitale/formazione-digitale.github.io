@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rappresentazione binaria – Palestra AlgoSolver</title>
+<link rel="stylesheet" href="palestra.css">
+<style>
+  .etic { color:var(--muted); }
+  .num { width:5.5em; text-align:center; font:inherit; font-weight:700; padding:6px; border-radius:10px;
+         border:2px solid var(--btn-line); background:var(--card); color:var(--ink); }
+  .num:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  .riga { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:10px 0; }
+  .bits { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:10px 0; }
+  .cella { display:flex; flex-direction:column; align-items:center; gap:4px; }
+  .bit { width:56px; height:56px; padding:0; justify-content:center; font-size:1.5rem; font-weight:800; }
+  .bit.on { background:var(--accent); color:var(--btn-ink); border-color:var(--accent); }
+  .bit.fisso { cursor:default; }
+  .bit.ev { outline:3px solid var(--ink); outline-offset:2px; }
+  .pesoet { font-size:.85rem; color:var(--muted); min-height:1.2em; }
+  .valore { text-align:center; font-size:1.3rem; font-weight:700; margin:4px 0 8px; }
+  .esito { min-height:1.4em; font-weight:600; }
+  .esito.ok { color:var(--ok); } .esito.err { color:var(--no); }
+  .grande { font-size:1.5rem; font-weight:800; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <div id="nav" class="nav"></div>
+      <h1>Rappresentazione binaria</h1>
+      <p class="sub">Come scrivere i numeri con soli 0 e 1, e perché basta così poco.</p>
+    </div>
+    <button id="tema" aria-label="Cambia tema"></button>
+  </header>
+
+  <div class="intro">
+    <strong>Il problema</strong>
+    <p style="margin:6px 0 0">Un computer conosce solo due simboli, 0 e 1. Con una fila di «interruttori» (bit), ciascuno acceso (1) o spento (0), bisogna riuscire a rappresentare un numero qualsiasi. Come si fa, e quanti numeri diversi si possono scrivere con una fila di n interruttori?</p>
+  </div>
+
+  <h2>Scopri come funziona</h2>
+  <div class="spiega" id="scopri">
+    <div id="f1">
+      <p style="margin:0"><b>1. Esplora.</b> Accendi e spegni gli interruttori e osserva il numero che compare. Prova a accenderne <em>uno solo</em> alla volta. Poi scrivi che valore ha l'interruttore in ciascuna posizione (la posizione 0 è quella più a destra):</p>
+      <div class="bits" id="es-bits"></div>
+      <div class="valore">Numero: <span id="es-val">0</span></div>
+      <div class="riga">
+        pos. 0 <input type="number" class="num" id="w0" min="0" aria-label="Valore posizione 0">
+        pos. 1 <input type="number" class="num" id="w1" min="0" aria-label="Valore posizione 1">
+        pos. 2 <input type="number" class="num" id="w2" min="0" aria-label="Valore posizione 2">
+        pos. 3 <input type="number" class="num" id="w3" min="0" aria-label="Valore posizione 3">
+        <button id="c1" class="primary">Controlla</button>
+      </div>
+      <div class="esito" id="r1"></div>
+    </div>
+    <div id="f2" class="nascosto">
+      <p style="margin:12px 0 0"><b>2. Prevedi.</b> Senza provare: che valore ha l'interruttore in posizione 7? E qual è il numero più grande che si scrive con 8 interruttori (tutti accesi)?</p>
+      <div class="riga">
+        posizione 7 <input type="number" class="num" id="p7" min="0" aria-label="Valore posizione 7">
+        8 bit tutti accesi <input type="number" class="num" id="pmax" min="0" aria-label="Valore con 8 bit accesi">
+        <button id="c2" class="primary">Controlla</button>
+      </div>
+      <div class="esito" id="r2"></div>
+    </div>
+  </div>
+
+  <div class="spiega nascosto" id="rivela">
+    <p style="margin:0"><b>La regola:</b> l'interruttore in posizione <b>i</b> vale <b>2<sup>i</sup></b>, e il numero è la somma dei valori degli interruttori accesi. Con <b>n</b> bit si scrivono <b>2<sup>n</sup></b> numeri diversi, da 0 a <b>2<sup>n</sup> − 1</b>. Ora allenati qui sotto.</p>
+  </div>
+
+  <div id="gioco" class="nascosto">
+    <h2>Allenati</h2>
+    <div class="barra">
+      <button id="m-guarda">Guarda</button>
+      <button id="m-prova">Prova tu</button>
+      <span class="sep"></span>
+      <span class="etic">Bit</span>
+      <span class="seg" id="seg-n"></span>
+      <button id="nuovo" class="primary">Nuovo numero</button>
+    </div>
+
+    <div class="box">
+      <div class="valore" id="titolo-bit"></div>
+      <div class="bits" id="bits"></div>
+      <div class="valore" id="sotto-bit"></div>
+    </div>
+
+    <div class="barra" id="ctl-guarda">
+      <button id="indietro">◀ Indietro</button>
+      <button id="avanti" class="primary">Avanti ▶</button>
+      <button id="auto">Riproduci</button>
+      <button id="reset">Ricomincia</button>
+      <span class="stato" id="stato-g"></span>
+    </div>
+
+    <div class="barra nascosto" id="ctl-prova">
+      <span class="seg" id="seg-tipo"></span>
+      <input type="number" class="num nascosto" id="risp" min="0" aria-label="Il numero">
+      <button id="controlla" class="primary">Controlla</button>
+      <button id="reset-p">Ricomincia prova</button>
+      <span class="stato" id="stato-p"></span>
+    </div>
+
+    <div id="msg"></div>
+    <p class="hint" id="hint"></p>
+  </div>
+
+  <h2>L'idea in breve</h2>
+  <div class="spiega">
+    <p style="margin:0">Il valore degli interruttori cresce di posizione in posizione, e un numero si scrive scegliendo quali accendere. Per scrivere un numero T: parti dall'interruttore più grande; se il suo valore sta ancora in T, accendilo e togli quel valore da T; poi passa al successivo, fino all'ultimo. Alla fine il resto è zero.</p>
+    <p style="margin-bottom:0">Nei problemi compare spesso: «che numero c'è nella posizione i?», «quante sequenze di n bit esistono?», operazioni che ribaltano o scambiano bit. Conoscere i valori delle posizioni permette di rispondere senza provare tutto.</p>
+  </div>
+
+  <div class="legami" id="legami"></div>
+</main>
+
+<script src="collegamenti.js"></script>
+<script src="palestra.js"></script>
+<script>
+// ---------- Stato ----------
+let modo = 'guarda', nb = 6, T = 0;
+let passiG = [], passo = 0, timer = null;                 // modo Guarda: [{peso, acceso, resto}]
+let tipo = 'numero', bits = [], errori = 0, tentativi = 0, finito = false, msgTxt = '', msgCls = '';  // modo Prova
+let es = [0, 0, 0, 0, 0, 0];                              // interruttori della sezione "Scopri" (indice = posizione)
+let fase = 1;                                             // 1 esplora, 2 prevedi, 3 regola scoperta
+const $ = id => document.getElementById(id);
+const val = id => { const t = $(id).value.trim(); return t === '' ? NaN : Number(t); };
+
+// ---------- Logica ----------
+const peso = i => Math.pow(2, i);
+const valoreDi = b => b.reduce((s, x, i) => s + x * peso(b.length - 1 - i), 0);   // b[0] = bit più grande
+function nuovoNumero() {
+  T = 1 + Math.floor(Math.random() * (peso(nb) - 2));     // mai 0 e mai tutto acceso: più interessante
+  passiG = []; let resto = T;
+  for (let i = nb - 1; i >= 0; i--) {
+    const acceso = peso(i) <= resto ? 1 : 0;
+    if (acceso) resto -= peso(i);
+    passiG.push({ peso: peso(i), acceso, resto });
+  }
+}
+function azzera(rigenera) {
+  fermaAuto();
+  if (rigenera || !T || T >= peso(nb)) nuovoNumero();   // 'Ricomincia' mantiene lo stesso numero
+  passo = 0; errori = 0; tentativi = 0; finito = false; msgTxt = ''; msgCls = '';
+  bits = tipo === 'numero' ? Array(nb).fill(0) : Array.from({ length: nb }, (_, i) => passiG[i].acceso);
+  $('risp').value = '';
+  disegna();
+}
+
+// ---------- Sezione "Scopri" ----------
+function disegnaEsplora() {
+  let h = '';
+  for (let i = 5; i >= 0; i--) h += `<div class="cella"><button class="bit${es[i] ? ' on' : ''}" data-es="${i}" aria-label="Interruttore in posizione ${i}">${es[i]}</button><div class="pesoet">pos. ${i}</div></div>`;
+  $('es-bits').innerHTML = h;
+  $('es-val').textContent = es.reduce((s, x, i) => s + x * peso(i), 0);
+}
+function esito(id, cls, txt) { $(id).className = 'esito ' + cls; $(id).textContent = txt; }
+function mostraFasi() {
+  $('f2').classList.toggle('nascosto', fase < 2);
+  $('rivela').classList.toggle('nascosto', fase < 3);
+  $('gioco').classList.toggle('nascosto', fase < 3);
+}
+function controlla1() {
+  const err = [0, 1, 2, 3].filter(i => val('w' + i) !== peso(i));
+  if (err.length) return esito('r1', 'err', `Non tornano le posizioni ${err.join(', ')}. Accendi solo quell'interruttore (gli altri spenti) e leggi il numero.`);
+  esito('r1', 'ok', 'Giusto! 1, 2, 4, 8… Come cresce il valore da una posizione alla successiva?');
+  fase = Math.max(fase, 2); mostraFasi();
+}
+function controlla2() {
+  const a = val('p7'), b = val('pmax');
+  if (a === peso(7) && b === peso(8) - 1) { esito('r2', 'ok', 'Perfetto: 128 e 255. Ecco la regola in forma generale.'); fase = 3; mostraFasi(); return azzera(true); }
+  const sb = [a !== peso(7) ? 'la posizione 7' : '', b !== peso(8) - 1 ? 'il numero con 8 bit accesi' : ''].filter(Boolean).join(' e ');
+  esito('r2', 'err', `Non torna per ${sb}. Usa quello che hai scoperto: da una posizione alla successiva il valore fa sempre la stessa cosa; con tutti accesi si sommano tutti i valori.`);
+}
+
+// ---------- Disegno del gioco ----------
+function disegnaGioco() {
+  const g = modo === 'guarda';
+  const visti = g ? passiG.slice(0, passo) : [];
+  const ult = g && passo > 0 ? passiG[passo - 1] : null;
+  let h = '';
+  for (let i = 0; i < nb; i++) {
+    const w = peso(nb - 1 - i);
+    let v, cls = 'bit';
+    if (g) { v = i < passo ? passiG[i].acceso : ''; if (i === passo - 1) cls += ' ev'; }
+    else { v = bits[i]; if (tipo === 'bit') cls += ' fisso'; }
+    if (v === 1) cls += ' on';
+    h += `<div class="cella"><button class="${cls}" ${g || tipo === 'bit' ? 'disabled' : `data-b="${i}"`}>${v}</button><div class="pesoet">${w}</div></div>`;
+  }
+  $('bits').innerHTML = h;
+  const msg = $('msg');
+  if (g) {
+    $('titolo-bit').innerHTML = `Scrivi in binario: <span class="grande">${T}</span>`;
+    $('sotto-bit').textContent = ult ? `Resto da scrivere: ${ult.resto}` : `Resto da scrivere: ${T}`;
+    msg.className = ''; msg.textContent = 'Premi Avanti: parto dall\'interruttore più grande e decido se accenderlo.';
+    if (ult) {
+      const prima = ult.acceso ? ult.resto + ult.peso : ult.resto;
+      msg.textContent = ult.acceso ? `Il valore ${ult.peso} sta in ${prima}: acceso (1). Resto ${ult.resto}.` : `Il valore ${ult.peso} è troppo grande per ${prima}: spento (0). Resto ${ult.resto}.`;
+      if (passo === passiG.length) { msg.className = 'ok'; msg.textContent += ` Finito: ${T} si scrive ${passiG.map(p => p.acceso).join('')}.`; }
+    }
+  } else {
+    if (tipo === 'numero') { $('titolo-bit').innerHTML = `Scrivi in binario: <span class="grande">${T}</span>`; $('sotto-bit').textContent = 'Clicca gli interruttori che vuoi accendere.'; }
+    else { $('titolo-bit').textContent = 'Che numero è questa sequenza?'; $('sotto-bit').textContent = 'Scrivilo nella casella e premi Controlla.'; }
+    msg.className = msgCls;
+    msg.textContent = msgTxt || (tipo === 'numero' ? 'Accendi gli interruttori giusti, poi premi Controlla.' : 'Calcola il numero e scrivilo nella casella, poi premi Controlla.');
+  }
+  $('stato-g').textContent = `Passo ${passo} di ${passiG.length}`;
+  $('stato-p').textContent = `Tentativi: ${tentativi} · Errori: ${errori}`;
+  $('indietro').disabled = passo === 0; $('avanti').disabled = passo === passiG.length;
+  $('controlla').disabled = finito; $('risp').disabled = finito;
+  $('risp').classList.toggle('nascosto', tipo !== 'bit');
+  $('m-guarda').classList.toggle('on', g); $('m-prova').classList.toggle('on', !g);
+  $('ctl-guarda').classList.toggle('nascosto', !g); $('ctl-prova').classList.toggle('nascosto', g);
+  $('seg-n').innerHTML = [4, 5, 6, 7, 8].map(i => `<button data-n="${i}" class="${i === nb ? 'on' : ''}">${i}</button>`).join('');
+  $('seg-tipo').innerHTML = [['numero', 'Numero → bit'], ['bit', 'Bit → numero']].map(([k, t]) => `<button data-tipo="${k}" class="${k === tipo ? 'on' : ''}">${t}</button>`).join('');
+  $('hint').textContent = g
+    ? 'Suggerimento: puoi usare le frecce ← → della tastiera. Il numero sotto ogni interruttore è il suo valore.'
+    : 'Il numero di tentativi e di errori viene contato. Al termine puoi provare un altro numero con «Nuovo numero».';
+}
+function disegna() { disegnaEsplora(); if (fase >= 3) disegnaGioco(); }
+
+// ---------- Modo Prova ----------
+function controlla() {
+  if (finito) return;
+  const dato = tipo === 'numero' ? valoreDi(bits) : val('risp');
+  tentativi++;
+  if (dato === (tipo === 'numero' ? T : valoreDi(bits))) {
+    finito = true; msgCls = 'ok';
+    msgTxt = tipo === 'numero' ? `Giusto: ${bits.join('')} è ${T}. Errori: ${errori}.` : `Giusto: ${bits.join('')} è ${dato}. Errori: ${errori}.`;
+  } else {
+    errori++; msgCls = 'err';
+    msgTxt = tipo === 'numero' ? 'Non è il numero richiesto: rivedi quali interruttori accendere.' : 'Non è il valore di quella sequenza: ricontrolla i valori degli interruttori accesi.';
+  }
+  disegna();
+}
+
+// ---------- Modo Guarda ----------
+function avanti() { if (passo < passiG.length) { passo++; disegna(); } else fermaAuto(); }
+function indietro() { if (passo > 0) { passo--; disegna(); } }
+function fermaAuto() { if (timer) { clearInterval(timer); timer = null; } $('auto').textContent = 'Riproduci'; }
+function toggleAuto() {
+  if (timer) { fermaAuto(); return; }
+  if (passo === passiG.length) passo = 0;
+  $('auto').textContent = 'Pausa'; disegna(); timer = setInterval(avanti, 1100);
+}
+
+// ---------- Eventi ----------
+$('c1').onclick = controlla1; $('c2').onclick = controlla2;
+$('avanti').onclick = () => { fermaAuto(); avanti(); };
+$('indietro').onclick = () => { fermaAuto(); indietro(); };
+$('reset').onclick = () => azzera(false);
+$('reset-p').onclick = () => azzera(false);
+$('auto').onclick = toggleAuto;
+$('nuovo').onclick = () => azzera(true);
+$('controlla').onclick = controlla;
+$('m-guarda').onclick = () => { modo = 'guarda'; azzera(false); };
+$('m-prova').onclick = () => { modo = 'prova'; azzera(false); };
+document.addEventListener('click', ev => {
+  const t = ev.target.closest ? ev.target : null; if (!t) return;
+  const e = t.closest('[data-es]');
+  if (e) { const i = Number(e.getAttribute('data-es')); es[i] = 1 - es[i]; return disegnaEsplora(); }
+  const n = t.closest('[data-n]');
+  if (n) { nb = Number(n.getAttribute('data-n')); return azzera(true); }
+  const k = t.closest('[data-tipo]');
+  if (k) { tipo = k.getAttribute('data-tipo'); return azzera(true); }
+  const b = t.closest('[data-b]');
+  if (b && modo === 'prova' && tipo === 'numero' && !finito) { const i = Number(b.getAttribute('data-b')); bits[i] = 1 - bits[i]; msgTxt = ''; msgCls = ''; disegna(); }
+});
+document.addEventListener('keydown', e => {
+  if (modo !== 'guarda' || fase < 3 || (e.target && e.target.tagName === 'INPUT')) return;
+  if (e.key === 'ArrowRight') { fermaAuto(); avanti(); }
+  if (e.key === 'ArrowLeft') { fermaAuto(); indietro(); }
+});
+
+// ---------- Avvio ----------
+Palestra.onTema(disegna);
+nuovoNumero();
+disegna();
+Palestra.legami('legami', 'rappresentazione-binaria');
+Palestra.init();
+</script>
+</body>
+</html>

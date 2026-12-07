@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ribaltamenti di blocchi – Palestra AlgoSolver</title>
+<link rel="stylesheet" href="palestra.css">
+<style>
+  .etic { color:var(--muted); }
+  .num { width:5.5em; text-align:center; font:inherit; font-weight:700; padding:6px; border-radius:10px;
+         border:2px solid var(--btn-line); background:var(--card); color:var(--ink); }
+  .num:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  .celle { display:flex; flex-wrap:wrap; justify-content:center; gap:4px 3px; margin:10px 0; }
+  .cella { display:flex; flex-direction:column; align-items:center; gap:3px; }
+  .c { width:40px; height:40px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-weight:800;
+       border:2px solid var(--line); background:var(--card); color:var(--ink); padding:0; box-shadow:none; cursor:default; }
+  .c.pA { background:var(--btn-bg); } .c.pB { background:var(--card); }
+  .c.fatto { background:var(--ok-bg); border-color:var(--ok); }
+  .c.cl { cursor:pointer; }
+  .c.cl:hover { border-color:var(--accent); }
+  .c.mira { outline:3px solid var(--accent); outline-offset:1px; }
+  .c.bordo { border-left-width:5px; border-left-color:var(--accent); }
+  .idx { font-size:.75rem; color:var(--muted); }
+  .giri { text-align:center; margin:4px 0; font-weight:600; }
+  .esito { min-height:1.4em; font-weight:600; }
+  .esito.ok { color:var(--ok); } .esito.err { color:var(--no); }
+  .mono { font-family:ui-monospace,Menlo,Consolas,monospace; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <div id="nav" class="nav"></div>
+      <h1>Ribaltamenti di blocchi</h1>
+      <p class="sub">Un array, tanti giri di ribaltamenti: che numero finisce in una posizione?</p>
+    </div>
+    <button id="tema" aria-label="Cambia tema"></button>
+  </header>
+
+  <div class="intro">
+    <strong>Il problema</strong>
+    <p style="margin:6px 0 0">Un array contiene i numeri 0, 1, 2, … in ordine, nelle posizioni 0, 1, 2, … In ogni <b>giro</b> si fissa una lunghezza L: l'array si divide in blocchi consecutivi di L elementi, a partire dall'inizio, e <b>ogni blocco viene ribaltato</b> (letto al contrario). Si eseguono i giri indicati, uno dopo l'altro. Alla fine: <b>che numero c'è in una data posizione?</b></p>
+  </div>
+
+  <div class="barra">
+    <button id="m-guarda">Guarda</button>
+    <button id="m-prova">Prova tu</button>
+    <span class="sep"></span>
+    <span class="etic">Posizioni</span>
+    <span class="seg" id="seg-t"></span>
+    <button id="nuovo" class="primary">Nuovo esercizio</button>
+  </div>
+
+  <div class="box">
+    <div class="giri" id="giri"></div>
+    <div class="celle" id="celle"></div>
+    <div class="giri" id="domanda"></div>
+  </div>
+
+  <div class="barra" id="ctl-guarda">
+    <button id="indietro">◀ Indietro</button>
+    <button id="avanti" class="primary">Avanti ▶</button>
+    <button id="auto">Riproduci</button>
+    <button id="reset">Ricomincia</button>
+    <span class="stato" id="stato-g"></span>
+  </div>
+
+  <div class="barra nascosto" id="ctl-prova">
+    <span class="seg" id="seg-sub"></span>
+    <button id="annulla">Annulla il giro</button>
+    <input type="number" class="num" id="risp" min="0" aria-label="Il numero in quella posizione">
+    <button id="controlla" class="primary">Controlla</button>
+    <button id="reset-p">Ricomincia prova</button>
+    <span class="stato" id="stato-p"></span>
+  </div>
+
+  <div id="msg"></div>
+  <p class="hint" id="hint"></p>
+
+  <div class="spiega nascosto" id="scoperta"></div>
+
+  <h2>L'idea in breve</h2>
+  <div class="spiega">
+    <p style="margin:0">Con pochi elementi si può simulare giro per giro. Con tanti elementi (16, 32, 1000…) è troppo lungo, e nei quesiti di gara la simulazione completa non è nemmeno pensabile: serve capire <em>cosa fa un giro a una singola posizione</em> e seguire solo quella.</p>
+    <p style="margin-bottom:0">Per capirlo conviene scrivere le posizioni in binario e guardare quali cifre cambiano a ogni giro.</p>
+  </div>
+
+  <div class="legami" id="legami"></div>
+</main>
+
+<script src="collegamenti.js"></script>
+<script src="palestra.js"></script>
+<script>
+// ---------- Stato ----------
+let modo = 'guarda', sub = 'ribalta', t = 8;
+let giri = [], p = 0;                         // giri: lunghezze L da applicare, in ordine; p: posizione richiesta
+let statiG = [], passo = 0, timer = null;     // modo Guarda: statiG[k] = array dopo k giri
+let arr = [], giroR = 0, fatti = new Set(), errori = 0, tentativi = 0, finito = false, msgTxt = '', msgCls = '';  // modo Prova
+const $ = id => document.getElementById(id);
+
+// ---------- Logica ----------
+const identita = n => Array.from({ length: n }, (_, i) => i);
+// Ribalta il blocco numero b di lunghezza L (restituisce un nuovo array)
+function ribalta(a, L, b) { const r = a.slice(); for (let i = 0; i < L; i++) r[b * L + i] = a[b * L + L - 1 - i]; return r; }
+function applicaGiro(a, L) { let r = a; for (let b = 0; b < a.length / L; b++) r = ribalta(r, L, b); return r; }
+// Scelta casuale dei giri: sottoinsieme (almeno 2) delle lunghezze 2, 4, … t, in ordine crescente
+function scegliGiri(n) {
+  const tutte = []; for (let L = 2; L <= n; L *= 2) tutte.push(L);
+  let s; do { s = tutte.filter(() => Math.random() < 0.7); } while (s.length < 2);
+  return s;
+}
+// Risultato atteso: numero in posizione p dopo tutti i giri (simulazione diretta, serve solo a verificare)
+const risultato = (n, gs, pos) => gs.reduce(applicaGiro, identita(n))[pos];
+
+function nuovoEsercizio() {
+  giri = scegliGiri(t); p = Math.floor(Math.random() * t);
+  statiG = [identita(t)]; giri.forEach(L => statiG.push(applicaGiro(statiG[statiG.length - 1], L)));
+}
+function azzera(rigenera) {
+  fermaAuto();
+  if (rigenera || !giri.length) nuovoEsercizio();
+  passo = 0; arr = identita(t); giroR = 0; fatti = new Set(); errori = 0; tentativi = 0; finito = false; msgTxt = ''; msgCls = '';
+  $('risp').value = ''; $('scoperta').classList.add('nascosto');
+  disegna();
+}
+
+// ---------- Disegno ----------
+function cellaHtml(v, i, cls, extra) {
+  return `<div class="cella"><button class="c ${cls}" ${extra || ''} ${extra ? '' : 'disabled'}>${v}</button><div class="idx">${i}</div></div>`;
+}
+function disegna() {
+  const g = modo === 'guarda', prevedi = !g && sub === 'prevedi';
+  const a = g ? statiG[passo] : arr;
+  // blocchi del giro in corso (solo per leggibilità, nelle modalità con simulazione)
+  const Lcur = g ? (passo < giri.length ? giri[passo] : 0) : (!prevedi && giroR < giri.length ? giri[giroR] : 0);
+  let h = '';
+  if (!prevedi) {
+    a.forEach((v, i) => {
+      let cls = Lcur ? (Math.floor(i / Lcur) % 2 ? 'pB' : 'pA') : '';
+      if (Lcur && i % Lcur === 0) cls += ' bordo';
+      if (!g && Lcur && fatti.has(Math.floor(i / Lcur))) cls += ' fatto';
+      if (i === p && (g ? passo === giri.length : finito || giroR >= giri.length)) cls += ' mira';
+      const cliccabile = !g && !finito && Lcur;
+      h += cellaHtml(v, i, cls + (cliccabile ? ' cl' : ''), cliccabile ? `data-i="${i}"` : '');
+    });
+  }
+  $('celle').innerHTML = h;
+  $('giri').textContent = prevedi
+    ? `Giri, in ordine: blocchi da ${giri.join(', poi da ')}.`
+    : `Giri, in ordine: blocchi da ${giri.join(', poi da ')}.` + (Lcur ? `  ·  Ora: blocchi da ${Lcur}` : '');
+  $('domanda').innerHTML = `Domanda: che numero c'è alla fine in posizione <b>${p}</b>?`;
+
+  const msg = $('msg');
+  if (g) {
+    msg.className = ''; msg.textContent = 'Premi Avanti: a ogni passo il computer esegue un giro, ribaltando ogni blocco.';
+    if (passo > 0) {
+      msg.textContent = `Giro ${passo}: ogni blocco da ${giri[passo - 1]} elementi viene ribaltato.`;
+      if (passo === giri.length) { msg.className = 'ok'; msg.textContent += ` Finito: in posizione ${p} c'è ${statiG[passo][p]}.`; }
+    }
+  } else {
+    msg.className = msgCls;
+    msg.textContent = msgTxt || (prevedi
+      ? 'Senza simulare: che numero finisce in quella posizione? Scrivilo nella casella e premi Controlla.'
+      : 'Clicca un elemento: il suo blocco (della lunghezza del giro in corso) viene ribaltato. Ribalta tutti i blocchi del giro.');
+  }
+  $('stato-g').textContent = `Giro ${passo} di ${giri.length}`;
+  $('stato-p').textContent = `Tentativi: ${tentativi} · Errori: ${errori}`;
+  $('indietro').disabled = passo === 0; $('avanti').disabled = passo === giri.length;
+  const pronto = prevedi || (!prevedi && giroR >= giri.length);
+  $('risp').classList.toggle('nascosto', !pronto); $('controlla').classList.toggle('nascosto', !pronto);
+  $('risp').disabled = $('controlla').disabled = finito;
+  $('annulla').classList.toggle('nascosto', prevedi || pronto || finito);
+  $('m-guarda').classList.toggle('on', g); $('m-prova').classList.toggle('on', !g);
+  $('ctl-guarda').classList.toggle('nascosto', !g); $('ctl-prova').classList.toggle('nascosto', g);
+  $('seg-t').innerHTML = [8, 16, 32].map(i => `<button data-t="${i}" class="${i === t ? 'on' : ''}">${i}</button>`).join('');
+  $('seg-sub').innerHTML = [['ribalta', 'Ribalta tu'], ['prevedi', 'Prevedi']].map(([k, x]) => `<button data-sub="${k}" class="${k === sub ? 'on' : ''}">${x}</button>`).join('');
+  $('hint').textContent = g
+    ? 'Suggerimento: puoi usare le frecce ← → della tastiera. L\'indice sotto ogni casella è la sua posizione.'
+    : (prevedi ? 'Nessun aiuto: prova con un array piccolo per capire come cambiano le posizioni, poi usa quello che scopri su quello grande.'
+               : 'Se clicchi due volte lo stesso blocco nello stesso giro l\'errore viene contato. «Annulla il giro» rimette a posto l\'ultimo giro.');
+}
+
+// ---------- Modo Prova ----------
+function clicca(i) {
+  if (modo !== 'prova' || sub !== 'ribalta' || finito || giroR >= giri.length) return;
+  const L = giri[giroR], b = Math.floor(i / L);
+  if (fatti.has(b)) { errori++; msgCls = 'err'; msgTxt = `Errore: il blocco ${b + 1} di questo giro è già stato ribaltato; ribaltarlo di nuovo lo rimetterebbe com'era.`; return disegna(); }
+  arr = ribalta(arr, L, b); fatti.add(b); msgCls = ''; msgTxt = `Blocco ${b + 1} ribaltato.`;
+  if (fatti.size === t / L) {
+    giroR++; fatti = new Set(); msgCls = 'ok';
+    msgTxt = giroR < giri.length ? `Giro completato. Ora i blocchi da ${giri[giroR]}.` : `Tutti i giri sono fatti. Ora leggi: che numero c'è in posizione ${p}?`;
+  }
+  disegna();
+}
+function annullaGiro() {
+  if (sub !== 'ribalta' || finito) return;
+  let a = arr;                       // si ricostruisce lo stato a inizio del giro in corso
+  a = identita(t); for (let k = 0; k < giroR; k++) a = applicaGiro(a, giri[k]);
+  arr = a; fatti = new Set(); msgCls = ''; msgTxt = 'Giro annullato: riparti dal primo blocco.'; disegna();
+}
+// Spiegazione in binario, mostrata solo dopo una risposta giusta
+function binario(x, bit) { return x.toString(2).padStart(bit, '0'); }
+function spiega() {
+  const bit = Math.log2(t), mask = giri.reduce((m, L) => m ^ (L - 1), 0);
+  const righe = giri.map(L => `<tr><td>blocchi da ${L}</td><td class="mono">${binario(L - 1, bit)}</td><td>inverte le ultime ${Math.log2(L)} cifre</td></tr>`).join('');
+  $('scoperta').innerHTML =
+    `<p style="margin:0"><b>Perché funziona.</b> Ribaltare un blocco di L = 2<sup>k</sup> elementi cambia la posizione dentro il blocco da j a L − 1 − j: in binario vuol dire <b>invertire le ultime k cifre</b> della posizione. Quindi ogni giro inverte un gruppo di cifre finali, e alla fine il numero in posizione <i>p</i> si ottiene invertendo, nelle cifre di <i>p</i>, quelle indicate dai giri.</p>` +
+    `<table class="tab" style="margin-top:8px"><tr><th>Giro</th><th>Cifre invertite (${bit} bit)</th><th></th></tr>${righe}</table>` +
+    `<p style="margin-bottom:0">Insieme: ${p} = <span class="mono">${binario(p, bit)}</span>, cifre invertite in totale <span class="mono">${binario(mask, bit)}</span> (si invertono quelle che compaiono un numero dispari di volte) → <span class="mono">${binario(p ^ mask, bit)}</span> = <b>${p ^ mask}</b>. Senza simulare nulla.</p>`;
+  $('scoperta').classList.remove('nascosto');
+}
+function controlla() {
+  if (finito) return;
+  const x = $('risp').value.trim(), v = x === '' ? NaN : Number(x);
+  tentativi++;
+  if (v === risultato(t, giri, p)) {
+    finito = true; msgCls = 'ok'; msgTxt = `Giusto: in posizione ${p} c'è ${v}. Errori: ${errori}.`; spiega();
+  } else {
+    errori++; msgCls = 'err'; msgTxt = 'Non torna. Ricontrolla.';
+  }
+  disegna();
+}
+
+// ---------- Modo Guarda ----------
+function avanti() { if (passo < giri.length) { passo++; disegna(); } else fermaAuto(); }
+function indietro() { if (passo > 0) { passo--; disegna(); } }
+function fermaAuto() { if (timer) { clearInterval(timer); timer = null; } $('auto').textContent = 'Riproduci'; }
+function toggleAuto() {
+  if (timer) { fermaAuto(); return; }
+  if (passo === giri.length) passo = 0;
+  $('auto').textContent = 'Pausa'; disegna(); timer = setInterval(avanti, 1500);
+}
+
+// ---------- Eventi ----------
+$('avanti').onclick = () => { fermaAuto(); avanti(); };
+$('indietro').onclick = () => { fermaAuto(); indietro(); };
+$('reset').onclick = () => azzera(false);
+$('reset-p').onclick = () => azzera(false);
+$('auto').onclick = toggleAuto;
+$('nuovo').onclick = () => azzera(true);
+$('annulla').onclick = annullaGiro;
+$('controlla').onclick = controlla;
+$('m-guarda').onclick = () => { modo = 'guarda'; azzera(false); };
+$('m-prova').onclick = () => { modo = 'prova'; azzera(false); };
+document.addEventListener('click', ev => {
+  const x = ev.target.closest ? ev.target : null; if (!x) return;
+  const dt = x.closest('[data-t]'); if (dt) { t = Number(dt.getAttribute('data-t')); return azzera(true); }
+  const ds = x.closest('[data-sub]'); if (ds) { sub = ds.getAttribute('data-sub'); return azzera(false); }
+  const c = x.closest('[data-i]'); if (c) clicca(Number(c.getAttribute('data-i')));
+});
+document.addEventListener('keydown', e => {
+  if (modo !== 'guarda' || (e.target && e.target.tagName === 'INPUT')) return;
+  if (e.key === 'ArrowRight') { fermaAuto(); avanti(); }
+  if (e.key === 'ArrowLeft') { fermaAuto(); indietro(); }
+});
+
+// ---------- Avvio ----------
+Palestra.onTema(disegna);
+azzera(true);
+Palestra.legami('legami', 'ribaltamenti');
+Palestra.init();
+</script>
+</body>
+</html>

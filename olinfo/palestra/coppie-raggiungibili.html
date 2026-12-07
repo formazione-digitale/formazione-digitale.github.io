@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coppie raggiungibili – Palestra AlgoSolver</title>
+<link rel="stylesheet" href="palestra.css">
+<style>
+  .etic { color:var(--muted); }
+  .num { width:4.2em; text-align:center; font:inherit; font-weight:700; padding:6px; border-radius:10px;
+         border:2px solid var(--btn-line); background:var(--card); color:var(--ink); }
+  .num:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  .esito { min-height:1.4em; font-weight:600; margin-top:6px; }
+  .esito.ok { color:var(--ok); } .esito.err { color:var(--no); }
+  .leg { display:flex; gap:18px; flex-wrap:wrap; font-size:.9rem; color:var(--muted); margin:4px 0 0; }
+  .leg b.r { color:#f87171; } .leg b.b { color:#60a5fa; }
+  .liv { margin-bottom:16px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <div id="nav" class="nav"></div>
+      <h1>Coppie raggiungibili</h1>
+      <p class="sub">Contare chi si raggiunge e scegliere la strada che conviene aprire.</p>
+    </div>
+    <button id="tema" aria-label="Cambia tema"></button>
+  </header>
+
+  <div class="intro">
+    <strong>Il problema</strong>
+    <p style="margin:6px 0 0">Ci sono delle città collegate da strade di due tipi: <b style="color:#f87171">rosse</b> (aperte) e <b style="color:#60a5fa">blu</b> (chiuse). Due città sono <i>raggiungibili</i> se da una si arriva all'altra viaggiando <b>solo su strade rosse</b>. Si chiede: quante <b>coppie</b> di città (non ordinate) sono raggiungibili? E, se si può aprire una sola strada blu, quale conviene?</p>
+  </div>
+
+  <div class="barra">
+    <button id="m-guarda">Guarda</button>
+    <button id="m-prova">Prova tu</button>
+    <span class="sep"></span>
+    <span class="etic">Città</span>
+    <button id="n-meno" aria-label="Meno città">−</button><input type="number" class="num" id="n-num" aria-label="Numero di città"><button id="n-piu" aria-label="Più città">+</button>
+    <span class="etic">Rosse</span>
+    <button id="r-meno" aria-label="Meno strade rosse">−</button><input type="number" class="num" id="r-num" aria-label="Numero di strade rosse"><button id="r-piu" aria-label="Più strade rosse">+</button>
+    <span class="etic">Blu</span>
+    <button id="b-meno" aria-label="Meno strade blu">−</button><input type="number" class="num" id="b-num" aria-label="Numero di strade blu"><button id="b-piu" aria-label="Più strade blu">+</button>
+    <button id="nuovo" class="primary">Nuovo grafo</button>
+  </div>
+
+  <div class="box">
+    <svg id="svg" viewBox="0 0 680 340" role="img" aria-label="Grafo con strade rosse e blu">
+      <g id="archi"></g><g id="nodi"></g>
+    </svg>
+    <div class="leg" style="padding:0 8px 4px"><span><b class="r">━━</b> strada rossa (aperta)</span><span><b class="b">┅┅</b> strada blu (chiusa)</span></div>
+  </div>
+
+  <div class="barra" id="ctl-guarda">
+    <button id="indietro">◀ Indietro</button>
+    <button id="avanti" class="primary">Avanti ▶</button>
+    <button id="auto">Riproduci</button>
+    <button id="reset">Ricomincia</button>
+    <span class="stato" id="stato-g"></span>
+  </div>
+
+  <div class="nascosto" id="ctl-prova">
+    <div class="liv spiega">
+      <b>Livello 1.</b> Quante coppie di città sono raggiungibili usando solo le strade rosse?
+      <div class="barra" style="margin:8px 0 0">
+        <input type="number" class="num" id="risp1" min="0" aria-label="Numero di coppie raggiungibili">
+        <button id="c1" class="primary">Controlla</button>
+        <span class="stato" id="stato-p"></span>
+      </div>
+      <div class="esito" id="e1"></div>
+    </div>
+    <div class="liv spiega nascosto" id="liv2">
+      <b>Livello 2.</b> Si può aprire <u>una sola</u> strada blu. Clicca sul grafo la strada blu che, una volta aperta, rende raggiungibili <b>più coppie possibile</b>, poi premi Scelgo.
+      <div class="barra" style="margin:8px 0 0">
+        <span id="scelta">Nessuna strada scelta</span>
+        <button id="c2" class="primary" disabled>Scelgo questa</button>
+      </div>
+      <div class="esito" id="e2"></div>
+    </div>
+    <div class="barra"><button id="reset-p">Ricomincia prova</button></div>
+  </div>
+
+  <div id="msg"></div>
+  <p class="hint" id="hint"></p>
+
+  <div class="spiega nascosto" id="scoperta"></div>
+
+  <h2>L'idea in breve</h2>
+  <div class="spiega">
+    <p style="margin:0">Le strade rosse dividono le città in <b>gruppi</b>: dentro un gruppo ci si raggiunge tutti, tra gruppi diversi no. Ogni gruppo di k città contribuisce con tutte le sue coppie. Aprire una strada blu tra due gruppi li fonde in uno solo: le coppie nuove sono tutte quelle tra una città del primo e una del secondo.</p>
+    <p style="margin-bottom:0">Quindi non conta «quale strada» in sé, ma <em>quanto sono grandi i due gruppi che unisce</em>.</p>
+  </div>
+
+  <div class="legami" id="legami"></div>
+</main>
+
+<script src="collegamenti.js"></script>
+<script src="palestra.js"></script>
+<script>
+// ---------- Dati e intervalli (stile Kruskal) ----------
+const LETTERE = 'ABCDEFGHIJ';
+const N_MIN = 6, N_MAX = 10, R_MIN = 4, R_MAX = 10, B_MIN = 3, B_MAX = 6;
+const COL = { dark: { r: '#f87171', b: '#60a5fa', g: ['#818cf8', '#2dd4bf', '#fb923c', '#facc15', '#f472b6', '#a3e635', '#38bdf8', '#c084fc', '#34d399', '#fbbf24'] },
+              light: { r: '#dc2626', b: '#2563eb', g: ['#6366f1', '#14b8a6', '#ea580c', '#ca8a04', '#db2777', '#65a30d', '#0284c7', '#9333ea', '#059669', '#d97706'] } };
+
+// ---------- Stato ----------
+let n = 8, nr = 6, nb = 4, rosse = [], blu = [], modo = 'guarda';
+let passiG = [], passo = 0, timer = null;                       // modo Guarda
+let liv = 1, scelta = null, errori = 0, tentativi = 0, finito = false, msgTxt = '', msgCls = '', errArco = null;  // modo Prova
+const $ = id => document.getElementById(id);
+
+// ---------- Logica ----------
+const coppie = k => k * (k - 1) / 2;
+function gruppiDi(lista, nn) {
+  const p = Array.from({ length: nn }, (_, i) => i);
+  const trova = x => p[x] === x ? x : (p[x] = trova(p[x]));
+  lista.forEach(([a, b]) => { p[trova(a)] = trova(b); });
+  return Array.from({ length: nn }, (_, i) => trova(i));
+}
+function dimensioni(g) { const c = {}; g.forEach(x => { c[x] = (c[x] || 0) + 1; }); return c; }
+const totale = (lista, nn) => Object.values(dimensioni(gruppiDi(lista, nn))).reduce((s, k) => s + coppie(k), 0);
+// Coppie raggiungibili se si apre anche la strada blu e
+const conBlu = e => totale(rosse.concat([e]), n);
+function tutte(nn) { const t = []; for (let a = 0; a < nn; a++) for (let b = a + 1; b < nn; b++) t.push([a, b]); return t; }
+const mischia = a => a.map(x => [Math.random(), x]).sort((u, v) => u[0] - v[0]).map(u => u[1]);
+// Grafo casuale ben posto: almeno 3 gruppi rossi, ogni blu unisce gruppi diversi, miglior strada blu unica
+function genera() {
+  for (let r = nr; r >= R_MIN; r--) {
+    for (let b = nb; b >= B_MIN; b--) {
+      for (let t = 0; t < 150; t++) {
+        const tt = mischia(tutte(n)), R = tt.slice(0, r), g = gruppiDi(R, n);
+        if (Object.keys(dimensioni(g)).length < 3) continue;
+        const B = tt.slice(r).filter(([x, y]) => g[x] !== g[y]).slice(0, b);
+        if (B.length < b) continue;
+        const v = B.map(e => totale(R.concat([e]), n)), mx = Math.max(...v);
+        if (v.filter(x => x === mx).length !== 1) continue;
+        rosse = R; blu = B; nr = r; nb = b; return;     // i contatori mostrano i valori effettivi
+      }
+    }
+  }
+  // ripiego: non dovrebbe servire con gli intervalli scelti
+  const tt = mischia(tutte(n)); rosse = tt.slice(0, R_MIN); blu = tt.slice(R_MIN, R_MIN + B_MIN); nr = R_MIN; nb = B_MIN;
+}
+const migliore = () => { const v = blu.map(conBlu); return v.indexOf(Math.max(...v)); };
+
+// Passi del Guarda: scoperta dei gruppi rossi, riepilogo, prova di ogni strada blu, conclusione
+function costruisciPassi() {
+  const g = gruppiDi(rosse, n), dim = dimensioni(g), radici = Object.keys(dim);
+  const nome = r => '{' + Array.from({ length: n }, (_, i) => i).filter(i => g[i] === Number(r)).map(i => LETTERE[i]).join(', ') + '}';
+  const out = [];
+  radici.forEach((r, k) => out.push({ t: 'gruppo', k, r: Number(r), txt: `Con le sole strade rosse le città ${nome(r)} si raggiungono tra loro: gruppo ${k + 1}, ${dim[r]} città.` }));
+  const somma = radici.map(r => `${dim[r]}·${dim[r] - 1}/2 = ${coppie(dim[r])}`).join(' ; ');
+  out.push({ t: 'tot', txt: `Ogni gruppo di k città contribuisce con k·(k − 1)/2 coppie: ${somma}. Totale: ${totale(rosse, n)} coppie.` });
+  blu.forEach((e, i) => {
+    const ga = g[e[0]], gb = g[e[1]];
+    out.push({ t: 'blu', i, txt: `Se apro ${LETTERE[e[0]]}–${LETTERE[e[1]]}, unisco un gruppo di ${dim[ga]} città con uno di ${dim[gb]}: ora ${dim[ga] + dim[gb]} città, ${coppie(dim[ga] + dim[gb])} coppie al posto di ${coppie(dim[ga])} + ${coppie(dim[gb])}. Totale: ${conBlu(e)}.` });
+  });
+  const m = migliore();
+  out.push({ t: 'fine', i: m, txt: `La migliore è ${LETTERE[blu[m][0]]}–${LETTERE[blu[m][1]]}: porta il totale a ${conBlu(blu[m])}.` });
+  return out;
+}
+function azzera(rigenera) {
+  fermaAuto();
+  if (rigenera || !rosse.length) genera();
+  passiG = costruisciPassi(); passo = 0;
+  liv = 1; scelta = null; errori = 0; tentativi = 0; finito = false; msgTxt = ''; msgCls = ''; errArco = null;
+  ['e1', 'e2'].forEach(i => { $(i).textContent = ''; $(i).className = 'esito'; });
+  $('risp1').value = ''; $('liv2').classList.add('nascosto'); $('scoperta').classList.add('nascosto');
+  disegna();
+}
+
+// ---------- Disegno ----------
+const pos = i => { const a = -Math.PI / 2 + 2 * Math.PI * i / n; return [340 + 150 * Math.cos(a), 170 + 135 * Math.sin(a)]; };
+function disegna() {
+  const T = Palestra.tema(), C = COL[T], g = modo === 'guarda';
+  const grp = gruppiDi(rosse, n), radici = Object.keys(dimensioni(grp));
+  const passoCorr = g && passo > 0 ? passiG[passo - 1] : null;
+  const gruppiVisibili = g ? passiG.slice(0, passo).filter(s => s.t === 'gruppo').map(s => s.r) : [];
+  const evBlu = passoCorr && (passoCorr.t === 'blu' || passoCorr.t === 'fine') ? passoCorr.i : null;
+  let h = '';
+  rosse.forEach(([a, b]) => {
+    const [x1, y1] = pos(a), [x2, y2] = pos(b);
+    h += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${C.r}" stroke-width="4" stroke-linecap="round"/>`;
+  });
+  blu.forEach(([a, b], i) => {
+    const [x1, y1] = pos(a), [x2, y2] = pos(b);
+    const evid = i === evBlu || i === scelta, errore = i === errArco;
+    h += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${errore ? 'var(--no)' : C.b}" stroke-width="${evid ? 6 : 3}" stroke-dasharray="8 6" stroke-linecap="round"/>`;
+    if (!g && !finito && liv === 2) h += `<line data-blu="${i}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="22" style="cursor:pointer"/>`;
+  });
+  $('archi').innerHTML = h;
+  let nn = '';
+  for (let i = 0; i < n; i++) {
+    const [x, y] = pos(i);
+    const visto = g ? gruppiVisibili.includes(grp[i]) : false;
+    const fill = visto ? C.g[radici.indexOf(String(grp[i])) % 10] : 'var(--card)';
+    nn += `<circle cx="${x}" cy="${y}" r="24" fill="${fill}" style="stroke:var(--line)" stroke-width="3"/>`;
+    nn += `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" fill="${visto ? '#0f172a' : 'var(--ink)'}">${LETTERE[i]}</text>`;
+  }
+  $('nodi').innerHTML = nn;
+
+  const msg = $('msg');
+  if (g) {
+    msg.className = ''; msg.textContent = 'Premi Avanti: prima trovo i gruppi che le strade rosse formano, poi provo ogni strada blu.';
+    if (passoCorr) { msg.textContent = passoCorr.txt; if (passoCorr.t === 'fine') msg.className = 'ok'; }
+  } else {
+    msg.className = msgCls;
+    msg.textContent = msgTxt || 'Livello 1: scrivi quante coppie sono raggiungibili con le sole strade rosse.';
+  }
+  $('stato-g').textContent = `Passo ${passo} di ${passiG.length}`;
+  $('stato-p').textContent = `Tentativi: ${tentativi} · Errori: ${errori}`;
+  $('indietro').disabled = passo === 0; $('avanti').disabled = passo === passiG.length;
+  $('scelta').textContent = scelta === null ? 'Nessuna strada scelta' : `Scelta: ${LETTERE[blu[scelta][0]]}–${LETTERE[blu[scelta][1]]}`;
+  $('c2').disabled = scelta === null || finito;
+  $('c1').disabled = liv > 1;
+  $('m-guarda').classList.toggle('on', g); $('m-prova').classList.toggle('on', !g);
+  $('ctl-guarda').classList.toggle('nascosto', !g); $('ctl-prova').classList.toggle('nascosto', g);
+  $('hint').textContent = g
+    ? 'Suggerimento: puoi usare le frecce ← → della tastiera. Nei quesiti le strade non sono disegnate così bene: qui i gruppi si colorano per aiutare a vederli.'
+    : 'Nessun aiuto sul grafo: trovi tu i gruppi. Gli errori vengono contati; la pagina non dice mai la soluzione.';
+  $('n-num').value = n; $('r-num').value = nr; $('b-num').value = nb;
+  $('n-meno').disabled = n <= N_MIN; $('n-piu').disabled = n >= N_MAX;
+  $('r-meno').disabled = nr <= R_MIN; $('r-piu').disabled = nr >= R_MAX;
+  $('b-meno').disabled = nb <= B_MIN; $('b-piu').disabled = nb >= B_MAX;
+}
+
+// ---------- Modo Prova ----------
+function livello1() {
+  const x = $('risp1').value.trim(), v = x === '' ? NaN : Number(x);
+  tentativi++;
+  if (v === totale(rosse, n)) {
+    liv = 2; msgCls = 'ok'; msgTxt = 'Livello 1 superato. Ora il livello 2.';
+    $('e1').className = 'esito ok';
+    const g = gruppiDi(rosse, n), dim = Object.values(dimensioni(g)).sort((a, b) => b - a);
+    $('e1').textContent = `Giusto: ${v} coppie. I gruppi hanno ${dim.join(', ')} città e ogni gruppo di k città dà k·(k − 1)/2 coppie.`;
+    $('liv2').classList.remove('nascosto');
+  } else {
+    errori++; $('e1').className = 'esito err'; $('e1').textContent = 'Non torna: ricontrolla i gruppi che le sole strade rosse formano e come conti le coppie.';
+    msgCls = 'err'; msgTxt = 'Risposta sbagliata.';
+  }
+  disegna();
+}
+function livello2() {
+  if (scelta === null || finito) return;
+  tentativi++;
+  if (scelta === migliore()) {
+    finito = true; msgCls = 'ok'; msgTxt = `Giusto! Errori: ${errori}.`;
+    $('e2').className = 'esito ok'; $('e2').textContent = `Aprendo ${LETTERE[blu[scelta][0]]}–${LETTERE[blu[scelta][1]]} le coppie raggiungibili diventano ${conBlu(blu[scelta])}.`;
+    spiega();
+  } else {
+    errori++; errArco = scelta; msgCls = 'err'; msgTxt = 'Questa non è la migliore: ce n\'è una che rende raggiungibili più coppie.';
+    $('e2').className = 'esito err'; $('e2').textContent = 'Non è la migliore. Pensa a quanto sono grandi i due gruppi che questa strada unisce.';
+    setTimeout(() => { errArco = null; disegna(); }, 1200); scelta = null;
+  }
+  disegna();
+}
+// Riepilogo mostrato solo dopo la risposta giusta del livello 2
+function spiega() {
+  const g = gruppiDi(rosse, n), dim = dimensioni(g);
+  const righe = blu.map(e => { const a = dim[g[e[0]]], b = dim[g[e[1]]]; return `<tr><td>${LETTERE[e[0]]}–${LETTERE[e[1]]}</td><td>${a} e ${b}</td><td>${a * b}</td><td>${conBlu(e)}</td></tr>`; }).join('');
+  $('scoperta').innerHTML = `<p style="margin:0"><b>Perché.</b> Aprire una strada tra due gruppi di a e b città aggiunge <b>a·b</b> coppie nuove (una città del primo con una del secondo). Conviene unire i due gruppi con il prodotto più grande.</p>` +
+    `<table class="tab" style="margin-top:8px"><tr><th>Strada blu</th><th>Gruppi uniti</th><th>Coppie nuove (a·b)</th><th>Totale</th></tr>${righe}</table>`;
+  $('scoperta').classList.remove('nascosto');
+}
+
+// ---------- Modo Guarda ----------
+function avanti() { if (passo < passiG.length) { passo++; disegna(); } else fermaAuto(); }
+function indietro() { if (passo > 0) { passo--; disegna(); } }
+function fermaAuto() { if (timer) { clearInterval(timer); timer = null; } $('auto').textContent = 'Riproduci'; }
+function toggleAuto() {
+  if (timer) { fermaAuto(); return; }
+  if (passo === passiG.length) passo = 0;
+  $('auto').textContent = 'Pausa'; disegna(); timer = setInterval(avanti, 2200);
+}
+
+// ---------- Scelte ----------
+const lim = (v, a, b) => Math.min(Math.max(Math.round(v), a), b);
+function imposta(cosa, v) {
+  if (!isFinite(v)) return;
+  if (cosa === 'n') n = lim(v, N_MIN, N_MAX);
+  if (cosa === 'r') nr = lim(v, R_MIN, R_MAX);
+  if (cosa === 'b') nb = lim(v, B_MIN, B_MAX);
+  nr = Math.min(nr, n * (n - 1) / 2 - nb);          // le strade devono stare nel grafo completo
+  azzera(true);
+}
+
+// ---------- Eventi ----------
+$('avanti').onclick = () => { fermaAuto(); avanti(); };
+$('indietro').onclick = () => { fermaAuto(); indietro(); };
+$('reset').onclick = () => azzera(false);
+$('reset-p').onclick = () => azzera(false);
+$('auto').onclick = toggleAuto;
+$('nuovo').onclick = () => azzera(true);
+$('m-guarda').onclick = () => { modo = 'guarda'; azzera(false); };
+$('m-prova').onclick = () => { modo = 'prova'; azzera(false); };
+$('c1').onclick = livello1; $('c2').onclick = livello2;
+[['n', 'n'], ['r', 'r'], ['b', 'b']].forEach(([id, c]) => {
+  $(id + '-meno').onclick = () => imposta(c, { n, r: nr, b: nb }[c] - 1);
+  $(id + '-piu').onclick = () => imposta(c, { n, r: nr, b: nb }[c] + 1);
+  $(id + '-num').onchange = e => imposta(c, Number(e.target.value));
+});
+document.addEventListener('click', ev => {
+  const k = ev.target.closest && ev.target.closest('[data-blu]');
+  if (k && modo === 'prova' && liv === 2 && !finito) { scelta = Number(k.getAttribute('data-blu')); disegna(); }
+});
+document.addEventListener('keydown', e => {
+  if (modo !== 'guarda' || (e.target && e.target.tagName === 'INPUT')) return;
+  if (e.key === 'ArrowRight') { fermaAuto(); avanti(); }
+  if (e.key === 'ArrowLeft') { fermaAuto(); indietro(); }
+});
+
+// ---------- Avvio ----------
+Palestra.onTema(disegna);
+azzera(true);
+Palestra.legami('legami', 'coppie-raggiungibili');
+Palestra.init();
+</script>
+</body>
+</html>
