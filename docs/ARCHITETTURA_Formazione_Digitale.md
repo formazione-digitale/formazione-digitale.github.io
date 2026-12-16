@@ -1,7 +1,7 @@
 ---
 title: "Formazione Digitale — Architettura del Progetto"
 author: "Cristiano De Pasquale"
-date: "Luglio 2026"
+date: "Dicembre 2026"
 geometry: "margin=2.5cm"
 fontsize: 11pt
 toc: true
@@ -29,8 +29,8 @@ Il portale opera su due livelli simultanei: come repository OER pubblico accessi
 | Stack | HTML puro + CSS + JS vanilla — zero framework, zero build step |
 | Autore | Cristiano De Pasquale — Docente di Informatica, Formatore ICDL AICA, Referente TC ALZD0001, IIS Einaudi Chiari (BS) |
 | Licenza | Uso libero e non commerciale |
-| Risorse attive | 45 (luglio 2026) |
-| Hub attive | 4 (Database, Sicurezza, Sistemi, Programmazione) |
+| Risorse attive | 60 su 62 voci di manifest.json (dicembre 2026) |
+| Hub attive | 5 (Database, Sicurezza, Sistemi, Programmazione, Informatica di base) |
 
 ---
 
@@ -59,8 +59,8 @@ formazione-digitale/
 |--- auth.js
 |--- .gitignore
 |--- css/
-|   |--- shared.css                  <- Layout standard (v3)
-|   \--- shared-extended.css         <- CSS proprietario per guide con layout custom
+|   |--- shared.css                  <- Layout standard (v5)
+|   \--- shared-extended.css         <- CSS proprietario per guide con layout custom (v1 · v3 nelle guide DB)
 |--- img/
 |--- docs/
 |   |--- catalogo_scripts.md
@@ -69,6 +69,8 @@ formazione-digitale/
 |   |--- cerca_vecchio_dominio.ps1
 |   |--- cerca_vecchio_dominio.py
 |   |--- check_site_links.bat
+|   |--- controlla_pagine.py         <- Controllo qualità pre-commit (29/09/2026)
+|   |--- correggi_massivo.py         <- Correzioni in blocco (29/09/2026)
 |   |--- delete_converted_png.py
 |   |--- estrai_footer.bat
 |   |--- estrai_footer.ps1
@@ -81,6 +83,7 @@ formazione-digitale/
 |   |--- normalizza_footer.ps1
 |   |--- png_to_webp.py
 |   |--- replace_in_files.py
+|   |--- rinomina_mappa.py / .bat
 |   |--- struttura.bat
 |   |--- trova_anomali.bat
 |   |--- trova_anomali.ps1
@@ -89,6 +92,7 @@ formazione-digitale/
 |   |--- trova_override_layout.bat
 |   |--- trova_override_layout.ps1
 |   |--- ui.js
+|   |--- zip_html.py                 <- ZIP delle sole pagine HTML per l'analisi (29/09/2026)
 |   \--- zip_risorse.py
 |--- .github/
 |   \--- workflows/
@@ -115,13 +119,31 @@ formazione-digitale/
 |   \--- guida-funzioni-excel/
 |--- database/                       <- HUB (index.html proprio, escluso da manifest)
 |   |--- index.html                  <- Header due colonne, mappa D3, percorso consigliato
-|   |--- guida-database/             <- Usa shared-extended.css — NON shared.css
-|   |--- guida-libreoffice-base-query/  <- Usa shared-extended.css — NON shared.css
-|   \--- guida-modello-logico/       <- Usa shared-extended.css — NON shared.css
+|   |--- guida-database/             <- 1 · Basi di Dati (shared-extended.css v3)
+|   |--- guida-modello-er/           <- 2 · Modello E-R (nuova, 02/12/2026 · shared-extended.css v3)
+|   |--- guida-modello-logico/       <- 3 · Modello Logico (shared-extended.css v3)
+|   \--- guida-libreoffice-base-query/  <- 4 · Query LibreOffice Base (shared-extended.css v1)
 |--- programmazione/                 <- HUB (index.html proprio, escluso da manifest)
 |   |--- index.html                  <- Header due colonne, mappa D3, percorso consigliato
-|   |--- algoritmi-ordinamento/
-|   \--- algoritmi-ricerca/
+|   |--- setup-vscode-cpp/           <- order -1 (preparazione ambiente)
+|   |--- fondamenti-algoritmi/       <- order 0
+|   |--- introduzione-cpp/           <- 1
+|   |--- variabili-io/               <- 2
+|   |--- costrutti/                  <- 3
+|   |--- funzioni/                   <- 4
+|   |--- array-matrici/              <- 5 (split di strutture-dati-statiche, dic 2026)
+|   |--- struct-record/              <- 6 (split di strutture-dati-statiche, dic 2026)
+|   |--- stack-coda/                 <- 7 (split di strutture-dati-statiche, dic 2026)
+|   |--- strutture-dati-dinamiche/   <- 8
+|   |--- gestione-file/              <- 9
+|   |--- algoritmi-ordinamento/      <- 10
+|   |--- algoritmi-ricerca/          <- 10
+|   \--- strutture-dati-statiche/    <- Pagina ponte di redirect verso le 3 pagine nuove (non in manifest)
+|--- informatica-base/               <- HUB (index.html proprio, escluso da manifest) — classi prime
+|   |--- index.html                  <- Percorso consigliato con card numerate 1–4
+|   |--- architettura-pc/            <- 1
+|   |--- tastiera-windows/           <- 2
+|   \--- file-system-windows/        <- 3 (nuova, 28/09/2026)
 |--- marketing/
 |   |--- guida-marketing/
 |   |--- pillola-seo/
@@ -143,8 +165,18 @@ formazione-digitale/
 |   |--- dimensionamento-files/
 |   |--- teoria-del-campionamento/
 |   |--- bash-programming/
-|   |--- architettura-pc/
-|   \--- codifica-binaria/
+|   |--- architettura-pc/           <- In manifest insieme a /informatica-base/architettura-pc/ (due pagine distinte, canonical propri)
+|   |--- codifica-binaria/
+|   |--- aritmetica-binaria/
+|   |--- conversioni-di-base/
+|   \--- alberi-di-parsing/
+|--- olinfo/                         <- Olimpiadi di Informatica — sottoprogetto con regole proprie, non indicizzato dal portale (27/11/2026)
+|   |--- index.html
+|   |--- olinfo-2021.html … olinfo-2025.html   <- Una pagina per edizione
+|   |--- comune/                     <- engine.js, blocchi.js, edizioni.js, livelli.js, styles.css
+|   |--- edizioni/AAAA/              <- questions-AAAA.js, svg-AAAA.js
+|   |--- img-2022/ … img-2025/
+|   \--- palestra/                   <- Esercizi guidati (hanoi, kruskal, ricerca-binaria, …) con palestra.css/js
 \--- icdl/                           <- Pagine istituzionali — noindex, active:false
     |--- index.html
     \--- statistiche/
@@ -157,7 +189,7 @@ formazione-digitale/
 
 ## shared.css
 
-File CSS condiviso caricato da tutte le pagine tramite path assoluto. Versione attuale: **v3** (aggiornato 08/06/2026).
+File CSS condiviso caricato da tutte le pagine tramite path assoluto. Versione attuale: **v5** (allineata su tutte le pagine con `correggi_massivo.py`, 29/09/2026).
 
 Contiene 17 sezioni numerate e commentate:
 
@@ -180,10 +212,10 @@ Contiene 17 sezioni numerate e commentate:
 17. [Placeholder] Dark mode
 
 ```html
-<link rel="stylesheet" href="/css/shared.css?v=3">
+<link rel="stylesheet" href="/css/shared.css?v=5">
 ```
 
-> **Nota:** incrementare `?v=N` ad ogni modifica significativa per invalidare la cache. Versione corrente: v3.
+> **Nota:** incrementare `?v=N` ad ogni modifica significativa per invalidare la cache. Versione corrente: v5 (56 pagine, dicembre 2026). `correggi_massivo.py --css N --applica` porta tutte le pagine alla stessa versione.
 
 ### Layout guide standard (aggiornato 08/06/2026)
 
@@ -225,6 +257,11 @@ Il nome è volutamente generico — non è legato a LibreOffice. Qualsiasi guida
 - `database/guida-libreoffice-base-query/` — prima risorsa, mock UI LibreOffice
 - `database/guida-modello-logico/` — aggiunta maggio 2026
 - `database/guida-database/` — refactored 08/06/2026
+- `database/guida-modello-er/` — nuova, 02/12/2026 (split di guida-database)
+- tutte le pagine di `programmazione/` (percorso C++) e `sistemi/bash-programming/`
+- `foglio-di-calcolo/guida-funzioni-excel/`, `database/index.html` (hub)
+
+> **Versioni (dicembre 2026):** le tre guide di teoria DB (`guida-database`, `guida-modello-er`, `guida-modello-logico`) caricano `?v=3`; tutte le altre pagine `?v=1`.
 
 > **Regola:** NON caricare `shared.css` nelle pagine che usano `shared-extended.css` — i due sistemi non sono compatibili (reset `body`, `h2`, `h3` e `.section-num` in conflitto).
 
@@ -287,6 +324,8 @@ Consumato da: `stats.js` (GoatCounter + Schema.org), `mappa-risorse.html` (grafo
 
 > **Regola:** quando aggiungi una risorsa, aggiorna **manifest.json** + **index.html** (card) + rilancia `genera_sitemap.py`.
 
+> **Sequenza prima del push (dal 29/09/2026):** `controlla_pagine.py --solo-errori` → correzioni → `genera_sitemap.py` → commit → push.
+
 > **Pagine istituzionali invisibili:** `/icdl/` e `/icdl/statistiche/` hanno `"active": false`. Meta robots `noindex, nofollow`. Accessibili solo via path diretto.
 
 ---
@@ -298,6 +337,10 @@ Documentazione completa in `docs/catalogo_scripts.md`. Riepilogo principale:
 | Script | Tipo | Funzione |
 |---|---|---|
 | `genera_sitemap.py` | Python | Genera `sitemap.xml` da `manifest.json` (date Git per `<lastmod>`) + bump automatico `CACHE_VERSION` in `sw.js` |
+| `controlla_pagine.py` | Python | Report di qualità pre-commit (canonical, og:url, ui.js, GoatCounter, `_blank`, github.io, versione shared.css, tag bilanciati, id duplicati, ancore, link locali, manifest ↔ pagine). Exit 1 se ci sono errori. |
+| `correggi_massivo.py` | Python | Corregge in blocco i problemi ricorrenti di `controlla_pagine.py`. Default in prova, `--applica` per scrivere. |
+| `zip_html.py` | Python | ZIP con le sole pagine HTML + manifest, CSS condivisi, ui.js, sw.js per l'analisi con le IA. |
+| `rinomina_mappa.py/.bat` | Python | Rinomina `mappa-risorse.html` e aggiorna i riferimenti. Usa unica, già eseguito. |
 | `cerca_vecchio_dominio.py/.ps1` | Python/PS | Cerca occorrenze del vecchio dominio github.io. |
 | `aggiorna_dominio.py` | Python | Sostituisce github.io → formazione-digitale.it in tutti i file. |
 | `replace_in_files.py` | Python | Trova e sostituisce una stringa in tutti gli HTML. |
@@ -393,7 +436,7 @@ CSS per guide con layout proprietario completamente diverso da `shared.css`. Il 
 
 Il nome è generico per design — può essere usato da qualsiasi guida con identità visiva custom, non solo LibreOffice.
 
-**Pagine che lo usano:** `guida-libreoffice-base-query`, `guida-modello-logico`, `guida-database`.
+**Pagine che lo usano:** vedi l'elenco nella sezione *shared-extended.css* sopra (18 pagine a dicembre 2026).
 
 ---
 
@@ -411,12 +454,13 @@ Introdotto il 18/06/2026. Quando un'area tematica raggiunge 3+ risorse correlate
 | Home (`index.html`) | La hub è rappresentata da una **card-area wide** (`.card-area-wrap`), prima riga di "Guide complete". Non ha `data-cat`/`data-tags`, niente classe `.card` — invisibile a `filterAll()` e `updateStats()` |
 | `mappa-aree.html` | Click sul nodo area centrale, in vista dettaglio, naviga all'hub **solo se `hasHub: true`** — altrimenti tooltip "Risorse raggruppate per area" senza promettere nulla |
 
-**Hub attualmente esistenti (luglio 2026):**
+**Hub attualmente esistenti (dicembre 2026):**
 
 | Area | Hub | Risorse principali |
 |---|---|---|
-| `database/` | Sì | 3 guide: Basi di Dati, Modello Logico, LibreOffice Base — Guida alle query |
-| `programmazione/` | Sì | 2 guide: Algoritmi di Ordinamento, Algoritmi di Ricerca (con visualizzatore animato) |
+| `database/` | Sì | 4 guide: Basi di Dati, Modello E-R, Modello Logico, LibreOffice Base — Guida alle query |
+| `programmazione/` | Sì | 13 risorse: percorso C++ completo (setup VS Code → gestione file) + Algoritmi di Ordinamento e di Ricerca |
+| `informatica-base/` | Sì | 3 risorse per le classi prime: Architettura PC, Tastiera Windows, File e cartelle in Windows |
 | `sicurezza/` | Sì | Guida Cybersicurezza, Pillola Cybersicurezza |
 | `sistemi/` | Sì | 10 risorse: logica booleana, scheduling, dimensionamento files, campionamento, bash, architettura PC, codifica binaria + strumenti numerici |
 
@@ -586,6 +630,11 @@ MATERIALE_DIDATTICO\NEUTRALINO\bep-tool\
 - [OK] Gap DigComp/DigCompEdu analizzato — DC mancanti: 2.5, 3.3, 4.3, 4.4; DCEdu mancanti: 1.1, 1.2, 4.2, 4.3, 5.1, 5.2 (luglio 2026)
 - [OK] 45 risorse attive raggiunte (luglio 2026)
 - [OK] Paper DIDAMATICA 2026 — stesura full paper completata (luglio 2026)
+- [OK] Percorso C++ completo nella hub Programmazione (agosto 2026); `strutture-dati-statiche` divisa in `array-matrici`, `struct-record`, `stack-coda` con pagina ponte di redirect (dicembre 2026)
+- [OK] Hub `informatica-base/` — nuova pagina `file-system-windows/` con laboratorio e verificatore ZIP client-side (28/09/2026)
+- [OK] Controlli di qualità pre-commit: `controlla_pagine.py`, `correggi_massivo.py`, `zip_html.py`; `shared.css` portato a v5 su tutte le pagine; guardia anti-duplicato del back-to-top in `ui.js` (29/09/2026)
+- [OK] Hub Database ristrutturata: `guida-database` divisa in Basi di Dati + nuovo Modello E-R, notazione (min,max), regole di traduzione spostate nel Logico (02/12/2026)
+- [OK] Area `olinfo/` (Olimpiadi di Informatica) — edizioni 2021–2025, livelli di difficoltà, palestra con esercizi guidati (27/11–14/12/2026, sottoprogetto)
 
 ---
 
@@ -599,6 +648,7 @@ MATERIALE_DIDATTICO\NEUTRALINO\bep-tool\
 - Guida LibreOffice Base — Creazione e gestione di un Database (seconda guida LibreOffice, per distinguerla da "Guida alle query")
 - Guida SQL — "coming soon" in fondo al percorso consigliato della hub Database
 - Guida Router Cisco — scope TBD (basic config only vs. static routing)
+- `olinfo/` — **scelta voluta (16/12/2026):** sottoprogetto non indicizzato esplicitamente dal portale, con regole proprie (Tailwind da CDN, niente `ui.js`, canonical, GoatCounter, voce in manifest né sitemap). Le convenzioni del portale non si applicano finché resta separato. L'eventuale integrazione come sottoportale è **sospesa**: decisione rimandata
 - **Sottomissione paper DIDAMATICA 2026 — entro 10 agosto 2026** (EasyChair: didamatica2026)
 
 ---
@@ -712,7 +762,9 @@ MATERIALE_DIDATTICO\NEUTRALINO\bep-tool\
 | Scadenza | Maggio 2027 |
 | Rinnovo automatico | Attivo |
 | Email attiva | info@formazione-digitale.it |
-| DNS | Record A: `@` → 216.198.79.1 · CNAME: `www` → Vercel |
+| DNS | Nameserver Aruba · Record A: `@` → 64.29.17.1 · CNAME: `www` → host `*.vercel-dns-017.com` |
+
+> **DNS (15/12/2026):** il vecchio IP Vercel 216.198.79.1 non era raggiungibile dalla rete della scuola e da TIM mobile (TCP 443 in timeout); 64.29.17.1 risponde 200. Record A cambiato su Aruba; verifica dopo la propagazione da confermare. Se il problema torna: provare un altro IP Vercel e aprire un ticket a Vercel. Il dominio è anche su Cloudflare (piano free) ma i nameserver NON sono stati spostati: nessuna migrazione senza causa accertata.
 
 ## Supabase
 
@@ -788,4 +840,4 @@ MATERIALE_DIDATTICO\NEUTRALINO\bep-tool\
 
 ---
 
-*Documento aggiornato 31/07/2026 · Formazione Digitale*
+*Documento aggiornato 15/12/2026 · Formazione Digitale*

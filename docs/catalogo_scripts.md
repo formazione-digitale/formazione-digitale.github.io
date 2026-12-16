@@ -1,5 +1,5 @@
 # Catalogo script — `scripts/`
-**Formazione Digitale · aggiornato 09/06/2026**
+**Formazione Digitale · aggiornato 15/12/2026**
 
 ---
 
@@ -13,6 +13,14 @@ Sostituisce `formazione-digitale.github.io` → `formazione-digitale.it` in tutt
 Cerca occorrenze di `formazione-digitale.github.io` in tutti i file del repo (HTML, XML, JS, CSS, JSON, MD, TXT, PY). Mostra file e numero di riga.
 > 🟡 Utility diagnosi — usare prima di `aggiorna_dominio.py` per verificare
 
+### `controlla_pagine.py` (v1.1, 29/09/2026)
+Report di qualità pre-commit, non modifica nulla: canonical, og:url, ui.js, GoatCounter, `target="_blank"`, link a github.io, testo "in arrivo", versione di `shared.css`, tag bilanciati, id duplicati, ancore, link locali, coerenza manifest ↔ pagine. Opzioni `--solo-errori`, `--percorso <cartella>`, `--md report.md`. Exit 1 se ci sono errori.
+> ✅ Attivo — lanciare prima di ogni commit, prima di `genera_sitemap.py`
+
+### `correggi_massivo.py` (29/09/2026)
+Corregge in blocco i problemi ricorrenti: `shared.css?v=N` a versione unica (`--css N`), rimozione di `target="_blank"` e `rel="noopener"`, `\` → `/` nei percorsi (anche `img\` dentro gli onclick), `ui.js` incluso due volte. Default in PROVA, `--applica` per scrivere, `--percorso` per una sola cartella. Idempotente, conserva i CRLF.
+> ✅ Attivo — usare dopo `controlla_pagine.py` quando gli errori sono ripetuti
+
 ### `delete_converted_png.py`
 Cancella i PNG originali già convertiti in WebP, leggendo i CSV di mapping generati da `png_to_webp.py`.
 > ✅ Attivo — usare dopo aver verificato `png_to_webp.py`
@@ -22,7 +30,7 @@ Trova e opzionalmente cancella PNG orfani non referenziati nell'HTML.
 > ✅ Attivo — task in coda (eseguire dopo backup ZIP)
 
 ### `genera_sitemap.py`
-Genera `sitemap.xml` leggendo le risorse attive da `manifest.json`. Usa date Git per `<lastmod>`.
+Genera `sitemap.xml` leggendo le risorse attive da `manifest.json`. Usa date Git per `<lastmod>`. Aggiorna anche `CACHE_VERSION` in `sw.js`.
 > ✅ Attivo — lanciare dopo ogni nuova risorsa
 
 ### `icdl_to_json.py`
@@ -41,9 +49,22 @@ Converte PNG → WebP con rinomina progressiva e aggiornamento automatico dei pa
 Trova e sostituisce una stringa in tutti gli HTML.
 > ✅ Utility generica — tenere
 
+### `rinomina_mappa.py` + `rinomina_mappa.bat`
+Rinomina `mappa-risorse.html` e aggiorna tutti i riferimenti nel repo.
+> 🟡 Usa unica — già eseguito, conservare per emergenze
+
+### `zip_html.py` (29/09/2026)
+ZIP "leggero" con le sole pagine HTML (alberatura compresa) + manifest, CSS condivisi, `ui.js`, `sw.js` → `formazione-digitale_html_AAAAMMGG_HHMM.zip` in root (escluso da `.gitignore`). `--prova` mostra l'elenco senza creare lo ZIP. Stessa selezione di pagine di `controlla_pagine.py`.
+> ✅ Attivo — per passare alle IA una fotografia aggiornata del sito
+
 ### `zip_risorse.py`
 Genera ZIP del progetto escludendo binari, immagini e `.git`. Utile per passare contesto alle IA.
 > 🟡 Utility occasionale — tenere
+
+---
+
+## Sequenza prima del push
+`controlla_pagine.py --solo-errori` → correzioni (eventualmente `correggi_massivo.py`) → `genera_sitemap.py` → commit → push.
 
 ---
 
@@ -94,7 +115,7 @@ Genera `struttura.txt` con l'albero delle cartelle del repo.
 ## JavaScript
 
 ### `ui.js`
-Logica UI condivisa: hamburger, scroll-spy, back-to-top, overlay sidebar. Caricato da tutte le pagine via `<script src="/scripts/ui.js" defer>`.
+Logica UI condivisa: hamburger, scroll-spy, back-to-top, overlay sidebar. Dal 29/09/2026 `init()` non inietta il back-to-top se la pagina ha già un `#back-to-top`. Caricato da tutte le pagine via `<script src="/scripts/ui.js" defer>`.
 > ✅ Attivo — non è uno script di manutenzione
 
 ---
