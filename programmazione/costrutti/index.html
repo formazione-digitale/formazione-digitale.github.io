@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Costrutti Logici e Iterativi in C++ — Formazione Digitale</title>
-  <meta name="description" content="Operatori relazionali e logici, if/else, switch, for, while, do-while, break e continue in C++. Con visualizzatore interattivo dei cicli.">
+  <meta name="description" content="Operatori relazionali e logici, if/else, switch, for, while, do-while, cicli annidati, break e continue in C++. Con visualizzatore interattivo dei cicli.">
   <meta name="author" content="Cristiano De Pasquale">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://formazione-digitale.it/programmazione/costrutti/">
@@ -452,11 +452,11 @@
   <a href="/programmazione/" class="header-back-link">&#x2190; Programmazione</a>
   <div class="header-badge">C++ &middot; Costrutti</div>
   <h1>Costrutti <span>Logici e Iterativi</span></h1>
-  <p>Operatori relazionali e logici, selezione con <code>if</code> e <code>switch</code>, iterazione con <code>for</code>, <code>while</code> e <code>do-while</code>. Con visualizzatore interattivo dei cicli.</p>
+  <p>Operatori relazionali e logici, selezione con <code>if</code> e <code>switch</code>, iterazione con <code>for</code>, <code>while</code> e <code>do-while</code>, cicli annidati. Con visualizzatore interattivo dei cicli.</p>
   <div class="header-pills">
     <span class="header-pill">&#127891; 3&deg; anno ITIS/SIA</span>
     <span class="header-pill">&#128295; Visualizzatore cicli</span>
-    <span class="header-pill">&#9200; ~35 min</span>
+    <span class="header-pill">&#9200; ~45 min</span>
   </div>
   <div class="page-nav">
     <a href="/programmazione/variabili-io/">&#8592; Variabili e tipi</a>
@@ -478,6 +478,7 @@
     <a href="#operatori" class="active">Operatori</a>
     <a href="#selezione">Selezione</a>
     <a href="#iterazione">Iterazione</a>
+    <a href="#annidati">Cicli annidati</a>
     <a href="#break-continue">break / continue</a>
     <a href="#tool">Visualizzatore</a>
   </nav>
@@ -641,9 +642,172 @@ cin &gt;&gt; voto;
   </div>
 </section>
 
+<!-- ══ CICLI ANNIDATI ══ -->
+<section id="annidati">
+  <div class="section-label">04 &mdash; Approfondimento</div>
+  <h2>Cicli annidati</h2>
+  <p>Un ciclo si dice <strong>annidato</strong> quando si trova all&apos;interno del corpo di un altro ciclo. Il ciclo che contiene si chiama <b>esterno</b>, quello contenuto si chiama <b>interno</b>. Non esiste un costrutto nuovo: si usano gli stessi <code>while</code>, <code>do-while</code> e <code>for</code> visti sopra, uno dentro l&apos;altro.</p>
+
+  <h3>Come funziona</h3>
+  <p>La regola &egrave; una sola: <strong>per ogni singola iterazione del ciclo esterno, il ciclo interno esegue tutte le sue iterazioni</strong>, dall&apos;inizio alla fine. Solo quando il ciclo interno &egrave; terminato, il ciclo esterno passa al giro successivo.</p>
+  <p>&Egrave; lo stesso meccanismo di un orologio: la lancetta dei minuti (ciclo interno) fa un giro completo da 0 a 59, e solo allora la lancetta delle ore (ciclo esterno) avanza di uno. Poi i minuti ripartono da 0.</p>
+  <p>Ne segue che, se il ciclo esterno esegue <code>N</code> giri e quello interno <code>M</code> giri, il corpo del ciclo interno viene eseguito <strong>N &times; M volte</strong>.</p>
+
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; due cicli annidati 3 &times; 3</span></div>
+    <pre><span class="kw">for</span> (<span class="tp">int</span> i = <span class="nm">1</span>; i &lt;= <span class="nm">3</span>; i++) {          <span class="cm">// ciclo esterno: 3 giri</span>
+    <span class="kw">for</span> (<span class="tp">int</span> j = <span class="nm">1</span>; j &lt;= <span class="nm">3</span>; j++) {      <span class="cm">// ciclo interno: 3 giri per OGNI giro esterno</span>
+        cout &lt;&lt; <span class="st">"i="</span> &lt;&lt; i &lt;&lt; <span class="st">" j="</span> &lt;&lt; j &lt;&lt; endl;
+    }
+}                                         <span class="cm">// totale: 3 x 3 = 9 stampe</span></pre>
+  </div>
+
+  <p>Seguendo l&apos;esecuzione passo per passo si vede che <code>j</code> scorre tutti i suoi valori mentre <code>i</code> resta fermo:</p>
+  <table class="op-table">
+    <thead><tr><th>Passo</th><th>Cosa succede</th><th>i</th><th>j</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>primo giro esterno, primo giro interno</td><td>1</td><td>1</td></tr>
+      <tr><td>2</td><td>solo il ciclo interno avanza</td><td>1</td><td>2</td></tr>
+      <tr><td>3</td><td>ultimo giro interno</td><td>1</td><td>3</td></tr>
+      <tr><td>4</td><td>l&apos;interno &egrave; finito: avanza l&apos;esterno, j riparte da 1</td><td>2</td><td>1</td></tr>
+      <tr><td>5</td><td>solo il ciclo interno avanza</td><td>2</td><td>2</td></tr>
+      <tr><td>6</td><td>ultimo giro interno</td><td>2</td><td>3</td></tr>
+      <tr><td>7</td><td>avanza l&apos;esterno, j riparte da 1</td><td>3</td><td>1</td></tr>
+      <tr><td>8</td><td>solo il ciclo interno avanza</td><td>3</td><td>2</td></tr>
+      <tr><td>9</td><td>ultimo giro interno; poi finisce anche l&apos;esterno</td><td>3</td><td>3</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Quando si usano</h3>
+  <p>Un ciclo annidato serve quando il problema ha <strong>due dimensioni</strong> da percorrere, oppure quando un&apos;operazione da ripetere &egrave; a sua volta composta da passi ripetuti.</p>
+  <div class="when-grid">
+    <div class="when-card">
+      <div class="when-card-title">Righe e colonne</div>
+      <div class="when-card-body">Tabelle, figure disegnate con caratteri, matrici: il ciclo esterno scorre le righe, quello interno le colonne di ogni riga.</div>
+    </div>
+    <div class="when-card">
+      <div class="when-card-title">Tutte le coppie</div>
+      <div class="when-card-body">Confrontare ogni elemento con ogni altro elemento, come negli algoritmi di ordinamento.</div>
+    </div>
+    <div class="when-card">
+      <div class="when-card-title">Ripetizione di ripetizioni</div>
+      <div class="when-card-body">Un&apos;attivit&agrave; da ripetere pi&ugrave; volte che contiene a sua volta passi ripetuti, ad esempio un menu che a ogni scelta esegue un calcolo con un ciclo.</div>
+    </div>
+  </div>
+  <div class="box box-tip">
+    <strong>&#128161; Annidati o in sequenza?</strong>
+    <p style="margin:0">Due cicli scritti uno <b>dopo</b> l&apos;altro non sono annidati: il secondo parte quando il primo &egrave; finito e le iterazioni si <b>sommano</b> (N + M). Sono annidati solo quando uno sta <b>dentro</b> le parentesi graffe dell&apos;altro, e le iterazioni si <b>moltiplicano</b> (N &times; M). Prima di scrivere un ciclo annidato conviene chiedersi: per ogni giro del primo ciclo, devo ripetere tutto il secondo?</p>
+  </div>
+
+  <h3>Esempio 1 &mdash; La tavola pitagorica</h3>
+  <p>Si vuole stampare la tavola pitagorica da 1 a 10: 10 righe, e in ogni riga 10 prodotti. La riga <code>i</code> contiene i valori <code>i &times; 1</code>, <code>i &times; 2</code>, &hellip;, <code>i &times; 10</code>. Le due dimensioni suggeriscono due cicli: l&apos;esterno sceglie la riga, l&apos;interno scorre le colonne di quella riga.</p>
+  <p>Scritta con due <code>while</code>, la soluzione &egrave; questa. La riga da osservare con attenzione &egrave; <code>int j = 1;</code>, che sta <b>dentro</b> il ciclo esterno:</p>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; tavola pitagorica con while</span></div>
+    <pre><span class="tp">int</span> i = <span class="nm">1</span>;                      <span class="cm">// riga corrente</span>
+<span class="kw">while</span> (i &lt;= <span class="nm">10</span>) {                 <span class="cm">// ciclo esterno: una riga per giro</span>
+    <span class="tp">int</span> j = <span class="nm">1</span>;                  <span class="cm">// la colonna riparte da 1 a OGNI nuova riga</span>
+    <span class="kw">while</span> (j &lt;= <span class="nm">10</span>) {             <span class="cm">// ciclo interno: le 10 colonne della riga i</span>
+        cout &lt;&lt; i * j &lt;&lt; <span class="st">"\t"</span>;   <span class="cm">// \t = tabulazione, incolonna i numeri</span>
+        j++;
+    }
+    cout &lt;&lt; endl;                 <span class="cm">// fine riga: va a capo FUORI dal ciclo interno</span>
+    i++;
+}</pre>
+  </div>
+
+  <p>Con il ciclo <code>for</code> la stessa soluzione &egrave; pi&ugrave; compatta: inizializzazione, condizione e incremento stanno nell&apos;intestazione, quindi il contatore interno viene reimpostato <b>automaticamente</b> ogni volta che il ciclo interno ricomincia. Poich&eacute; il numero di giri &egrave; noto in anticipo (10 e 10), il <code>for</code> &egrave; la scelta pi&ugrave; naturale.</p>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; tavola pitagorica con for</span></div>
+    <pre><span class="kw">for</span> (<span class="tp">int</span> i = <span class="nm">1</span>; i &lt;= <span class="nm">10</span>; i++) {          <span class="cm">// righe</span>
+    <span class="kw">for</span> (<span class="tp">int</span> j = <span class="nm">1</span>; j &lt;= <span class="nm">10</span>; j++) {      <span class="cm">// colonne: j riparte da 1 a ogni riga</span>
+        cout &lt;&lt; i * j &lt;&lt; <span class="st">"\t"</span>;
+    }
+    cout &lt;&lt; endl;
+}</pre>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">Output (identico per le due versioni)</span></div>
+    <pre>1	2	3	4	5	6	7	8	9	10	
+2	4	6	8	10	12	14	16	18	20	
+3	6	9	12	15	18	21	24	27	30	
+4	8	12	16	20	24	28	32	36	40	
+5	10	15	20	25	30	35	40	45	50	
+6	12	18	24	30	36	42	48	54	60	
+7	14	21	28	35	42	49	56	63	70	
+8	16	24	32	40	48	56	64	72	80	
+9	18	27	36	45	54	63	72	81	90	
+10	20	30	40	50	60	70	80	90	100	</pre>
+  </div>
+
+  <div class="box box-warn">
+    <strong>&#9888; Il contatore interno va reimpostato</strong>
+    <p style="margin:0">Se nella versione con <code>while</code> si scrive <code>int j = 1;</code> <b>prima</b> del ciclo esterno invece che dentro, il programma stampa correttamente solo la prima riga. Alla fine del primo giro <code>j</code> vale 11, e nei giri successivi la condizione <code>j &lt;= 10</code> &egrave; subito falsa: il ciclo interno non viene pi&ugrave; eseguito e l&apos;output &egrave; una riga di numeri seguita da 9 righe vuote. Con il <code>for</code> questo errore non pu&ograve; capitare, perch&eacute; l&apos;inizializzazione fa parte del ciclo interno.</p>
+  </div>
+
+  <h3>Esempio 2 &mdash; L&apos;albero di Natale</h3>
+  <p>In questo esempio il ciclo interno non esegue sempre lo stesso numero di giri: il suo limite <b>dipende dalla variabile del ciclo esterno</b>. Si parte da un triangolo: la riga 1 ha 1 asterisco, la riga 2 ne ha 2, la riga <code>i</code> ne ha <code>i</code>.</p>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; triangolo</span></div>
+    <pre><span class="tp">int</span> n = <span class="nm">5</span>;                              <span class="cm">// numero di righe</span>
+<span class="kw">for</span> (<span class="tp">int</span> i = <span class="nm">1</span>; i &lt;= n; i++) {
+    <span class="kw">for</span> (<span class="tp">int</span> j = <span class="nm">1</span>; j &lt;= i; j++) {       <span class="cm">// il limite è i, non un numero fisso</span>
+        cout &lt;&lt; <span class="st">"*"</span>;
+    }
+    cout &lt;&lt; endl;
+}</pre>
+  </div>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">Output</span></div>
+    <pre>*
+**
+***
+****
+*****</pre>
+  </div>
+
+  <p>Per ottenere un albero centrato, ogni riga deve iniziare con alcuni spazi e poi contenere un numero dispari di asterischi. Contando riga per riga con <code>n = 5</code>: la riga <code>i</code> ha <code>n - i</code> spazi e <code>2 * i - 1</code> asterischi. Dentro il ciclo esterno ci sono quindi <b>due</b> cicli interni, scritti uno dopo l&apos;altro: il primo stampa gli spazi, il secondo gli asterischi. Alla fine un ultimo ciclo, non annidato, prepara gli spazi per il tronco.</p>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; albero di Natale</span></div>
+    <pre><span class="tp">int</span> n = <span class="nm">5</span>;                                  <span class="cm">// altezza della chioma</span>
+<span class="kw">for</span> (<span class="tp">int</span> i = <span class="nm">1</span>; i &lt;= n; i++) {                <span class="cm">// una riga della chioma per giro</span>
+    <span class="kw">for</span> (<span class="tp">int</span> s = <span class="nm">1</span>; s &lt;= n - i; s++) {        <span class="cm">// 1&deg; ciclo interno: spazi a sinistra</span>
+        cout &lt;&lt; <span class="st">" "</span>;
+    }
+    <span class="kw">for</span> (<span class="tp">int</span> j = <span class="nm">1</span>; j &lt;= <span class="nm">2</span> * i - <span class="nm">1</span>; j++) {   <span class="cm">// 2&deg; ciclo interno: asterischi (1, 3, 5, ...)</span>
+        cout &lt;&lt; <span class="st">"*"</span>;
+    }
+    cout &lt;&lt; endl;
+}
+<span class="kw">for</span> (<span class="tp">int</span> s = <span class="nm">1</span>; s &lt;= n - <span class="nm">1</span>; s++) {            <span class="cm">// tronco: ciclo NON annidato</span>
+    cout &lt;&lt; <span class="st">" "</span>;
+}
+cout &lt;&lt; <span class="st">"|"</span> &lt;&lt; endl;</pre>
+  </div>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">Output</span></div>
+    <pre>    *
+   ***
+  *****
+ *******
+*********
+    |</pre>
+  </div>
+
+  <h3>Errori tipici</h3>
+  <div class="box box-warn">
+    <strong>&#9888; Da controllare in ogni ciclo annidato</strong>
+    <p style="margin:0"><b>1.</b> Contatore interno non reimpostato a ogni giro esterno (nei <code>while</code>): il ciclo interno viene eseguito solo la prima volta.<br>
+    <b>2.</b> Stessa variabile per i due cicli (ad esempio <code>i</code> sia fuori sia dentro): il ciclo interno modifica il contatore di quello esterno e il risultato diventa imprevedibile.<br>
+    <b>3.</b> <code>endl</code> nel posto sbagliato: dentro il ciclo interno va a capo dopo ogni valore, fuori da entrambi i cicli va a capo una sola volta. Per andare a capo a fine riga va messo dopo il ciclo interno, ma dentro quello esterno.<br>
+    <b>4.</b> Incremento dimenticato in un <code>while</code> interno: il ciclo interno non termina mai.</p>
+  </div>
+</section>
+
 <!-- ══ BREAK CONTINUE ══ -->
 <section id="break-continue">
-  <div class="section-label">04 &mdash; Controllo</div>
+  <div class="section-label">05 &mdash; Controllo</div>
   <h2>break e continue</h2>
 
   <div class="code-block">
@@ -669,7 +833,7 @@ cin &gt;&gt; voto;
 
 <!-- ══ TOOL ══ -->
 <section id="tool">
-  <div class="section-label">05 &mdash; Pratica</div>
+  <div class="section-label">06 &mdash; Pratica</div>
   <h2>&#128295; Visualizzatore di ciclo</h2>
   <p>Configura un ciclo e osserva le iterazioni passo per passo. Prova anche <code>break</code> e <code>continue</code> per vedere come alterano il flusso.</p>
 
