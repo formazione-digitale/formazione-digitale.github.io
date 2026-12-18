@@ -505,6 +505,21 @@ footer a:hover {
     padding-left: 1rem;
     padding-right: 1rem;
   }
+  /* tabelle su telefono: celle più strette e, se ancora non bastano,
+     scorrimento orizzontale dentro la tabella invece che fuori dal bordo.
+     !important perché le pagine definiscono le tabelle con selettori di classe
+     (es. .op-table, .cmp-table) che altrimenti vincerebbero. */
+  main table {
+    display: block !important;
+    width: max-content !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+  }
+  main table th,
+  main table td {
+    padding-left: .5rem !important;
+    padding-right: .5rem !important;
+  }
   nav.toc {
     flex-wrap: nowrap;
     overflow-x: auto;
