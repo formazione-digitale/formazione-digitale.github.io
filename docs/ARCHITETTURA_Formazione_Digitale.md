@@ -60,7 +60,8 @@ formazione-digitale/
 |--- .gitignore
 |--- css/
 |   |--- shared.css                  <- Layout standard (v5)
-|   \--- shared-extended.css         <- CSS proprietario per guide con layout custom (v1 · v3 nelle guide DB)
+|   |--- shared-extended.css         <- CSS proprietario per guide con layout custom (v1 · v3 nelle guide DB)
+|   \--- programmazione.css          <- Stili comuni delle 13 pagine C++ (v1, dicembre 2026)
 |--- img/
 |--- docs/
 |   |--- catalogo_scripts.md
@@ -258,12 +259,43 @@ Il nome è volutamente generico — non è legato a LibreOffice. Qualsiasi guida
 - `database/guida-modello-logico/` — aggiunta maggio 2026
 - `database/guida-database/` — refactored 08/06/2026
 - `database/guida-modello-er/` — nuova, 02/12/2026 (split di guida-database)
-- tutte le pagine di `programmazione/` (percorso C++) e `sistemi/bash-programming/`
+- tutte le pagine di `programmazione/` (percorso C++, che caricano anche `programmazione.css`) e `sistemi/bash-programming/`
 - `foglio-di-calcolo/guida-funzioni-excel/`, `database/index.html` (hub)
 
 > **Versioni (dicembre 2026):** le tre guide di teoria DB (`guida-database`, `guida-modello-er`, `guida-modello-logico`) caricano `?v=3`; tutte le altre pagine `?v=1`.
 
 > **Regola:** NON caricare `shared.css` nelle pagine che usano `shared-extended.css` — i due sistemi non sono compatibili (reset `body`, `h2`, `h3` e `.section-num` in conflitto).
+
+## programmazione.css (dicembre 2026)
+
+Stili comuni delle pagine C++ di `programmazione/`. Si carica **dopo** `shared-extended.css` e **prima** del `<style>` della pagina:
+
+```html
+<link rel="stylesheet" href="/css/shared-extended.css?v=1">
+<link rel="stylesheet" href="/css/programmazione.css?v=1">
+<style>
+  /* Stili comuni delle pagine C++: /css/programmazione.css — qui solo le regole di questa pagina */
+</style>
+```
+
+**Pagine che lo caricano (13):** `introduzione-cpp`, `setup-vscode-cpp`, `variabili-io`, `costrutti`, `fondamenti-algoritmi`, `funzioni`, `array-matrici`, `struct-record`, `stack-coda`, `strutture-dati-dinamiche`, `gestione-file`, `algoritmi-ordinamento`, `algoritmi-ricerca`. Non lo carica la pagina-ponte `strutture-dati-statiche` (nessun contenuto) né l'hub `programmazione/index.html`.
+
+**Cosa contiene:** palette `--prog-*` e `--kw-*`, reset, header (badge, titolo, pill, link indietro, SVG decorativo), TOC, tipografia (`h2`, `h3`, `p`, `.section-label`), box `.box` / `.box-info` / `.box-warn` / `.box-tip` con titolo `.box > strong:first-child`, blocco codice ed evidenziazione sintassi, codice dentro il testo a "pillola" (`code`, annullata in `pre code`), pulsante Copia, footer, page-nav, torna su, componenti base dei tool (`.tool-box`, `.tool-btn`, `.tool-input`…), margine laterale di `main` a 1rem sotto i 600 px.
+
+**Regola — cosa va dove:**
+
+| Va in `programmazione.css` | Resta nel `<style>` della pagina |
+|---|---|
+| Regole uguali in tutte (o quasi tutte) le pagine C++ | Componenti usati da una sola pagina (simulatori, visualizzatori, tabelle specifiche) |
+| Componenti di base riusati da più pagine (box, codice, tool) | Varianti di un componente comune (es. `.tool-btn.primary`, `.tool-input { width }`) |
+| Correzioni che devono valere ovunque | Eccezioni motivate, con un commento (es. niente pillola su sfondi chiari) |
+
+- Prima di aggiungere una regola nella pagina, controllare che non esista già in `programmazione.css`: non ricopiarla.
+- Per cambiare un valore comune, cambiarlo **solo** nel file comune e incrementare `?v=N` su tutte le 13 pagine.
+- Un override nella pagina deve contenere **solo** le proprietà che cambiano, non l'intera regola.
+- `shared-extended.css` **non si tocca** per le esigenze C++: lo usano anche Database, Excel e Bash.
+- Ogni modifica si verifica confrontando lo stile calcolato degli elementi prima e dopo, a 1100 e 375 px.
+- Una pagina C++ nuova parte con il `<style>` vuoto (solo il commento sopra) e aggiunge solo ciò che è suo.
 
 ## Pattern header-downloads
 

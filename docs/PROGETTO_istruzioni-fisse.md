@@ -1,7 +1,7 @@
 # ISTRUZIONI DI PROGETTO — Formazione Digitale
 # Incolla questo testo nelle "Istruzioni di progetto" su claude.ai.
 # Non modificare questo file a meno che non cambino le regole strutturali del portale.
-# Ultimo aggiornamento: 19/06/2026
+# Ultimo aggiornamento: 18/12/2026
 
 ---
 
@@ -176,6 +176,26 @@ verso il proprio colore dominante — non cambia natura.
 **Palette aree con hub (oltre alla palette base):**
 - Database: `#d64f2a` (arancio/terracotta)
 - Programmazione: `#7c5cfc` (viola)
+
+---
+
+## CSS DELLE PAGINE C++ (programmazione/)
+
+Le 13 pagine C++ caricano, in quest'ordine:
+`/css/shared-extended.css?v=1` → `/css/programmazione.css?v=1` → `<style>` della pagina.
+
+- In `programmazione.css` vanno solo le regole comuni a (quasi) tutte le pagine C++:
+  palette `--prog-*`, header, TOC, tipografia, box, blocchi codice, codice
+  inline a "pillola", pulsante Copia, footer, componenti base dei tool.
+- Nel `<style>` della pagina restano solo i componenti di quella pagina e gli
+  override, scritti con le sole proprietà che cambiano.
+- Non ricopiare nella pagina regole già presenti nel file comune.
+- Per cambiare uno stile comune: modificare solo `programmazione.css` e
+  incrementare `?v=N` su tutte le 13 pagine.
+- `shared-extended.css` non si modifica per esigenze C++ (lo usano anche
+  Database, Excel e Bash). `shared.css` non va mai caricato nelle pagine C++.
+- Verifica di ogni modifica CSS: stile calcolato prima/dopo a 1100 e 375 px.
+- Dettagli: `docs/ARCHITETTURA_Formazione_Digitale.md` → *programmazione.css*.
 
 ---
 

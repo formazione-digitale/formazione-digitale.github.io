@@ -28,256 +28,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/shared-extended.css?v=1">
+  <link rel="stylesheet" href="/css/programmazione.css?v=1">
   <style>
-
-    /* ══════════════════════════════════════════════════════════
-       PALETTE PROGRAMMAZIONE — override locale su shared-extended
-       Accent viola/indaco per distinguere dalla sezione database
-    ══════════════════════════════════════════════════════════ */
-    :root {
-      --prog-bg:      #0f1117;
-      --prog-surface: #1a1d27;
-      --prog-card:    #21253a;
-      --prog-border:  #2e3350;
-      --prog-accent:  #7c5cfc;
-      --prog-accent2: #56cfb2;
-      --prog-accent3: #f9a03f;
-      --prog-red:     #e05c5c;
-      --prog-text:    #d4d8f0;
-      --prog-muted:   #7a7f9a;
-      --prog-code-bg: #131620;
-      --kw-type:    #79b8ff;
-      --kw-keyword: #f97583;
-      --kw-comment: #6a737d;
-      --kw-string:  #9ecbff;
-      --kw-number:  #b392f0;
-      --kw-func:    #56cfb2;
-    }
-
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: 'Sora', sans-serif;
-      background: var(--prog-bg);
-      color: var(--prog-text);
-      line-height: 1.75;
-    }
-
-    /* ── HEADER ── */
-    header {
-      background: var(--prog-surface);
-      border-bottom: 3px solid var(--prog-accent);
-      padding: 2.5rem 2rem 2rem;
-      position: relative;
-      overflow: hidden;
-    }
-    header::before {
-      content: '';
-      position: absolute;
-      top: -80px; right: -80px;
-      width: 320px; height: 320px;
-      border-radius: 50%;
-      background: var(--prog-accent);
-      opacity: 0.07;
-      pointer-events: none;
-    }
-    .header-back-link {
-      display: inline-flex; align-items: center; gap: 5px;
-      font-size: 0.78rem; color: var(--prog-muted);
-      text-decoration: none; transition: color 0.2s;
-      position: absolute; top: 1rem; left: 1.5rem;
-    }
-    .header-back-link:hover { color: var(--prog-text); }
-    .header-badge {
-      display: inline-block;
-      font-family: 'Space Mono', monospace;
-      font-size: 0.68rem;
-      background: var(--prog-accent);
-      color: white;
-      padding: 3px 10px;
-      border-radius: 3px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      margin-bottom: 1rem;
-    }
-    header h1 {
-      font-size: clamp(1.7rem, 4vw, 2.6rem);
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      line-height: 1.15;
-      color: #ffffff;
-    }
-    header h1 span { color: var(--prog-accent); }
-    header p {
-      margin-top: 0.75rem;
-      color: var(--prog-muted);
-      font-size: 0.95rem;
-      max-width: 620px;
-    }
-    .header-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.25rem; }
-    .header-pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: rgba(255,255,255,0.05);
-      border: 1px solid rgba(255,255,255,0.1);
-      padding: 4px 12px; border-radius: 20px;
-      font-family: 'Space Mono', monospace;
-      font-size: 0.72rem; color: var(--prog-muted);
-    }
-
-    /* ── TOC — palette da shared-extended (ink/accent) ── */
-    .toc-wrap {
-      position: sticky; top: 0; z-index: 100;
-      background: #1a1a18;                    /* --ink di shared-extended */
-      border-bottom: 3px solid var(--prog-accent);
-    }
-    nav.toc {
-      padding: 0.7rem 1.5rem;
-      display: flex; flex-wrap: wrap; gap: 0.25rem;
-      align-items: center; justify-content: center;
-      max-width: 980px; margin: 0 auto;
-    }
-    nav.toc a {
-      font-size: 0.82rem;
-      font-family: 'Sora', sans-serif;
-      font-weight: 500;
-      color: #aaa9a0;                          /* muted di shared-extended */
-      text-decoration: none;
-      padding: 5px 13px; border-radius: 20px;
-      border: 1px solid transparent;
-      transition: all 0.18s; white-space: nowrap;
-      letter-spacing: 0.01em;
-    }
-    nav.toc a:hover {
-      background: rgba(255,255,255,0.1);
-      color: white;
-      border-color: rgba(255,255,255,0.2);
-    }
-    nav.toc a.active {
-      background: var(--prog-accent);          /* accent viola sezione */
-      color: white;
-      border-color: var(--prog-accent);
-      font-weight: 700;
-    }
-    @media (max-width: 600px) {
-      nav.toc { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; scrollbar-width: none; }
-      nav.toc::-webkit-scrollbar { display: none; }
-    }
-
-    /* ── LAYOUT ── */
-    main { max-width: 980px; margin: 0 auto; padding: 2.5rem 1.5rem 5rem; }
-
-    /* ── SEZIONI ── */
-    section { margin-bottom: 4.5rem; scroll-margin-top: 70px; }
-    .section-label {
-      font-family: 'Space Mono', monospace;
-      font-size: 0.82rem; font-weight: 700;
-      color: var(--prog-accent);
-      letter-spacing: 0.12em; text-transform: uppercase;
-      margin-bottom: 0.5rem;
-    }
-    h2 {
-      font-size: 1.65rem; font-weight: 700;
-      color: #ffffff; letter-spacing: -0.02em;
-      border-bottom: 2px solid var(--prog-border);
-      padding-bottom: 0.6rem; margin-bottom: 1.5rem;
-    }
-    h3 { font-size: 1.1rem; font-weight: 600; color: var(--prog-accent2); margin: 2rem 0 0.8rem; }
-
-    /* ── PARAGRAFI — leggibilità migliorata ── */
-    p {
-      margin-bottom: 1rem;
-      color: var(--prog-text);
-      font-size: 0.97rem;
-      line-height: 1.85;
-      letter-spacing: 0.01em;
-    }
-
-    /* ── CALLOUT BOX ── */
-    .box {
-      border-radius: 6px; padding: 1rem 1.25rem;
-      margin: 1.25rem 0; font-size: 0.92rem;
-      border-left: 3px solid;
-      line-height: 1.75;
-    }
-    
-    .box-warn { background: rgba(249,160,63,0.08);  border-color: var(--prog-accent3); }
-    .box-tip  { background: rgba(124,92,252,0.08);  border-color: var(--prog-accent); }
-    .box > strong:first-child { display: block; margin-bottom: 0.35rem; font-size: 0.8rem; letter-spacing: 0.05em; text-transform: uppercase; opacity: 0.8; }
-
-    /* ── BLOCCO CODICE ── */
-    .code-block {
-      background: var(--prog-code-bg);
-      border: 1px solid var(--prog-border);
-      border-radius: 8px; margin: 1.5rem 0; overflow: hidden;
-    }
-    .code-header {
-      background: var(--prog-card); padding: 0.5rem 1rem;
-      display: flex; align-items: center; justify-content: space-between;
-      border-bottom: 1px solid var(--prog-border);
-    }
-    .code-lang { font-family: 'Space Mono', monospace; font-size: 0.7rem; color: var(--prog-muted); letter-spacing: 0.1em; text-transform: uppercase; }
-    .code-dots { display: flex; gap: 5px; }
-    .code-dot  { width: 10px; height: 10px; border-radius: 50%; }
-    .dot-r { background: #e05c5c; }
-    .dot-y { background: #f9a03f; }
-    .dot-g { background: #56cfb2; }
-    pre {
-      padding: 1.25rem 1.5rem; overflow-x: auto;
-      font-family: 'Space Mono', monospace;
-      font-size: 0.83rem; line-height: 1.65;
-      tab-size: 4; color: var(--prog-text);
-    }
-    .kw { color: var(--kw-keyword); font-weight: 700; }
-    .tp { color: var(--kw-type); }
-    
-    .cm { color: var(--kw-comment); font-style: italic; }
-    .nm { color: var(--kw-number); }
-    .st { color: var(--kw-string); }
-
-    /* ── FOOTER ── */
-    footer {
-      text-align: center; padding: 2.5rem 1rem;
-      color: var(--prog-muted); font-size: 0.85rem;
-      border-top: 1px solid var(--prog-border); margin-top: 2rem;
-    }
-    footer a { color: var(--prog-accent); text-decoration: none; }
-    footer a:hover { text-decoration: underline; }
-
-    /* ── BACK TO TOP ── */
-    .back-to-top {
-      position: fixed; bottom: 1.5rem; right: 1.5rem;
-      width: 40px; height: 40px; border-radius: 50%;
-      background: var(--prog-accent); color: white; border: none;
-      font-size: 1.1rem; cursor: pointer;
-      opacity: 0; transform: translateY(10px);
-      transition: all 0.25s; z-index: 200;
-    }
-    .back-to-top.visible { opacity: 1; transform: translateY(0); }
-
-    /* ── RESPONSIVE ── */
-
-    .page-nav{display:flex;gap:1rem;align-items:center;margin-top:1rem;font-size:.8rem;flex-wrap:wrap}
-    .page-nav a{color:var(--prog-accent);text-decoration:none;border:1px solid rgba(124,92,252,.3);padding:4px 12px;border-radius:20px;transition:all .18s}
-    .page-nav a:hover{background:rgba(124,92,252,.15);border-color:var(--prog-accent)}
-    .header-deco-svg{position:absolute;right:1.5rem;top:50%;transform:translateY(-50%);opacity:.45;pointer-events:none}
-    @media(max-width:780px){.header-deco-svg{display:none}}
-      .footer-nav{margin-bottom:.75rem;font-size:.82rem}
-  
-    /* ── COPY BUTTON ── */
-    .copy-btn {
-      font-family: 'Space Mono', monospace;
-      font-size: 0.68rem;
-      color: var(--prog-muted);
-      background: none;
-      border: 1px solid var(--prog-border);
-      border-radius: 4px;
-      padding: 2px 8px;
-      cursor: pointer;
-      transition: all 0.18s;
-      white-space: nowrap;
-    }
-    .copy-btn:hover  { color: var(--prog-accent2); border-color: var(--prog-accent2); }
-    .copy-btn.copied { color: var(--prog-accent2); border-color: var(--prog-accent2); }
+    /* Stili comuni delle pagine C++: /css/programmazione.css — qui solo le regole di questa pagina */
 
     /* ── TABELLA OPERATORI ── */
     .op-table {
@@ -323,66 +76,10 @@
     .when-card-body  { font-size: 0.82rem; color: var(--prog-muted); line-height: 1.6; }
 
     /* ── TOOL BOX ── */
-    .tool-box {
-      background: var(--prog-surface);
-      border: 1px solid var(--prog-border);
-      border-radius: 12px;
-      overflow: hidden;
-      margin: 2rem 0;
-    }
-    .tool-header {
-      background: var(--prog-card);
-      padding: 0.75rem 1.25rem;
-      border-bottom: 1px solid var(--prog-border);
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-    }
-    .tool-title    { font-family: 'Space Mono', monospace; font-size: 0.8rem; font-weight: 700; color: var(--prog-accent2); }
-    .tool-subtitle { font-size: 0.78rem; color: var(--prog-muted); }
-    .tool-body     { padding: 1.5rem; }
-    .tool-msg {
-      font-family: 'Space Mono', monospace;
-      font-size: 0.82rem;
-      color: var(--prog-accent2);
-      padding: 0.6rem 1.25rem;
-      border-top: 1px solid var(--prog-border);
-      background: rgba(0,0,0,0.1);
-      min-height: 2.4rem;
-    }
-    .tool-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 7px 16px;
-      border-radius: 6px;
-      border: 1px solid var(--prog-border);
-      background: var(--prog-surface);
-      color: var(--prog-text);
-      font-family: 'Sora', sans-serif;
-      font-size: 0.82rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.18s;
-    }
-    .tool-btn:hover        { border-color: var(--prog-accent); color: var(--prog-accent); }
     .tool-btn.active       { background: var(--prog-accent); border-color: var(--prog-accent); color: #fff; }
     .tool-btn.primary      { background: var(--prog-accent); border-color: var(--prog-accent); color: #fff; }
     .tool-btn.primary:hover{ background: #6a4ee0; }
-    .tool-input {
-      background: var(--prog-code-bg);
-      border: 1px solid var(--prog-border);
-      border-radius: 6px;
-      color: var(--prog-accent2);
-      font-family: 'Space Mono', monospace;
-      font-size: 0.95rem;
-      font-weight: 700;
-      text-align: center;
-      padding: 6px 10px;
-      width: 80px;
-      transition: border-color 0.18s;
-    }
-    .tool-input:focus { outline: none; border-color: var(--prog-accent); }
+    .tool-input { width: 80px; }
 
     /* ── VISUALIZZATORE CICLO ── */
     .loop-type-btns  { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
@@ -479,7 +176,7 @@
     <a href="#selezione">Selezione</a>
     <a href="#iterazione">Iterazione</a>
     <a href="#annidati">Cicli annidati</a>
-    <a href="#break-continue">break / continue</a>
+    <a href="#break-continue">Salti</a>
     <a href="#tool">Visualizzatore</a>
   </nav>
 </div>
@@ -654,11 +351,23 @@ cin &gt;&gt; voto;
   <p>Ne segue che, se il ciclo esterno esegue <code>N</code> giri e quello interno <code>M</code> giri, il corpo del ciclo interno viene eseguito <strong>N &times; M volte</strong>.</p>
 
   <div class="code-block">
-    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; due cicli annidati 3 &times; 3</span></div>
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; cicli annidati 3 &times; 3 con for</span></div>
     <pre><span class="kw">for</span> (<span class="tp">int</span> i = <span class="nm">1</span>; i &lt;= <span class="nm">3</span>; i++) {          <span class="cm">// ciclo esterno: 3 giri</span>
     <span class="kw">for</span> (<span class="tp">int</span> j = <span class="nm">1</span>; j &lt;= <span class="nm">3</span>; j++) {      <span class="cm">// ciclo interno: 3 giri per OGNI giro esterno</span>
         cout &lt;&lt; <span class="st">"i="</span> &lt;&lt; i &lt;&lt; <span class="st">" j="</span> &lt;&lt; j &lt;&lt; endl;
     }
+}                                         <span class="cm">// totale: 3 x 3 = 9 stampe</span></pre>
+  </div>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; cicli annidati 3 &times; 3 con while</span></div>
+    <pre><span class="tp">int</span> i = <span class="nm">1</span>;
+<span class="kw">while</span> (i &lt;= <span class="nm">3</span>) {                          <span class="cm">// ciclo esterno: 3 giri</span>
+    <span class="tp">int</span> j = <span class="nm">1</span>;                            <span class="cm">// j riparte da 1 a OGNI giro esterno</span>
+    <span class="kw">while</span> (j &lt;= <span class="nm">3</span>) {                      <span class="cm">// ciclo interno: 3 giri</span>
+        cout &lt;&lt; <span class="st">"i="</span> &lt;&lt; i &lt;&lt; <span class="st">" j="</span> &lt;&lt; j &lt;&lt; endl;
+        j++;
+    }
+    i++;
 }                                         <span class="cm">// totale: 3 x 3 = 9 stampe</span></pre>
   </div>
 
@@ -701,7 +410,18 @@ cin &gt;&gt; voto;
 
   <h3>Esempio 1 &mdash; La tavola pitagorica</h3>
   <p>Si vuole stampare la tavola pitagorica da 1 a 10: 10 righe, e in ogni riga 10 prodotti. La riga <code>i</code> contiene i valori <code>i &times; 1</code>, <code>i &times; 2</code>, &hellip;, <code>i &times; 10</code>. Le due dimensioni suggeriscono due cicli: l&apos;esterno sceglie la riga, l&apos;interno scorre le colonne di quella riga.</p>
-  <p>Scritta con due <code>while</code>, la soluzione &egrave; questa. La riga da osservare con attenzione &egrave; <code>int j = 1;</code>, che sta <b>dentro</b> il ciclo esterno:</p>
+  <p>Poich&eacute; il numero di giri &egrave; noto in anticipo (10 righe e 10 colonne), la scelta pi&ugrave; naturale &egrave; il <code>for</code>: inizializzazione, condizione e incremento stanno nell&apos;intestazione, quindi il contatore interno viene reimpostato <b>automaticamente</b> ogni volta che il ciclo interno ricomincia.</p>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; tavola pitagorica con for</span></div>
+    <pre><span class="kw">for</span> (<span class="tp">int</span> i = <span class="nm">1</span>; i &lt;= <span class="nm">10</span>; i++) {          <span class="cm">// righe</span>
+    <span class="kw">for</span> (<span class="tp">int</span> j = <span class="nm">1</span>; j &lt;= <span class="nm">10</span>; j++) {      <span class="cm">// colonne: j riparte da 1 a ogni riga</span>
+        cout &lt;&lt; i * j &lt;&lt; <span class="st">"\t"</span>;
+    }
+    cout &lt;&lt; endl;
+}</pre>
+  </div>
+
+  <p>La stessa soluzione con due <code>while</code>. Qui il reset non &egrave; automatico: la riga da osservare con attenzione &egrave; <code>int j = 1;</code>, che deve stare <b>dentro</b> il ciclo esterno:</p>
   <div class="code-block">
     <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; tavola pitagorica con while</span></div>
     <pre><span class="tp">int</span> i = <span class="nm">1</span>;                      <span class="cm">// riga corrente</span>
@@ -713,17 +433,6 @@ cin &gt;&gt; voto;
     }
     cout &lt;&lt; endl;                 <span class="cm">// fine riga: va a capo FUORI dal ciclo interno</span>
     i++;
-}</pre>
-  </div>
-
-  <p>Con il ciclo <code>for</code> la stessa soluzione &egrave; pi&ugrave; compatta: inizializzazione, condizione e incremento stanno nell&apos;intestazione, quindi il contatore interno viene reimpostato <b>automaticamente</b> ogni volta che il ciclo interno ricomincia. Poich&eacute; il numero di giri &egrave; noto in anticipo (10 e 10), il <code>for</code> &egrave; la scelta pi&ugrave; naturale.</p>
-  <div class="code-block">
-    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; tavola pitagorica con for</span></div>
-    <pre><span class="kw">for</span> (<span class="tp">int</span> i = <span class="nm">1</span>; i &lt;= <span class="nm">10</span>; i++) {          <span class="cm">// righe</span>
-    <span class="kw">for</span> (<span class="tp">int</span> j = <span class="nm">1</span>; j &lt;= <span class="nm">10</span>; j++) {      <span class="cm">// colonne: j riparte da 1 a ogni riga</span>
-        cout &lt;&lt; i * j &lt;&lt; <span class="st">"\t"</span>;
-    }
-    cout &lt;&lt; endl;
 }</pre>
   </div>
 
@@ -749,7 +458,7 @@ cin &gt;&gt; voto;
   <h3>Esempio 2 &mdash; L&apos;albero di Natale</h3>
   <p>In questo esempio il ciclo interno non esegue sempre lo stesso numero di giri: il suo limite <b>dipende dalla variabile del ciclo esterno</b>. Si parte da un triangolo: la riga 1 ha 1 asterisco, la riga 2 ne ha 2, la riga <code>i</code> ne ha <code>i</code>.</p>
   <div class="code-block">
-    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; triangolo</span></div>
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; triangolo con for</span></div>
     <pre><span class="tp">int</span> n = <span class="nm">5</span>;                              <span class="cm">// numero di righe</span>
 <span class="kw">for</span> (<span class="tp">int</span> i = <span class="nm">1</span>; i &lt;= n; i++) {
     <span class="kw">for</span> (<span class="tp">int</span> j = <span class="nm">1</span>; j &lt;= i; j++) {       <span class="cm">// il limite è i, non un numero fisso</span>
@@ -759,7 +468,21 @@ cin &gt;&gt; voto;
 }</pre>
   </div>
   <div class="code-block">
-    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">Output</span></div>
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; triangolo con while</span></div>
+    <pre><span class="tp">int</span> n = <span class="nm">5</span>;                              <span class="cm">// numero di righe</span>
+<span class="tp">int</span> i = <span class="nm">1</span>;
+<span class="kw">while</span> (i &lt;= n) {
+    <span class="tp">int</span> j = <span class="nm">1</span>;                          <span class="cm">// riparte da 1 a ogni riga</span>
+    <span class="kw">while</span> (j &lt;= i) {                    <span class="cm">// il limite è i, non un numero fisso</span>
+        cout &lt;&lt; <span class="st">"*"</span>;
+        j++;
+    }
+    cout &lt;&lt; endl;
+    i++;
+}</pre>
+  </div>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">Output (identico per le due versioni)</span></div>
     <pre>*
 **
 ***
@@ -769,7 +492,7 @@ cin &gt;&gt; voto;
 
   <p>Per ottenere un albero centrato, ogni riga deve iniziare con alcuni spazi e poi contenere un numero dispari di asterischi. Contando riga per riga con <code>n = 5</code>: la riga <code>i</code> ha <code>n - i</code> spazi e <code>2 * i - 1</code> asterischi. Dentro il ciclo esterno ci sono quindi <b>due</b> cicli interni, scritti uno dopo l&apos;altro: il primo stampa gli spazi, il secondo gli asterischi. Alla fine un ultimo ciclo, non annidato, prepara gli spazi per il tronco.</p>
   <div class="code-block">
-    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; albero di Natale</span></div>
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; albero di Natale con for</span></div>
     <pre><span class="tp">int</span> n = <span class="nm">5</span>;                                  <span class="cm">// altezza della chioma</span>
 <span class="kw">for</span> (<span class="tp">int</span> i = <span class="nm">1</span>; i &lt;= n; i++) {                <span class="cm">// una riga della chioma per giro</span>
     <span class="kw">for</span> (<span class="tp">int</span> s = <span class="nm">1</span>; s &lt;= n - i; s++) {        <span class="cm">// 1&deg; ciclo interno: spazi a sinistra</span>
@@ -786,7 +509,32 @@ cin &gt;&gt; voto;
 cout &lt;&lt; <span class="st">"|"</span> &lt;&lt; endl;</pre>
   </div>
   <div class="code-block">
-    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">Output</span></div>
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; albero di Natale con while</span></div>
+    <pre><span class="tp">int</span> n = <span class="nm">5</span>;                                  <span class="cm">// altezza della chioma</span>
+<span class="tp">int</span> i = <span class="nm">1</span>;
+<span class="kw">while</span> (i &lt;= n) {                            <span class="cm">// una riga della chioma per giro</span>
+    <span class="tp">int</span> s = <span class="nm">1</span>;
+    <span class="kw">while</span> (s &lt;= n - i) {                    <span class="cm">// 1° ciclo interno: spazi a sinistra</span>
+        cout &lt;&lt; <span class="st">" "</span>;
+        s++;
+    }
+    <span class="tp">int</span> j = <span class="nm">1</span>;
+    <span class="kw">while</span> (j &lt;= <span class="nm">2</span> * i - <span class="nm">1</span>) {                <span class="cm">// 2° ciclo interno: asterischi (1, 3, 5, ...)</span>
+        cout &lt;&lt; <span class="st">"*"</span>;
+        j++;
+    }
+    cout &lt;&lt; endl;
+    i++;
+}
+<span class="tp">int</span> s = <span class="nm">1</span>;
+<span class="kw">while</span> (s &lt;= n - <span class="nm">1</span>) {                        <span class="cm">// tronco: ciclo NON annidato</span>
+    cout &lt;&lt; <span class="st">" "</span>;
+    s++;
+}
+cout &lt;&lt; <span class="st">"|"</span> &lt;&lt; endl;</pre>
+  </div>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">Output (identico per le due versioni)</span></div>
     <pre>    *
    ***
   *****
@@ -808,26 +556,161 @@ cout &lt;&lt; <span class="st">"|"</span> &lt;&lt; endl;</pre>
 <!-- ══ BREAK CONTINUE ══ -->
 <section id="break-continue">
   <div class="section-label">05 &mdash; Controllo</div>
-  <h2>break e continue</h2>
+  <h2>Istruzioni di salto</h2>
+  <p><code>break</code> &middot; <code>continue</code> &middot; <code>return</code></p>
 
+  <p>Normalmente un ciclo esegue il corpo dall&apos;inizio alla fine e termina solo quando la sua condizione diventa falsa. Le <strong>istruzioni di salto</strong> cambiano questo flusso: quando vengono eseguite, il programma &laquo;salta&raquo; subito in un altro punto, senza finire il giro e senza aspettare la condizione. Si scrivono quasi sempre dentro un <code>if</code>, perch&eacute; il salto serve solo in un caso particolare.</p>
+
+  <table class="op-table">
+    <thead><tr><th>Istruzione</th><th>Cosa interrompe</th><th>Dove riprende l&apos;esecuzione</th></tr></thead>
+    <tbody>
+      <tr><td>break</td><td>il ciclo in cui si trova</td><td>dalla prima istruzione dopo il ciclo</td></tr>
+      <tr><td>continue</td><td>solo il giro corrente</td><td>dal giro successivo (nel <code>for</code> dopo l&apos;aggiornamento <code>i++</code>)</td></tr>
+      <tr><td>return</td><td>l&apos;intera funzione (in <code>main</code>, il programma)</td><td>non riprende: la funzione &egrave; finita</td></tr>
+    </tbody>
+  </table>
+
+  <h3>break</h3>
+  <p>Interrompe subito il ciclo, anche se la condizione sarebbe ancora vera. L&apos;esecuzione prosegue con l&apos;istruzione dopo il ciclo. &Egrave; lo stesso <code>break</code> gi&agrave; visto nello <code>switch</code>, dove chiude ogni <code>case</code>.</p>
+  <p>Nel gioco &laquo;indovina il numero&raquo; si hanno al massimo 5 tentativi. Il ciclo ha quindi due motivi per finire: i tentativi sono esauriti (lo controlla la condizione del <code>while</code>) oppure il numero &egrave; stato indovinato, e allora &egrave; inutile chiedere ancora (lo gestisce il <code>break</code>).</p>
   <div class="code-block">
-    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; break e continue</span></div>
-    <pre><span class="cm">// break: interrompe il ciclo immediatamente</span>
-<span class="kw">for</span> (<span class="tp">int</span> i = <span class="nm">0</span>; i &lt; <span class="nm">10</span>; i++) {
-    <span class="kw">if</span> (i == <span class="nm">5</span>) <span class="kw">break</span>;       <span class="cm">// esce dal ciclo quando i vale 5</span>
-    cout &lt;&lt; i &lt;&lt; <span class="st">" "</span>;         <span class="cm">// stampa: 0 1 2 3 4</span>
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; break in un while</span></div>
+    <pre><span class="tp">int</span> segreto = <span class="nm">7</span>;                          <span class="cm">// numero da indovinare</span>
+<span class="tp">int</span> tentativi = <span class="nm">0</span>;
+<span class="tp">int</span> numero;
+<span class="kw">while</span> (tentativi &lt; <span class="nm">5</span>) {                   <span class="cm">// 1° motivo per finire: tentativi esauriti</span>
+    cout &lt;&lt; <span class="st">"Tentativo "</span> &lt;&lt; tentativi + <span class="nm">1</span> &lt;&lt; <span class="st">": "</span>;
+    cin &gt;&gt; numero;
+    tentativi++;
+    <span class="kw">if</span> (numero == segreto) {
+        cout &lt;&lt; <span class="st">"Indovinato!"</span> &lt;&lt; endl;
+        <span class="kw">break</span>;                            <span class="cm">// 2° motivo per finire: inutile proseguire</span>
+    }
+    <span class="kw">if</span> (numero &lt; segreto) {
+        cout &lt;&lt; <span class="st">"Troppo basso"</span> &lt;&lt; endl;
+    } <span class="kw">else</span> {
+        cout &lt;&lt; <span class="st">"Troppo alto"</span> &lt;&lt; endl;
+    }
 }
+cout &lt;&lt; <span class="st">"Fine partita dopo "</span> &lt;&lt; tentativi &lt;&lt; <span class="st">" tentativi"</span> &lt;&lt; endl;</pre>
+  </div>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">Output (input: 3, 9, 7)</span></div>
+    <pre>Tentativo 1: 3
+Troppo basso
+Tentativo 2: 9
+Troppo alto
+Tentativo 3: 7
+Indovinato!
+Fine partita dopo 3 tentativi</pre>
+  </div>
 
-<span class="cm">// continue: salta all'iterazione successiva</span>
-<span class="kw">for</span> (<span class="tp">int</span> i = <span class="nm">0</span>; i &lt; <span class="nm">10</span>; i++) {
-    <span class="kw">if</span> (i % <span class="nm">2</span> == <span class="nm">0</span>) <span class="kw">continue</span>; <span class="cm">// salta i pari</span>
-    cout &lt;&lt; i &lt;&lt; <span class="st">" "</span>;         <span class="cm">// stampa: 1 3 5 7 9</span>
+  <h3>continue</h3>
+  <p>Salta il resto del giro corrente e passa al giro successivo. Il ciclo <strong>non</strong> termina.</p>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; continue in un for</span></div>
+    <pre><span class="kw">for</span> (<span class="tp">int</span> i = <span class="nm">0</span>; i &lt; <span class="nm">10</span>; i++) {
+    <span class="kw">if</span> (i % <span class="nm">2</span> == <span class="nm">0</span>) <span class="kw">continue</span>;             <span class="cm">// salta i pari</span>
+    cout &lt;&lt; i &lt;&lt; <span class="st">" "</span>;                     <span class="cm">// stampa: 1 3 5 7 9</span>
 }</pre>
   </div>
 
+  <p>Un caso pi&ugrave; realistico: si leggono voti finch&eacute; non viene inserito 0, e si calcola la media. I voti fuori dall&apos;intervallo 1&ndash;10 vengono scartati con <code>continue</code>, senza interrompere la lettura. In un <code>do-while</code> il <code>continue</code> salta direttamente al controllo della condizione in fondo al ciclo.</p>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; continue in un do-while</span></div>
+    <pre><span class="tp">int</span> voto;
+<span class="tp">int</span> somma = <span class="nm">0</span>;
+<span class="tp">int</span> quanti = <span class="nm">0</span>;
+<span class="kw">do</span> {
+    cout &lt;&lt; <span class="st">"Voto (0 per finire): "</span>;
+    cin &gt;&gt; voto;
+    <span class="kw">if</span> (voto == <span class="nm">0</span>) <span class="kw">continue</span>;              <span class="cm">// salta al controllo del while, che chiude il ciclo</span>
+    <span class="kw">if</span> (voto &lt; <span class="nm">1</span> || voto &gt; <span class="nm">10</span>) {
+        cout &lt;&lt; <span class="st">"Voto non valido, ignorato"</span> &lt;&lt; endl;
+        <span class="kw">continue</span>;                         <span class="cm">// salta la somma, ma la lettura prosegue</span>
+    }
+    somma += voto;
+    quanti++;
+} <span class="kw">while</span> (voto != <span class="nm">0</span>);
+<span class="kw">if</span> (quanti &gt; <span class="nm">0</span>) {
+    cout &lt;&lt; <span class="st">"Media: "</span> &lt;&lt; static_cast&lt;<span class="tp">double</span>&gt;(somma) / quanti &lt;&lt; endl;
+}</pre>
+  </div>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">Output (input: 7, 12, 8, -1, 6, 0)</span></div>
+    <pre>Voto (0 per finire): 7
+Voto (0 per finire): 12
+Voto non valido, ignorato
+Voto (0 per finire): 8
+Voto (0 per finire): -1
+Voto non valido, ignorato
+Voto (0 per finire): 6
+Voto (0 per finire): 0
+Media: 7</pre>
+  </div>
+
+  <div class="box box-warn">
+    <strong>&#9888; continue nel while</strong>
+    <p style="margin:0">Nel <code>while</code>, se l&apos;incremento (<code>i++</code>) &egrave; scritto <b>dopo</b> il <code>continue</code>, viene saltato anche lui: la variabile non cambia pi&ugrave; e il ciclo non finisce mai. Nel <code>for</code> questo non succede, perch&eacute; l&apos;aggiornamento &egrave; nell&apos;intestazione e viene eseguito comunque.</p>
+  </div>
+
+  <h3>return</h3>
+  <p>Termina la funzione in cui si trova, e con lei tutti i cicli aperti. Dentro <code>main</code> termina il programma. Ecco lo stesso gioco con una sola parola cambiata: al posto di <code>break</code> c&apos;&egrave; <code>return</code>.</p>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; return al posto di break (dentro main)</span></div>
+    <pre><span class="tp">int</span> segreto = <span class="nm">7</span>;                          <span class="cm">// numero da indovinare</span>
+<span class="tp">int</span> tentativi = <span class="nm">0</span>;
+<span class="tp">int</span> numero;
+<span class="kw">while</span> (tentativi &lt; <span class="nm">5</span>) {                   <span class="cm">// 1° motivo per finire: tentativi esauriti</span>
+    cout &lt;&lt; <span class="st">"Tentativo "</span> &lt;&lt; tentativi + <span class="nm">1</span> &lt;&lt; <span class="st">": "</span>;
+    cin &gt;&gt; numero;
+    tentativi++;
+    <span class="kw">if</span> (numero == segreto) {
+        cout &lt;&lt; <span class="st">"Indovinato!"</span> &lt;&lt; endl;
+        <span class="kw">return</span> <span class="nm">0</span>;                         <span class="cm">// termina il programma: la riga finale non viene eseguita</span>
+    }
+    <span class="kw">if</span> (numero &lt; segreto) {
+        cout &lt;&lt; <span class="st">"Troppo basso"</span> &lt;&lt; endl;
+    } <span class="kw">else</span> {
+        cout &lt;&lt; <span class="st">"Troppo alto"</span> &lt;&lt; endl;
+    }
+}
+cout &lt;&lt; <span class="st">"Fine partita dopo "</span> &lt;&lt; tentativi &lt;&lt; <span class="st">" tentativi"</span> &lt;&lt; endl;</pre>
+  </div>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">Output (input: 3, 9, 7)</span></div>
+    <pre>Tentativo 1: 3
+Troppo basso
+Tentativo 2: 9
+Troppo alto
+Tentativo 3: 7
+Indovinato!</pre>
+  </div>
+
+  <div class="box box-warn">
+    <strong>&#9888; return &egrave; definitivo</strong>
+    <p style="margin:0"><code>return</code> non esce solo dal ciclo: tutto quello che viene dopo, nel ciclo e fuori, non viene eseguito, e non si torna indietro. Nell&apos;esempio la riga &laquo;Fine partita&raquo; non compare pi&ugrave;. Se si vuole uscire dal ciclo e continuare il programma, si usa <code>break</code>.</p>
+  </div>
+
+  <h3>Quando usarli</h3>
+  <div class="when-grid">
+    <div class="when-card">
+      <div class="when-card-title">break</div>
+      <div class="when-card-body">Quando a met&agrave; ciclo si scopre che proseguire &egrave; inutile. Esempio: si cerca un valore e, una volta trovato, non serve guardare gli altri.</div>
+    </div>
+    <div class="when-card">
+      <div class="when-card-title">continue</div>
+      <div class="when-card-body">Quando alcuni valori vanno ignorati ma il ciclo deve andare avanti. Esempio: elaborare solo i numeri positivi di una serie.</div>
+    </div>
+    <div class="when-card">
+      <div class="when-card-title">return</div>
+      <div class="when-card-body">Quando non ha pi&ugrave; senso continuare <b>nulla</b> della funzione. Esempio: in <code>main</code>, chiudere il programma dopo un dato impossibile da gestire. Si rivede nella pagina <a href="/programmazione/funzioni/">Funzioni</a>.</div>
+    </div>
+  </div>
+
   <div class="box box-tip">
-    <strong>&#128161; break e continue nei cicli annidati</strong>
-    <p style="margin:0"><code>break</code> e <code>continue</code> agiscono sempre sul ciclo <b>pi&ugrave; interno</b> in cui si trovano. Per uscire da pi&ugrave; livelli di ciclo annidato si usa in genere una variabile booleana di controllo.</p>
+    <strong>&#128161; Istruzioni di salto nei cicli annidati</strong>
+    <p style="margin:0"><code>break</code> e <code>continue</code> agiscono solo sul ciclo <b>pi&ugrave; interno</b> in cui si trovano. Per uscire da pi&ugrave; livelli di ciclo annidato si usa in genere una variabile booleana di controllo. <code>return</code> invece esce da tutti i livelli in una volta, proprio perch&eacute; chiude l&apos;intera funzione.</p>
   </div>
 </section>
 
