@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Gestione File in C++ — Formazione Digitale</title>
-  <meta name="description" content="File di testo, file binari e file di record in C++: fstream, accesso diretto, gestione errori. 4° anno ITIS/SIA.">
+  <meta name="description" content="File in C++: leggere numeri e blocchi di dati, getline, da file a file, file binari e di record con accesso diretto. Con esercizio. 4° anno ITIS/SIA.">
   <meta name="author" content="Cristiano De Pasquale">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://formazione-digitale.it/programmazione/gestione-file/">
@@ -26,7 +26,7 @@
   <meta name="twitter:description" content="File di testo, file binari e file di record in C++ con visualizzatori interattivi.">
   <meta name="twitter:image" content="https://formazione-digitale.it/img/formazione-digitale-logo.png">
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"LearningResource","name":"Gestione File in C++","url":"https://formazione-digitale.it/programmazione/gestione-file/","inLanguage":"it","educationalLevel":"intermediate","teaches":["fstream","ifstream","ofstream","File di testo","File binari","File di record","seekg","seekp","C++"],"author":{"@type":"Person","name":"Cristiano De Pasquale"},"publisher":{"@type":"Organization","name":"Formazione Digitale","url":"https://formazione-digitale.it"}}
+  {"@context":"https://schema.org","@type":"LearningResource","name":"Gestione File in C++","url":"https://formazione-digitale.it/programmazione/gestione-file/","inLanguage":"it","educationalLevel":"intermediate","teaches":["fstream","ifstream","ofstream","File di testo","getline","vector","File binari","File di record","seekg","seekp","C++"],"author":{"@type":"Person","name":"Cristiano De Pasquale"},"publisher":{"@type":"Organization","name":"Formazione Digitale","url":"https://formazione-digitale.it"}}
   </script>
   <script data-goatcounter="https://formazionedigitale.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -203,6 +203,19 @@
     .rec-seek-line .hl-val  { color: var(--kw-string); }
     .rec-access-controls    { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
 
+    /* indice su due righe: più spazio sopra i titoli */
+    section { scroll-margin-top: 110px; }
+
+    /* ── ESERCIZIO ── */
+    .q { border-bottom: 1px solid var(--prog-border); padding: 1.25rem 0; }
+    .q:first-child { padding-top: 0; }
+    .q pre { padding: 0.75rem 1rem; background: var(--prog-code-bg); border-radius: 6px; margin-bottom: 0.75rem; }
+    .q-opts { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .q .tool-btn:disabled { opacity: 1; cursor: default; }
+    .q .tool-btn.ok { border-color: var(--prog-accent2); background: rgba(86,207,178,0.18); color: #fff; }
+    .q .tool-btn.no { border-color: var(--prog-red); background: rgba(224,92,92,0.18); color: #fff; }
+    .q-why { font-size: 0.88rem; margin: 0.75rem 0 0; }
+
     /* ── RESPONSIVE — componenti specifici ── */
     @media (max-width: 640px) {
       .ft-layout { grid-template-columns:1fr; }
@@ -219,8 +232,8 @@
   <div class="header-pills">
     <span class="header-pill">&#127891; 4&deg; anno ITIS/SIA</span>
     <span class="header-pill">&#128194; Persistenza dei dati</span>
-    <span class="header-pill">&#9200; ~50 min</span>
-    <span class="header-pill">&#128295; 2 visualizzatori</span>
+    <span class="header-pill">&#9200; ~90 min</span>
+    <span class="header-pill">&#128295; 2 visualizzatori, 1 esercizio</span>
   </div>
   <div class="page-nav">
     <a href="/programmazione/strutture-dati-dinamiche/">&#8592; Strutture Dinamiche</a>
@@ -258,10 +271,17 @@
 
 <div class="toc-wrap">
   <nav class="toc" id="toc">
-    <a href="#intro" class="active">Introduzione</a>
-    <a href="#testo">File di testo</a>
-    <a href="#binari">File binari</a>
-    <a href="#record">File di record</a>
+    <a href="#intro" class="active">Intro</a>
+    <a href="#testo">Testo</a>
+    <a href="#percorso">Percorso</a>
+    <a href="#numeri">Numeri</a>
+    <a href="#lettura">&gt;&gt; e getline</a>
+    <a href="#blocchi">Blocchi</a>
+    <a href="#da-file-a-file">Da file a file</a>
+    <a href="#tastiera">Tastiera</a>
+    <a href="#esercizio">Esercizio</a>
+    <a href="#binari">Binari</a>
+    <a href="#record">Record</a>
   </nav>
 </div>
 
@@ -371,7 +391,8 @@
 	<span class="tp">string</span> nome;
 	<span class="tp">int</span>    voto;
 	<span class="kw">while</span> (getline(in, nome)) {        <span class="cm">// legge il nome (riga intera)</span>
-		<span class="kw">if</span> (!(in &gt;&gt; voto)) <span class="kw">break</span>;      <span class="cm">// legge il voto (solo il numero)</span>
+		in &gt;&gt; voto;                    <span class="cm">// legge il voto (solo il numero)</span>
+		<span class="kw">if</span> (in.<span class="fn">fail</span>()) <span class="kw">break</span>;         <span class="cm">// il voto manca o non &egrave; un numero: ci si ferma</span>
 		in.<span class="fn">ignore</span>();                   <span class="cm">// scarta il '\n' rimasto nel buffer dopo >></span>
 									   <span class="cm">// senza questo, il prossimo getline leggerebbe una riga vuota</span>
 		cout &lt;&lt; nome &lt;&lt; <span class="st">": "</span> &lt;&lt; voto &lt;&lt; endl;
@@ -434,9 +455,453 @@ cout &lt;&lt; <span class="st">"Dati aggiunti con successo."</span> &lt;&lt; end
   </div>
 </section>
 
+<!-- ══ DOVE SI TROVA IL FILE ══ -->
+<section id="percorso">
+  <div class="section-label">02 &mdash; Percorso</div>
+  <h2>Dove si trova il file</h2>
+
+  <p>Quando si scrive <code>ifstream in("voti.txt");</code> si d&agrave; solo il nome, non la cartella. Il programma cerca il file nella <strong>cartella di lavoro</strong>, cio&egrave; quella da cui viene eseguito. Se il file &egrave; altrove, <code>is_open()</code> risponde falso anche se il file esiste.</p>
+
+  <table class="adt-table">
+    <thead><tr><th>Come si esegue</th><th>Cartella di lavoro</th></tr></thead>
+    <tbody>
+      <tr><td>Ctrl+F5 in VS Code</td><td>Di norma quella del file <code>.cpp</code> aperto</td></tr>
+      <tr><td>Terminale</td><td>Quella scritta nel prompt, a sinistra del cursore</td></tr>
+    </tbody>
+  </table>
+
+  <p>La regola pratica: <strong>file di dati e file <code>.cpp</code> nella stessa cartella</strong>. Se il file non viene trovato lo stesso, lo si chiede al programma: gli si fa creare un file e si guarda in quale cartella compare.</p>
+
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; dove_scrive.cpp</span></div>
+    <pre><span class="pp">#include &lt;iostream&gt;</span>
+<span class="pp">#include &lt;fstream&gt;</span>
+<span class="kw">using</span> <span class="kw">namespace</span> std;
+
+<span class="tp">int</span> <span class="fn">main</span>() {
+    <span class="cm">// crea un file con un nome che non si confonde con altri</span>
+    <span class="tp">ofstream</span> out(<span class="st">"sono_qui.txt"</span>);
+    out &lt;&lt; <span class="st">"Il programma lavora in questa cartella"</span> &lt;&lt; endl;
+    out.<span class="fn">close</span>();
+    <span class="kw">return</span> <span class="nm">0</span>;
+}</pre>
+  </div>
+
+  <p>La cartella in cui compare <code>sono_qui.txt</code> &egrave; quella in cui mettere i file da leggere.</p>
+
+  <div class="box box-warn">
+    <strong>&#9888; Il file c&apos;&egrave;, ma il nome &egrave; un altro</strong>
+    Windows di solito nasconde le estensioni: un file che appare come <code>voti.txt</code> pu&ograve; chiamarsi in realt&agrave; <code>voti.txt.txt</code>. Nell&apos;elenco dei file di VS Code il nome si vede sempre per intero.
+  </div>
+</section>
+
+<!-- ══ LEGGERE NUMERI ══ -->
+<section id="numeri">
+  <div class="section-label">03 &mdash; Lettura</div>
+  <h2>Leggere una serie di numeri</h2>
+
+  <p>Un file contiene le temperature registrate in una citt&agrave;. Per leggerle tutte ci sono due casi: o non si sa quante sono, o il file lo dice all&apos;inizio.</p>
+
+  <h3>Non so quanti sono: leggo fino alla fine</h3>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">File &middot; temperature.txt</span></div>
+    <pre>18.5 21 19.5
+20
+
+17 18</pre>
+  </div>
+  <p>L&apos;espressione <code>in &gt;&gt; t</code> fa due cose: prova a leggere un numero e dice se ci &egrave; riuscita. Messa come condizione del <code>while</code>, fa ripetere il ciclo finch&eacute; ci sono numeri e lo ferma quando il file &egrave; finito.</p>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; temperature.cpp</span></div>
+    <pre><span class="pp">#include &lt;iostream&gt;</span>
+<span class="pp">#include &lt;fstream&gt;</span>
+<span class="kw">using</span> <span class="kw">namespace</span> std;
+
+<span class="tp">int</span> <span class="fn">main</span>() {
+    <span class="tp">ifstream</span> in(<span class="st">"temperature.txt"</span>);
+    <span class="kw">if</span> (!in.<span class="fn">is_open</span>()) {
+        cerr &lt;&lt; <span class="st">"Errore: file non trovato."</span> &lt;&lt; endl;
+        <span class="kw">return</span> <span class="nm">1</span>;
+    }
+    <span class="tp">float</span> t;              <span class="cm">// il valore appena letto</span>
+    <span class="tp">float</span> somma = <span class="nm">0</span>;
+    <span class="tp">int</span>   quanti = <span class="nm">0</span>;
+
+    <span class="kw">while</span> (in &gt;&gt; t) {     <span class="cm">// finché riesce a leggere un numero</span>
+        somma += t;
+        quanti++;
+    }
+    in.<span class="fn">close</span>();
+
+    <span class="kw">if</span> (quanti &gt; <span class="nm">0</span>)       <span class="cm">// con un file vuoto si dividerebbe per zero</span>
+        cout &lt;&lt; <span class="st">"Media su "</span> &lt;&lt; quanti &lt;&lt; <span class="st">" valori: "</span> &lt;&lt; somma / quanti &lt;&lt; endl;
+    <span class="kw">else</span>
+        cout &lt;&lt; <span class="st">"Nessun valore nel file."</span> &lt;&lt; endl;
+    <span class="kw">return</span> <span class="nm">0</span>;
+}</pre>
+  </div>
+  <p>Il programma stampa <code>Media su 6 valori: 19</code>. I valori possono stare su una riga o su pi&ugrave; righe: per <code>&gt;&gt;</code> non fa differenza.</p>
+
+  <div class="box box-warn">
+    <strong>&#9888; Punto, non virgola</strong>
+    Nel file i decimali vanno scritti con il punto. Davanti a <code>18,5</code> il programma legge <code>18</code>, poi trova la virgola, che non &egrave; un numero, e il ciclo si ferma l&igrave;.
+  </div>
+
+  <h3>Il file dice quanti sono</h3>
+  <p>Spesso il primo numero del file non &egrave; un dato, ma la <strong>quantit&agrave;</strong> di dati che seguono. Qui il <code>4</code> annuncia quattro temperature:</p>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">File &middot; temperature_n.txt</span></div>
+    <pre>4
+18.5 21 19.5 20</pre>
+  </div>
+  <p>Sapendo quanti sono si usa un <code>for</code>, e i valori si possono conservare in un array.</p>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; temperature_n.cpp</span></div>
+    <pre><span class="pp">#include &lt;iostream&gt;</span>
+<span class="pp">#include &lt;fstream&gt;</span>
+<span class="kw">using</span> <span class="kw">namespace</span> std;
+
+<span class="tp">int</span> <span class="fn">main</span>() {
+    <span class="kw">const</span> <span class="tp">int</span> MAX = <span class="nm">100</span>;          <span class="cm">// il massimo previsto</span>
+    <span class="tp">float</span> t[MAX];
+    <span class="tp">int</span>   n;
+
+    <span class="tp">ifstream</span> in(<span class="st">"temperature_n.txt"</span>);
+    <span class="kw">if</span> (!in.<span class="fn">is_open</span>()) {
+        cerr &lt;&lt; <span class="st">"Errore: file non trovato."</span> &lt;&lt; endl;
+        <span class="kw">return</span> <span class="nm">1</span>;
+    }
+    in &gt;&gt; n;                      <span class="cm">// prima quanti sono...</span>
+    <span class="kw">for</span> (<span class="tp">int</span> i = <span class="nm">0</span>; i &lt; n; i++)   <span class="cm">// ...poi i valori</span>
+        in &gt;&gt; t[i];
+    in.<span class="fn">close</span>();
+
+    <span class="cm">// ora i valori sono in memoria: si possono scorrere quante volte serve</span>
+    <span class="kw">for</span> (<span class="tp">int</span> i = n - <span class="nm">1</span>; i &gt;= <span class="nm">0</span>; i--)
+        cout &lt;&lt; t[i] &lt;&lt; <span class="st">" "</span>;      <span class="cm">// dall'ultimo al primo</span>
+    cout &lt;&lt; endl;
+    <span class="kw">return</span> <span class="nm">0</span>;
+}</pre>
+  </div>
+
+  <p>L&apos;array va dimensionato sul <strong>caso peggiore</strong>: se il file contenesse pi&ugrave; di 100 valori, il programma scriverebbe fuori dall&apos;array.</p>
+
+  <div class="box box-tip">
+    <strong>&#128161; vector: la dimensione si decide durante l&apos;esecuzione</strong>
+    Un <code>vector</code> &egrave; un array che pu&ograve; essere creato <em>dopo</em> aver letto quanti elementi servono, senza stabilire un massimo. Tra <code>&lt; &gt;</code> si scrive il tipo degli elementi, tra parentesi <strong>tonde</strong> quanti sono: <code>vector&lt;int&gt; G(N);</code> crea <code>N</code> interi, tutti a zero. Poi si usa <code>G[i]</code>, con indici da <code>0</code> a <code>N-1</code> come negli altri array.
+  </div>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; vector</span></div>
+    <pre><span class="pp">#include &lt;vector&gt;</span>                 <span class="cm">// in cima al programma</span>
+
+in &gt;&gt; n;                          <span class="cm">// prima si legge n...</span>
+<span class="tp">vector</span>&lt;<span class="tp">float</span>&gt; t(n);               <span class="cm">// ...poi si crea t con n elementi</span>
+<span class="kw">for</span> (<span class="tp">int</span> i = <span class="nm">0</span>; i &lt; n; i++)
+    in &gt;&gt; t[i];                   <span class="cm">// si usa come un array</span></pre>
+  </div>
+</section>
+
+<!-- ══ >> E GETLINE ══ -->
+<section id="lettura">
+  <div class="section-label">04 &mdash; Lettura</div>
+  <h2><code>&gt;&gt;</code> oppure <code>getline()</code></h2>
+
+  <p>I due modi di leggere trattano in modo diverso spazi e a capo. Si vede bene leggendo lo stesso file due volte. La seconda riga &egrave; vuota:</p>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">File &middot; citta.txt</span></div>
+    <pre>Nuoro 14.5
+
+Reggio Emilia 18</pre>
+  </div>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; due_letture.cpp</span></div>
+    <pre><span class="pp">#include &lt;iostream&gt;</span>
+<span class="pp">#include &lt;fstream&gt;</span>
+<span class="pp">#include &lt;string&gt;</span>
+<span class="kw">using</span> <span class="kw">namespace</span> std;
+
+<span class="tp">int</span> <span class="fn">main</span>() {
+    <span class="tp">string</span> testo;
+
+    <span class="tp">ifstream</span> a(<span class="st">"citta.txt"</span>);
+    <span class="kw">while</span> (a &gt;&gt; testo)            <span class="cm">// una parola alla volta</span>
+        cout &lt;&lt; <span class="st">"["</span> &lt;&lt; testo &lt;&lt; <span class="st">"] "</span>;
+    a.<span class="fn">close</span>();
+    cout &lt;&lt; endl;
+
+    <span class="tp">ifstream</span> b(<span class="st">"citta.txt"</span>);
+    <span class="kw">while</span> (getline(b, testo))     <span class="cm">// una riga alla volta</span>
+        cout &lt;&lt; <span class="st">"["</span> &lt;&lt; testo &lt;&lt; <span class="st">"] "</span>;
+    b.<span class="fn">close</span>();
+    cout &lt;&lt; endl;
+    <span class="kw">return</span> <span class="nm">0</span>;
+}</pre>
+  </div>
+  <p>Ogni lettura &egrave; stampata tra parentesi quadre:</p>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">Uscita</span></div>
+    <pre>[Nuoro] [14.5] [Reggio] [Emilia] [18]
+[Nuoro 14.5] [] [Reggio Emilia 18]</pre>
+  </div>
+
+  <table class="adt-table">
+    <thead><tr><th></th><th>in &gt;&gt; x</th><th>getline(in, riga)</th></tr></thead>
+    <tbody>
+      <tr><td>Legge</td><td>Un valore: numero, parola o carattere</td><td>Una riga intera</td></tr>
+      <tr><td>Spazi</td><td>Li salta, e si ferma al successivo</td><td>Li conserva</td></tr>
+      <tr><td>Righe vuote</td><td>Le salta</td><td>Le legge: <code>riga</code> diventa vuota</td></tr>
+      <tr><td>Si usa per</td><td>Numeri e parole singole</td><td>Testi con spazi, come nome e cognome</td></tr>
+    </tbody>
+  </table>
+
+  <p>Quindi con <code>string parola; in &gt;&gt; parola;</code> si legge <strong>una parola</strong>, non una frase: di <em>Reggio Emilia</em> arriva solo <em>Reggio</em>. Se invece il file contiene solo numeri, le righe vuote non danno alcun fastidio: <code>&gt;&gt;</code> le salta da solo.</p>
+
+  <div class="box box-info">
+    <strong>&#128204; Se si usano insieme</strong>
+    Dopo un <code>&gt;&gt;</code>, l&apos;a capo resta nel file e il <code>getline()</code> successivo leggerebbe una riga vuota. Per questo, nell&apos;esempio dei voti della sezione 01, tra i due c&apos;&egrave; <code>in.ignore()</code>.
+  </div>
+
+  <h3>La trappola di <code>eof()</code></h3>
+  <p>Il metodo <code>eof()</code> sembra chiedere &ldquo;il file &egrave; finito?&rdquo;. In realt&agrave; dice se una lettura <strong>gi&agrave; fatta</strong> &egrave; arrivata alla fine: finch&eacute; non si prova a leggere oltre l&apos;ultimo valore, pu&ograve; rispondere falso.</p>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; da evitare</span></div>
+    <pre><span class="cm">// SBAGLIATO</span>
+<span class="kw">while</span> (!in.<span class="fn">eof</span>()) {
+    in &gt;&gt; t;          <span class="cm">// l'ultima volta non legge niente...</span>
+    somma += t;       <span class="cm">// ...ma il vecchio t viene sommato di nuovo</span>
+}</pre>
+  </div>
+  <p>Con un file che contiene <code>10 20 30</code> e un a capo finale, la somma risulta <strong>90</strong> invece di 60: il 30 &egrave; contato due volte. Se manca l&apos;a capo finale il risultato &egrave; giusto, ed &egrave; per questo che l&apos;errore pu&ograve; passare inosservato.</p>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; corretto</span></div>
+    <pre><span class="cm">// CORRETTO</span>
+<span class="kw">while</span> (in &gt;&gt; t) {     <span class="cm">// legge, e controlla se ci è riuscito</span>
+    somma += t;       <span class="cm">// qui t è sempre un valore nuovo</span>
+}</pre>
+  </div>
+  <p>La regola: <strong>la lettura va nella condizione del ciclo</strong>. Vale anche per <code>while (getline(in, riga))</code>.</p>
+</section>
+
+<!-- ══ PIU' BLOCCHI ══ -->
+<section id="blocchi">
+  <div class="section-label">05 &mdash; Struttura</div>
+  <h2>Pi&ugrave; blocchi nello stesso file</h2>
+
+  <p>Ora le citt&agrave; sono pi&ugrave; di una, tutte nello stesso file. Il primo numero dice <strong>quante citt&agrave;</strong> ci sono. Poi, per ognuna, si ripete lo schema gi&agrave; visto: quanti valori, e i valori.</p>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">File &middot; input.txt</span></div>
+    <pre>3
+
+4
+17 20 19 18
+
+2
+12 14
+
+3
+25.5 27 25.5</pre>
+  </div>
+
+  <table class="adt-table">
+    <thead><tr><th>Nel file</th><th>Significato</th><th>Media</th></tr></thead>
+    <tbody>
+      <tr><td>3</td><td>Ci sono 3 citt&agrave;</td><td>&mdash;</td></tr>
+      <tr><td>4 e poi 4 valori</td><td>Citt&agrave; 1</td><td>18.5</td></tr>
+      <tr><td>2 e poi 2 valori</td><td>Citt&agrave; 2</td><td>13</td></tr>
+      <tr><td>3 e poi 3 valori</td><td>Citt&agrave; 3</td><td>26</td></tr>
+    </tbody>
+  </table>
+
+  <p>Servono due cicli, uno dentro l&apos;altro: quello esterno scorre le citt&agrave;, quello interno i valori di una citt&agrave;. Le righe vuote le salta <code>&gt;&gt;</code>.</p>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; blocchi.cpp</span></div>
+    <pre><span class="pp">#include &lt;iostream&gt;</span>
+<span class="pp">#include &lt;fstream&gt;</span>
+<span class="kw">using</span> <span class="kw">namespace</span> std;
+
+<span class="tp">int</span> <span class="fn">main</span>() {
+    <span class="tp">ifstream</span> in(<span class="st">"input.txt"</span>);
+    <span class="kw">if</span> (!in.<span class="fn">is_open</span>()) {
+        cerr &lt;&lt; <span class="st">"Errore: file non trovato."</span> &lt;&lt; endl;
+        <span class="kw">return</span> <span class="nm">1</span>;
+    }
+    <span class="tp">int</span> citta;
+    in &gt;&gt; citta;                          <span class="cm">// quanti blocchi ci sono</span>
+
+    <span class="kw">for</span> (<span class="tp">int</span> c = <span class="nm">1</span>; c &lt;= citta; c++) {    <span class="cm">// un giro per ogni città</span>
+        <span class="tp">int</span>   n;
+        <span class="tp">float</span> somma = <span class="nm">0</span>;                  <span class="cm">// riparte da zero a ogni città</span>
+        in &gt;&gt; n;                          <span class="cm">// quanti valori ha questa città</span>
+
+        <span class="kw">for</span> (<span class="tp">int</span> i = <span class="nm">0</span>; i &lt; n; i++) {
+            <span class="tp">float</span> t;
+            in &gt;&gt; t;
+            somma += t;
+        }
+        cout &lt;&lt; <span class="st">"Citta "</span> &lt;&lt; c &lt;&lt; <span class="st">": "</span> &lt;&lt; somma / n &lt;&lt; endl;
+    }
+    in.<span class="fn">close</span>();
+    <span class="kw">return</span> <span class="nm">0</span>;
+}</pre>
+  </div>
+
+  <div class="box box-warn">
+    <strong>&#9888; Che cosa deve ripartire da zero</strong>
+    <code>somma</code> riguarda una sola citt&agrave;, quindi si dichiara <strong>dentro</strong> il ciclo esterno. Dichiarata prima del ciclo e mai azzerata, la seconda citt&agrave; partirebbe dalla somma della prima. Il primo risultato sarebbe comunque giusto: conviene sempre provare con almeno due blocchi.
+  </div>
+</section>
+
+<!-- ══ DA UN FILE A UN ALTRO ══ -->
+<section id="da-file-a-file">
+  <div class="section-label">06 &mdash; Programma completo</div>
+  <h2>Da un file a un altro</h2>
+
+  <p>Un programma pu&ograve; tenere aperti due file insieme: legge i dati da <code>input.txt</code> e scrive i risultati in <code>output.txt</code>. Per ogni citt&agrave; vogliamo una riga con la media e il numero di temperature <strong>sopra la media</strong>.</p>
+
+  <p>La seconda richiesta cambia il programma. La media si conosce solo dopo aver letto tutti i valori, ma per confrontarli servono ancora: quindi vanno <strong>conservati</strong>, qui in un <code>vector</code>. L&apos;<code>input.txt</code> &egrave; quello della sezione precedente.</p>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; da_file_a_file.cpp</span></div>
+    <pre><span class="pp">#include &lt;iostream&gt;</span>
+<span class="pp">#include &lt;fstream&gt;</span>
+<span class="pp">#include &lt;vector&gt;</span>
+<span class="kw">using</span> <span class="kw">namespace</span> std;
+
+<span class="tp">int</span> <span class="fn">main</span>() {
+    <span class="tp">ifstream</span> in(<span class="st">"input.txt"</span>);
+    <span class="kw">if</span> (!in.<span class="fn">is_open</span>()) {
+        cerr &lt;&lt; <span class="st">"Errore: input.txt non trovato."</span> &lt;&lt; endl;
+        <span class="kw">return</span> <span class="nm">1</span>;
+    }
+    <span class="tp">ofstream</span> out(<span class="st">"output.txt"</span>);
+    <span class="kw">if</span> (!out.<span class="fn">is_open</span>()) {
+        cerr &lt;&lt; <span class="st">"Errore: impossibile creare output.txt."</span> &lt;&lt; endl;
+        <span class="kw">return</span> <span class="nm">1</span>;
+    }
+
+    <span class="tp">int</span> citta;
+    in &gt;&gt; citta;
+    <span class="kw">for</span> (<span class="tp">int</span> c = <span class="nm">1</span>; c &lt;= citta; c++) {
+        <span class="cm">// 1. leggo i valori della città e intanto li sommo</span>
+        <span class="tp">int</span> n;
+        in &gt;&gt; n;
+        <span class="tp">vector</span>&lt;<span class="tp">float</span>&gt; t(n);
+        <span class="tp">float</span> somma = <span class="nm">0</span>;
+        <span class="kw">for</span> (<span class="tp">int</span> i = <span class="nm">0</span>; i &lt; n; i++) {
+            in &gt;&gt; t[i];
+            somma += t[i];
+        }
+
+        <span class="cm">// 2. riscorro i valori: ora la media è nota</span>
+        <span class="tp">float</span> media = somma / n;
+        <span class="tp">int</span>   sopra = <span class="nm">0</span>;
+        <span class="kw">for</span> (<span class="tp">int</span> i = <span class="nm">0</span>; i &lt; n; i++)
+            <span class="kw">if</span> (t[i] &gt; media)
+                sopra++;
+
+        <span class="cm">// 3. scrivo una riga di risultato</span>
+        out &lt;&lt; <span class="st">"Citta "</span> &lt;&lt; c &lt;&lt; <span class="st">": "</span> &lt;&lt; media &lt;&lt; <span class="st">" "</span> &lt;&lt; sopra &lt;&lt; endl;
+    }
+    in.<span class="fn">close</span>();
+    out.<span class="fn">close</span>();
+    cout &lt;&lt; <span class="st">"Fatto: risultati in output.txt"</span> &lt;&lt; endl;
+    <span class="kw">return</span> <span class="nm">0</span>;
+}</pre>
+  </div>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">File &middot; output.txt</span></div>
+    <pre>Citta 1: 18.5 2
+Citta 2: 13 1
+Citta 3: 26 1</pre>
+  </div>
+
+  <p>Per la prima citt&agrave; la media &egrave; 18.5 e i valori che la superano sono due, 20 e 19.</p>
+
+  <div class="box box-info">
+    <strong>&#128204; Il formato fa parte del risultato</strong>
+    Se <code>output.txt</code> dovr&agrave; essere letto da un altro programma, anche spazi, a capo e parole devono essere quelli concordati. E a ogni esecuzione <code>ofstream</code> sovrascrive il file: i risultati precedenti si perdono.
+  </div>
+</section>
+
+<!-- ══ DA TASTIERA A FILE ══ -->
+<section id="tastiera">
+  <div class="section-label">07 &mdash; Tecnica</div>
+  <h2>Da tastiera a file senza riscrivere il codice</h2>
+
+  <p>Questo programma calcola le medie leggendo da tastiera, con i soliti <code>cin</code> e <code>cout</code>. Togliendo il commento a due righe lavora invece su file, e tutto il resto rimane identico.</p>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; tastiera_file.cpp</span></div>
+    <pre><span class="pp">#include &lt;iostream&gt;</span>
+<span class="pp">#include &lt;fstream&gt;</span>
+<span class="kw">using</span> <span class="kw">namespace</span> std;
+
+<span class="tp">int</span> <span class="fn">main</span>() {
+    <span class="cm">// togli il commento a queste due righe per usare i file</span>
+    <span class="cm">// ifstream cin("input.txt");</span>
+    <span class="cm">// ofstream cout("output.txt");</span>
+
+    <span class="tp">int</span> citta;
+    cin &gt;&gt; citta;
+    <span class="kw">for</span> (<span class="tp">int</span> c = <span class="nm">1</span>; c &lt;= citta; c++) {
+        <span class="tp">int</span>   n;
+        <span class="tp">float</span> somma = <span class="nm">0</span>;
+        cin &gt;&gt; n;
+        <span class="kw">for</span> (<span class="tp">int</span> i = <span class="nm">0</span>; i &lt; n; i++) {
+            <span class="tp">float</span> t;
+            cin &gt;&gt; t;
+            somma += t;
+        }
+        cout &lt;&lt; <span class="st">"Citta "</span> &lt;&lt; c &lt;&lt; <span class="st">": "</span> &lt;&lt; somma / n &lt;&lt; endl;
+    }
+    <span class="kw">return</span> <span class="nm">0</span>;
+}</pre>
+  </div>
+
+  <h3>Perch&eacute; funziona</h3>
+  <p><code>cin</code> e <code>cout</code> non sono parole riservate: sono i nomi di due variabili gi&agrave; pronte, collegate a tastiera e schermo. La riga <code>ifstream cin("input.txt");</code> dichiara dentro il <code>main</code> una <strong>nuova</strong> variabile con lo stesso nome, collegata al file. Come per ogni variabile locale, da l&igrave; in poi quel nome indica la nuova e nasconde l&apos;altra.</p>
+
+  <table class="adt-table">
+    <thead><tr><th>Righe</th><th>cin legge da</th><th>cout scrive su</th></tr></thead>
+    <tbody>
+      <tr><td>Commentate</td><td>Tastiera</td><td>Schermo</td></tr>
+      <tr><td>Attive</td><td><code>input.txt</code></td><td><code>output.txt</code></td></tr>
+    </tbody>
+  </table>
+
+  <div class="box box-warn">
+    <strong>&#9888; Non compare niente sullo schermo</strong>
+    Con le due righe attive &egrave; normale: i risultati sono in <code>output.txt</code>. Se per&ograve; anche quel file &egrave; vuoto o contiene valori assurdi, probabilmente <code>input.txt</code> non &egrave; stato trovato. Meglio controllarlo, scrivendo il messaggio con <code>cerr</code>, che &egrave; rimasto collegato allo schermo.
+  </div>
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot dot-r"></div><div class="code-dot dot-y"></div><div class="code-dot dot-g"></div></div><span class="code-lang">C++ &middot; con controllo</span></div>
+    <pre><span class="tp">ifstream</span> cin(<span class="st">"input.txt"</span>);
+<span class="tp">ofstream</span> cout(<span class="st">"output.txt"</span>);
+<span class="kw">if</span> (!cin.<span class="fn">is_open</span>()) {
+    cerr &lt;&lt; <span class="st">"Errore: input.txt non trovato."</span> &lt;&lt; endl;   <span class="cm">// cerr scrive ancora sullo schermo</span>
+    <span class="kw">return</span> <span class="nm">1</span>;
+}</pre>
+  </div>
+
+  <p>Le due righe vanno <strong>dentro il <code>main</code></strong>, prima di ogni lettura. &Egrave; una scorciatoia comoda per provare lo stesso programma nei due modi. In un programma che lavora sempre su file sono pi&ugrave; chiari due nomi diversi, come <code>in</code> e <code>out</code>.</p>
+</section>
+
+<!-- ══ ESERCIZIO ══ -->
+<section id="esercizio">
+  <div class="section-label">08 &mdash; Esercizio</div>
+  <h2>Trova l&apos;errore</h2>
+
+  <p>Tutti i frammenti compilano, ma non tutti sono corretti. In ognuno <code>in</code> &egrave; un <code>ifstream</code> gi&agrave; aperto e <code>citta</code> &egrave; gi&agrave; stata letta. Il file ha lo schema della sezione 05, con <strong>al massimo 100 valori</strong> per citt&agrave;; dove &egrave; diverso, lo dice un commento.</p>
+
+  <div class="tool-box">
+    <div class="tool-header"><span class="tool-title">&#128295; Che cosa non va?</span><span class="tool-subtitle">ordine casuale a ogni tentativo</span></div>
+    <div class="tool-body" id="quiz"></div>
+    <div class="tool-msg" id="quiz-score" role="status"></div>
+  </div>
+  <button type="button" class="tool-btn" id="quiz-reset">&#8635; Ricomincia</button>
+</section>
+
 <!-- ══ FILE BINARI ══ -->
 <section id="binari">
-  <div class="section-label">02 &mdash; Struttura</div>
+  <div class="section-label">09 &mdash; Struttura</div>
   <h2>File binari</h2>
 
   <p>In un file binario i dati vengono scritti <strong>byte per byte</strong> esattamente come sono in memoria, senza alcuna conversione. Un <code>int</code> occupa sempre 4 byte, un <code>float</code> sempre 4 byte. Risultato: file pi&ugrave; compatti, lettura/scrittura pi&ugrave; veloci, contenuto non leggibile con un editor.</p>
@@ -522,14 +987,14 @@ cout &lt;&lt; <span class="st">"Dati aggiunti con successo."</span> &lt;&lt; end
 
 <!-- ══ FILE DI RECORD ══ -->
 <section id="record">
-  <div class="section-label">03 &mdash; Struttura</div>
+  <div class="section-label">10 &mdash; Struttura</div>
   <h2>File di record</h2>
 
   <p>Il caso d&apos;uso pi&ugrave; comune in ambito SIA: salvare su file un intero array di struct e rileggerlo in un&apos;altra esecuzione. Ogni struct &egrave; un <strong>record a dimensione fissa</strong>, il che permette l&apos;<strong>accesso diretto</strong> per posizione senza leggere tutto il file.</p>
 
   <div class="box box-info">
     <strong>&#128204; Perch&eacute; qui il nome ha lunghezza fissa</strong>
-    Nella pagina <a href="/programmazione/struct-record/" style="color:var(--prog-accent2)">Struct e Record</a> il nome &egrave; una <code>string</code>, che si allunga e si accorcia da sola. Per scrivere un record su file binario, invece, ogni record deve occupare <strong>sempre lo stesso numero di byte</strong>: solo cos&igrave; si pu&ograve; calcolare dove inizia il record numero <em>k</em> e raggiungerlo direttamente. Una <code>string</code> contiene al suo interno un indirizzo di memoria, non i caratteri: scriverla su file salverebbe quell&apos;indirizzo, inutile alla lettura successiva. Per questo qui si usa <code>char nome[30]</code>, a lunghezza fissa &mdash; esattamente come un campo <code>VARCHAR(30)</code> in un database.
+    Nella pagina <a href="/programmazione/struct-record/" style="color:var(--prog-accent2)">Struct e Record</a> il nome &egrave; una <code>string</code>, che si allunga e si accorcia da sola. Per scrivere un record su file binario, invece, ogni record deve occupare <strong>sempre lo stesso numero di byte</strong>: solo cos&igrave; si pu&ograve; calcolare dove inizia il record numero <em>k</em> e raggiungerlo direttamente. Una <code>string</code> contiene al suo interno un indirizzo di memoria, non i caratteri: scriverla su file salverebbe quell&apos;indirizzo, inutile alla lettura successiva. Per questo qui si usa <code>char nome[30]</code>, a lunghezza fissa come un campo <code>CHAR(30)</code> in un database. I caratteri utili per&ograve; sono <strong>29</strong>: l&apos;ultimo posto serve al terminatore <code>&apos;\0&apos;</code>, che segna la fine del testo.
   </div>
 
   <h3>Scrittura e lettura sequenziale</h3>
@@ -609,6 +1074,11 @@ cout &lt;&lt; <span class="st">"Dati aggiunti con successo."</span> &lt;&lt; end
     f.<span class="fn">close</span>();
     <span class="kw">return</span> <span class="nm">0</span>;
 }</pre>
+  </div>
+
+  <div class="box box-warn">
+    <strong>&#9888; fstream non crea il file</strong>
+    Aperto con <code>ios::in | ios::out</code>, il file <strong>deve gi&agrave; esistere</strong>: se manca, l&apos;apertura fallisce. Lo si crea prima con <code>ofstream</code>, come nell&apos;esempio precedente.
   </div>
 
   <h3>&#128295; Visualizzatore Record</h3>
@@ -856,6 +1326,81 @@ cout &lt;&lt; <span class="st">"Dati aggiunti con successo."</span> &lt;&lt; end
     });
 
     renderTable();
+  })();
+
+  /* ═══════════════════════════════════════════
+     ESERCIZIO — TROVA L'ERRORE
+     Ogni voce: [frammento, risposta, spiegazione]
+  ═══════════════════════════════════════════ */
+  (function initQuiz(){
+    var QUIZ = [
+      ['float somma = 0;\nfor (int c = 1; c <= citta; c++) {\n    int n;\n    in >> n;\n    for (int i = 0; i < n; i++) {\n        float t;\n        in >> t;\n        somma += t;\n    }\n    cout << somma / n << endl;\n}','T',
+       'somma è dichiarata prima del ciclo e non torna mai a zero: dalla seconda città in poi contiene anche i valori delle precedenti.'],
+      ['int calde = 0;\nfor (int c = 1; c <= citta; c++) {\n    int n;\n    float somma = 0;\n    in >> n;\n    for (int i = 0; i < n; i++) {\n        float t;\n        in >> t;\n        somma += t;\n        if (t > 25) calde++;\n    }\n    cout << somma / n << " " << calde << endl;\n}','T',
+       'somma riparte da zero, calde no: è un conteggio della singola città e va dichiarato dentro il ciclo esterno, accanto a somma.'],
+      ['float somma;\nfor (int c = 1; c <= citta; c++) {\n    int n;\n    in >> n;\n    somma = 0;\n    for (int i = 0; i < n; i++) {\n        float t;\n        in >> t;\n        somma += t;\n    }\n    cout << somma / n << endl;\n}','O',
+       'somma è dichiarata fuori, ma viene azzerata all\'inizio di ogni città: conta dove si azzera, non dove si dichiara.'],
+      ['for (int c = 1; c <= citta; c++) {\n    int n;\n    float t[10];\n    in >> n;\n    for (int i = 0; i < n; i++)\n        in >> t[i];\n    cout << t[n - 1] << endl;\n}','A',
+       'I valori possono essere 100, l\'array ne contiene 10. Con un file di prova piccolo sembra funzionare, poi il programma scrive fuori dall\'array.'],
+      ['for (int c = 1; c <= citta; c++) {\n    int n = 0;\n    vector<float> t(n);\n    in >> n;\n    for (int i = 0; i < n; i++)\n        in >> t[i];\n    cout << t[n - 1] << endl;\n}','A',
+       'Il vector viene creato quando n vale ancora 0, quindi non ha elementi. Leggere n dopo non lo allarga: prima si legge n, poi si crea t(n).'],
+      ['// il file contiene solo temperature\nfloat t, massimo = -100;\nint quanti = 0;\nwhile (!in.eof()) {\n    in >> t;\n    quanti++;\n    if (t > massimo) massimo = t;\n}\ncout << massimo << " su " << quanti << endl;','E',
+       'Il massimo esce giusto, ma se il file termina con un a capo quanti vale uno in più: l\'ultimo giro non legge niente e conta lo stesso.'],
+      ['// il file contiene solo temperature\nfloat t, massimo = -100;\nint quanti = 0;\nwhile (in >> t) {\n    quanti++;\n    if (t > massimo) massimo = t;\n}\ncout << massimo << " su " << quanti << endl;','O',
+       'La lettura è nella condizione: si entra nel ciclo solo con un valore nuovo.'],
+      ['// il file: 18.5 a capo, poi Reggio Emilia\nfloat t;\nstring nome;\nin >> t;\ngetline(in, nome);\ncout << nome << ": " << t << endl;','I',
+       'Dopo il numero resta l\'a capo: getline() legge quello che manca della prima riga, cioè niente, e nome è vuoto. Serve in.ignore() tra i due.']
+    ];
+    var OPZIONI = [['T','Totale non azzerato'], ['A','Array troppo piccolo'], ['E','Ciclo con eof()'], ['I','Manca ignore()'], ['O','È corretto']];
+    var quiz = document.getElementById('quiz'), score = document.getElementById('quiz-score');
+    var date = 0, giuste = 0;
+
+    function mescola(lista){
+      var a = lista.slice();
+      for(var i = a.length - 1; i > 0; i--){
+        var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t;
+      }
+      return a;
+    }
+    function aggiorna(){
+      score.textContent = 'Risposte: ' + date + ' su ' + QUIZ.length + ' \u00b7 corrette: ' + giuste;
+    }
+    function crea(tag, classe, testo){
+      var el = document.createElement(tag);
+      if(classe) el.className = classe;
+      if(testo) el.textContent = testo;
+      return el;
+    }
+    function rispondi(box, voce, scelta){
+      box.querySelectorAll('button').forEach(function(b){
+        b.disabled = true;
+        if(b.dataset.v === voce[1]) b.classList.add('ok');
+      });
+      var esatta = scelta.dataset.v === voce[1];
+      if(!esatta) scelta.classList.add('no');
+      date++; if(esatta) giuste++;
+      box.appendChild(crea('p', 'q-why', (esatta ? '\u2713 Giusto. ' : '\u2717 Non proprio. ') + voce[2]));
+      aggiorna();
+    }
+    function disegna(){
+      date = 0; giuste = 0; quiz.textContent = '';
+      mescola(QUIZ).forEach(function(voce){
+        var box = crea('div', 'q'), opts = crea('div', 'q-opts');
+        box.appendChild(crea('pre', '', voce[0]));
+        OPZIONI.forEach(function(o){
+          var b = crea('button', 'tool-btn', o[1]);
+          b.type = 'button'; b.dataset.v = o[0];
+          b.addEventListener('click', function(){ rispondi(box, voce, b); });
+          opts.appendChild(b);
+        });
+        box.appendChild(opts); quiz.appendChild(box);
+      });
+      aggiorna();
+    }
+    document.getElementById('quiz-reset').addEventListener('click', function(){
+      disegna(); document.getElementById('esercizio').scrollIntoView({ behavior: 'smooth' });
+    });
+    disegna();
   })();
 
   /* ═══ COPIA CODICE ═══ */

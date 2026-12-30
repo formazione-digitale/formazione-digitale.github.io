@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Overload — Formazione Digitale</title>
+  <meta name="description" content="Overload in C++: funzioni e metodi con lo stesso nome e parametri diversi, come sceglie il compilatore, chiamate ambigue ed esercizio interattivo.">
+  <meta name="author" content="Cristiano De Pasquale">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://formazione-digitale.it/programmazione-oggetti/overload/">
+  <link rel="icon" type="image/png" href="https://formazione-digitale.it/img/favicon.png">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="dns-prefetch" href="//gc.zgo.at">
+  <link rel="dns-prefetch" href="//fonts.googleapis.com">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#7c5cfc">
+  <meta property="og:title" content="Overload — Formazione Digitale">
+  <meta property="og:description" content="Stesso nome, parametri diversi.">
+  <meta property="og:url" content="https://formazione-digitale.it/programmazione-oggetti/overload/">
+  <meta property="og:type" content="article">
+  <meta property="og:image" content="https://formazione-digitale.it/img/formazione-digitale-logo.png">
+  <meta property="og:locale" content="it_IT">
+  <meta property="og:site_name" content="Formazione Digitale">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"LearningResource","name":"Overload","url":"https://formazione-digitale.it/programmazione-oggetti/overload/","inLanguage":"it","educationalLevel":"beginner","teaches":["overload","funzioni","metodi"],"author":{"@type":"Person","name":"Cristiano De Pasquale"}}
+  </script>
+  <script data-goatcounter="https://formazionedigitale.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/shared-extended.css?v=1">
+  <link rel="stylesheet" href="/css/programmazione.css?v=1">
+  <style>
+    /* Stili comuni delle pagine C++: /css/programmazione.css — qui solo le regole di questa pagina */
+
+    /* ── CLASSE E OGGETTI ── */
+    .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0 1.5rem; }
+    .panel { background: var(--prog-surface); border: 1px solid var(--prog-border); border-radius: 12px; padding: 1rem 1.25rem; }
+    .class-model { max-width: 320px; margin: 1.5rem auto 0; border: 2px dashed var(--prog-accent); }
+    .obj { border-color: var(--prog-accent2); }
+    .card-name { font-family: 'Space Mono', monospace; font-weight: 700; color: #fff; text-align: center; font-size: 0.9rem; }
+    .card-kind { text-align: center; font-size: 0.72rem; color: var(--prog-muted); margin-bottom: 0.6rem; }
+    .card-part { border-top: 1px solid var(--prog-border); padding: 0.5rem 0; font-size: 0.84rem; }
+    .card-part b { display: block; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--prog-muted); }
+    .flow-down { text-align: center; color: var(--prog-accent); font-size: 0.82rem; margin-top: 0.75rem; }
+
+    /* ── DIAGRAMMA UML ── */
+    .uml { max-width: 340px; margin: 1.5rem auto; background: var(--prog-card); border: 2px solid var(--prog-accent); border-radius: 8px; font-family: 'Space Mono', monospace; font-size: 0.8rem; }
+    .uml div { padding: 0.6rem 1rem; border-top: 1px solid var(--prog-accent); }
+    .uml div:first-child { border-top: 0; text-align: center; font-weight: 700; color: #fff; }
+
+    /* ── TABELLA ── */
+    .info-table { width: 100%; border-collapse: collapse; margin: 1.25rem 0; font-size: 0.88rem; border: 1px solid var(--prog-border); }
+    .info-table th, .info-table td { padding: 0.6rem 1rem; text-align: left; border-bottom: 1px solid var(--prog-border); vertical-align: top; }
+    .info-table th { background: var(--prog-card); color: var(--prog-accent); font-size: 0.78rem; }
+
+    /* ── ESERCIZIO ── */
+    .q { border-bottom: 1px solid var(--prog-border); padding: 1rem 0; }
+    .q:first-child { padding-top: 0; }
+    .q pre { padding: 0.6rem 0.9rem; background: var(--prog-code-bg); border-radius: 6px; margin-bottom: 0.6rem; }
+    .q-opts { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .q .tool-btn.ok { border-color: var(--prog-accent2); background: rgba(86,207,178,0.18); color: #fff; }
+    .q .tool-btn.no { border-color: var(--prog-red); background: rgba(224,92,92,0.18); color: #fff; }
+    .q .tool-btn:disabled { cursor: default; }
+    .q-why { font-size: 0.85rem; margin: 0.6rem 0 0; }
+  </style>
+</head>
+<body>
+
+<header>
+  <a href="/programmazione-oggetti/" class="header-back-link">&#x2190; Programmazione a oggetti</a>
+  <div class="header-badge">C++ &middot; OOP</div>
+  <h1><span>Overload</span></h1>
+  <p>Stesso nome, parametri diversi: come si scrivono più versioni di una funzione e come il compilatore sceglie quella giusta.</p>
+  <div class="header-pills">
+    <span class="header-pill">&#128218; Passo 4</span>
+    <span class="header-pill">&#128203; Teoria, codice, esercizio</span>
+    <span class="header-pill">&#9200; ~30 min</span>
+  </div>
+  <div class="page-nav">
+    <a href="/programmazione-oggetti/costruttori-distruttori/">&#8592; Costruttori</a>
+    <a href="/programmazione-oggetti/relazioni-classi/">Relazioni tra classi &#8594;</a>
+  </div>
+  <!-- SVG decorativo: un nome, due versioni -->
+  <svg class="header-deco-svg" viewBox="0 0 200 130" width="260" height="169" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <rect x="4" y="48" width="66" height="34" rx="17" fill="#7c5cfc"/>
+    <path d="M72 58 L102 32 M72 72 L102 98" stroke="#f9a03f" stroke-width="2" stroke-dasharray="4 3" fill="none"/>
+    <rect x="106" y="16" width="90" height="30" rx="8" fill="#21253a" stroke="#56cfb2" stroke-width="1.5"/>
+    <rect x="106" y="84" width="90" height="30" rx="8" fill="#21253a" stroke="#56cfb2" stroke-width="1.5"/>
+    <g font-family="Space Mono,monospace" font-size="11" text-anchor="middle" fill="#d4d8f0">
+      <text x="37" y="69" fill="#fff">area</text><text x="151" y="35">(lato)</text><text x="151" y="103">(b, h)</text>
+    </g>
+  </svg>
+</header>
+
+<div class="toc-wrap">
+  <nav class="toc" id="toc">
+    <a href="#cosa" class="active">Che cos'è</a>
+    <a href="#funzioni">Funzioni</a>
+    <a href="#metodi">Metodi</a>
+    <a href="#scelta">La scelta</a>
+    <a href="#trappole">Trappole</a>
+    <a href="#programma">Programma</a>
+    <a href="#prova">Esercizio</a>
+  </nav>
+</div>
+
+<main>
+
+<section id="cosa">
+  <div class="section-label">01 &mdash; Il punto di partenza</div>
+  <h2>Che cos'è l'overload</h2>
+  <p>Nella pagina sui <a href="/programmazione-oggetti/costruttori-distruttori/" style="color:var(--prog-accent2)">costruttori</a> ne hai scritti due con lo stesso nome:</p>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">C++ &middot; studente.cpp</span>
+    </div>
+<pre><span class="tp">Studente</span>();                      <span class="cm">// nessun parametro</span>
+<span class="tp">Studente</span>(<span class="tp">int</span> m, <span class="tp">string</span> n);       <span class="cm">// un intero e un testo</span>
+</pre>
+  </div>
+  <p>Questo è l'<strong>overload</strong> (sovraccarico): più funzioni con lo <strong>stesso nome</strong> ma <strong>parametri diversi</strong>. Il compilatore capisce quale eseguire guardando gli argomenti della chiamata.</p>
+</section>
+
+<section id="funzioni">
+  <div class="section-label">02 &mdash; Funzioni</div>
+  <h2>Overload di funzioni</h2>
+  <p>L'overload vale per qualsiasi funzione, anche fuori dalle classi. Serve quando la stessa operazione si fa con dati diversi: senza overload dovresti inventare nomi come <code>areaQuadrato</code> e <code>areaRettangolo</code>.</p>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">C++ &middot; area.cpp</span>
+    </div>
+<pre><span class="pp">#include &lt;iostream&gt;</span>
+<span class="kw">using</span> <span class="kw">namespace</span> std;
+
+<span class="tp">double</span> <span class="fn">area</span>(<span class="tp">double</span> lato) {                      <span class="cm">// quadrato</span>
+    <span class="kw">return</span> lato * lato;
+}
+<span class="tp">double</span> <span class="fn">area</span>(<span class="tp">double</span> base, <span class="tp">double</span> altezza) {      <span class="cm">// rettangolo</span>
+    <span class="kw">return</span> base * altezza;
+}
+
+<span class="tp">int</span> <span class="fn">main</span>() {
+    cout &lt;&lt; <span class="fn">area</span>(<span class="nm">3.0</span>) &lt;&lt; endl;          <span class="cm">// 9</span>
+    cout &lt;&lt; <span class="fn">area</span>(<span class="nm">3.0</span>, <span class="nm">5.0</span>) &lt;&lt; endl;     <span class="cm">// 15</span>
+    <span class="kw">return</span> <span class="nm">0</span>;
+}
+</pre>
+  </div>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">Terminale &middot; esecuzione</span>
+    </div>
+<pre>9
+15</pre>
+  </div>
+</section>
+
+<section id="metodi">
+  <div class="section-label">03 &mdash; Dentro una classe</div>
+  <h2>Overload di metodi</h2>
+  <p>Con i metodi funziona allo stesso modo. Un versamento può avere una causale oppure no.</p>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">C++ &middot; conto.cpp</span>
+    </div>
+<pre><span class="kw">class</span> <span class="tp">ContoCorrente</span> {
+<span class="kw">private</span>:
+    <span class="tp">double</span> saldo = <span class="nm">0</span>;
+    <span class="tp">string</span> ultimaCausale;
+
+<span class="kw">public</span>:
+    <span class="tp">bool</span> <span class="fn">versa</span>(<span class="tp">double</span> importo) {
+        <span class="kw">if</span> (importo &lt;= <span class="nm">0</span>) <span class="kw">return</span> false;
+        saldo = saldo + importo;
+        <span class="kw">return</span> true;
+    }
+    <span class="tp">bool</span> <span class="fn">versa</span>(<span class="tp">double</span> importo, <span class="tp">string</span> causale) {
+        <span class="tp">bool</span> esito = <span class="fn">versa</span>(importo);    <span class="cm">// chiama la prima versione: prova a versare</span>
+        <span class="kw">if</span> (esito) {    <span class="cm">// versamento riuscito: salva la causale</span>
+            ultimaCausale = causale;
+        }
+        <span class="kw">return</span> esito;
+    }
+};
+</pre>
+  </div>
+  <p><code>versa(importo)</code> ha un solo parametro, quindi parte la prima versione: è lei che controlla l'importo e aggiorna il saldo.</p>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">C++ &middot; in main</span>
+    </div>
+<pre><span class="tp">ContoCorrente</span> conto;
+conto.<span class="fn">versa</span>(<span class="nm">200</span>);                  <span class="cm">// prima versione</span>
+conto.<span class="fn">versa</span>(<span class="nm">1500</span>, <span class="st">"Stipendio"</span>);    <span class="cm">// seconda versione</span>
+</pre>
+  </div>
+  <div class="box box-tip">
+    <strong>&#127919; Il controllo si scrive una volta sola</strong>
+    La versione con la causale chiama quella senza. Se la regola sull'importo cambia, si modifica in un solo punto.
+  </div>
+</section>
+
+<section id="scelta">
+  <div class="section-label">04 &mdash; La regola</div>
+  <h2>Come sceglie il compilatore</h2>
+  <p>Il compilatore guarda tre cose: <strong>quanti</strong> sono gli argomenti, di che <strong>tipo</strong> sono e in quale <strong>ordine</strong> compaiono.</p>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">C++ &middot; stampa.cpp</span>
+    </div>
+<pre><span class="tp">void</span> <span class="fn">stampa</span>(<span class="tp">int</span> x)    { cout &lt;&lt; <span class="st">"intero "</span> &lt;&lt; x &lt;&lt; endl; }
+<span class="tp">void</span> <span class="fn">stampa</span>(<span class="tp">double</span> x) { cout &lt;&lt; <span class="st">"decimale "</span> &lt;&lt; x &lt;&lt; endl; }
+<span class="tp">void</span> <span class="fn">stampa</span>(<span class="tp">string</span> x) { cout &lt;&lt; <span class="st">"testo "</span> &lt;&lt; x &lt;&lt; endl; }
+</pre>
+  </div>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">C++ &middot; in main</span>
+    </div>
+<pre><span class="fn">stampa</span>(<span class="nm">5</span>);          <span class="cm">// intero 5</span>
+<span class="fn">stampa</span>(<span class="nm">5.0</span>);        <span class="cm">// decimale 5</span>
+<span class="fn">stampa</span>(<span class="st">"5"</span>);        <span class="cm">// testo 5</span>
+</pre>
+  </div>
+  <p>Se nessuna versione corrisponde esattamente, prova a convertire gli argomenti. Alcune conversioni sono preferite perché non perdono nulla: un <code>char</code> passa a <code>int</code> e un <code>float</code> passa a <code>double</code>.</p>
+  <p>Il <strong>tipo di ritorno non conta</strong>: due funzioni che differiscono solo per quello non sono un overload, sono un errore.</p>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">C++ &middot; sbagliato.cpp</span>
+    </div>
+<pre><span class="tp">int</span>    <span class="fn">dimezza</span>(<span class="tp">int</span> x) { <span class="kw">return</span> x / <span class="nm">2</span>; }
+<span class="tp">double</span> <span class="fn">dimezza</span>(<span class="tp">int</span> x) { <span class="kw">return</span> x / <span class="nm">2.0</span>; }   <span class="cm">// ERRORE: stessi parametri</span>
+</pre>
+  </div>
+</section>
+
+<section id="trappole">
+  <div class="section-label">05 &mdash; Attenzione</div>
+  <h2>Le chiamate ambigue</h2>
+  <p>Se due versioni vanno bene allo stesso modo, il compilatore non sceglie a caso: si ferma.</p>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">C++ &middot; ambigua.cpp</span>
+    </div>
+<pre><span class="tp">void</span> <span class="fn">stampa</span>(<span class="tp">int</span> x)   { cout &lt;&lt; <span class="st">"intero "</span> &lt;&lt; x &lt;&lt; endl; }
+<span class="tp">void</span> <span class="fn">stampa</span>(<span class="tp">float</span> x) { cout &lt;&lt; <span class="st">"float "</span> &lt;&lt; x &lt;&lt; endl; }
+
+<span class="cm">// in main</span>
+<span class="fn">stampa</span>(<span class="nm">3.5</span>);     <span class="cm">// ERRORE: chiamata ambigua</span>
+<span class="fn">stampa</span>(<span class="nm">3</span>.5f);    <span class="cm">// ok: la f dice che il numero è un float</span>
+</pre>
+  </div>
+  <p>Il numero <code>3.5</code> è un <code>double</code>. Per passarlo a <code>stampa</code> bisogna convertirlo in <code>int</code> o in <code>float</code>: nessuna delle due conversioni è migliore dell'altra.</p>
+  <div class="box box-info">
+    <strong>&#128161; Come si risolve</strong>
+    Si aggiunge la versione <code>stampa(double x)</code>, oppure si scrive l'argomento nel tipo giusto, come <code>3.5f</code>.
+  </div>
+</section>
+
+<section id="programma">
+  <div class="section-label">06 &mdash; Tutto insieme</div>
+  <h2>Programma completo: il conto corrente</h2>
+  <p>Due costruttori e due modi di versare. Segui ogni chiamata e prevedi l'uscita prima di leggerla.</p>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">C++ &middot; conto.cpp</span>
+    </div>
+<pre><span class="pp">#include &lt;iostream&gt;</span>
+<span class="pp">#include &lt;string&gt;</span>
+<span class="kw">using</span> <span class="kw">namespace</span> std;
+
+<span class="kw">class</span> <span class="tp">ContoCorrente</span> {
+<span class="kw">private</span>:
+    <span class="tp">string</span> titolare;
+    <span class="tp">double</span> saldo = <span class="nm">0</span>;
+    <span class="tp">string</span> ultimaCausale = <span class="st">"nessuna"</span>;
+
+<span class="kw">public</span>:
+    <span class="tp">ContoCorrente</span>(<span class="tp">string</span> nome) {                    <span class="cm">// conto vuoto</span>
+        titolare = nome;
+    }
+    <span class="tp">ContoCorrente</span>(<span class="tp">string</span> nome, <span class="tp">double</span> iniziale) {   <span class="cm">// con primo versamento</span>
+        titolare = nome;
+        <span class="fn">versa</span>(iniziale, <span class="st">"Apertura"</span>);
+    }
+    <span class="tp">bool</span> <span class="fn">versa</span>(<span class="tp">double</span> importo) {
+        <span class="kw">if</span> (importo &lt;= <span class="nm">0</span>) <span class="kw">return</span> false;
+        saldo = saldo + importo;
+        <span class="kw">return</span> true;
+    }
+    <span class="tp">bool</span> <span class="fn">versa</span>(<span class="tp">double</span> importo, <span class="tp">string</span> causale) {
+        <span class="tp">bool</span> esito = <span class="fn">versa</span>(importo);    <span class="cm">// chiama la prima versione: prova a versare</span>
+        <span class="kw">if</span> (esito) {    <span class="cm">// versamento riuscito: salva la causale</span>
+            ultimaCausale = causale;
+        }
+        <span class="kw">return</span> esito;
+    }
+    <span class="tp">void</span> <span class="fn">stampa</span>() <span class="kw">const</span> {
+        cout &lt;&lt; titolare &lt;&lt; <span class="st">": "</span> &lt;&lt; saldo &lt;&lt; <span class="st">" euro"</span> &lt;&lt; endl;
+        cout &lt;&lt; <span class="st">"Ultima causale: "</span> &lt;&lt; ultimaCausale &lt;&lt; endl;
+    }
+};
+
+<span class="tp">int</span> <span class="fn">main</span>() {
+    <span class="tp">ContoCorrente</span> <span class="fn">anna</span>(<span class="st">"Anna Bianchi"</span>);
+    <span class="tp">ContoCorrente</span> <span class="fn">marco</span>(<span class="st">"Marco Rossi"</span>, <span class="nm">100</span>);
+
+    anna.<span class="fn">versa</span>(<span class="nm">1500</span>, <span class="st">"Stipendio"</span>);
+    anna.<span class="fn">versa</span>(<span class="nm">50</span>);
+    marco.<span class="fn">versa</span>(-<span class="nm">20</span>, <span class="st">"Errore"</span>);     <span class="cm">// rifiutato: la causale non cambia</span>
+
+    anna.<span class="fn">stampa</span>();
+    marco.<span class="fn">stampa</span>();
+    <span class="kw">return</span> <span class="nm">0</span>;
+}
+</pre>
+  </div>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">Terminale &middot; esecuzione</span>
+    </div>
+<pre>Anna Bianchi: 1550 euro
+Ultima causale: Stipendio
+Marco Rossi: 100 euro
+Ultima causale: Apertura</pre>
+  </div>
+</section>
+
+<section id="prova">
+  <div class="section-label">07 &mdash; Esercizio</div>
+  <h2>Chi viene chiamato?</h2>
+  <p>Ci sono quattro versioni di <code>mostra</code>:</p>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">C++ &middot; mostra.cpp</span>
+    </div>
+<pre><span class="tp">void</span> <span class="fn">mostra</span>(<span class="tp">int</span> x);              <span class="cm">// versione 1</span>
+<span class="tp">void</span> <span class="fn">mostra</span>(<span class="tp">double</span> x);           <span class="cm">// versione 2</span>
+<span class="tp">void</span> <span class="fn">mostra</span>(<span class="tp">string</span> x);           <span class="cm">// versione 3</span>
+<span class="tp">void</span> <span class="fn">mostra</span>(<span class="tp">string</span> x, <span class="tp">int</span> n);    <span class="cm">// versione 4</span>
+</pre>
+  </div>
+  <p>Ogni chiamata va valutata da sola.</p>
+  <div class="tool-box">
+    <div class="tool-header"><span class="tool-title">&#128295; Quale versione parte?</span><span class="tool-subtitle">ordine casuale a ogni tentativo</span></div>
+    <div class="tool-body" id="quiz"></div>
+    <div class="tool-msg" id="quiz-score" role="status"></div>
+  </div>
+  <button type="button" class="tool-btn" id="quiz-reset">&#8635; Ricomincia</button>
+  <div class="box box-info">
+    <strong>&#128269; Curiosità</strong>
+    Anche gli operatori possono avere più versioni: il <code>+</code> somma due numeri, ma unisce due <code>string</code>. È sempre overload.
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="footer-nav">
+    <a href="/programmazione-oggetti/costruttori-distruttori/">&#8592; Costruttori</a>
+    &nbsp;&middot;&nbsp;
+    <a href="/programmazione-oggetti/relazioni-classi/">Relazioni tra classi &#8594;</a>
+    &nbsp;&middot;&nbsp;
+    <a href="/programmazione-oggetti/">Hub Programmazione a oggetti</a>
+    &nbsp;&middot;&nbsp;
+    <a href="/">Home</a>
+  </div>
+  <strong>Formazione Digitale</strong> &mdash; Guida digitale libera e gratuita. Contenuti aggiornati al 2026.
+  <p style="margin-top:.5rem;font-size:.78rem">
+    <a href="/privacy-policy.html">Privacy Policy</a> &nbsp;&middot;&nbsp;
+    <a href="/cookie-policy.html">Cookie Policy</a>
+  </p>
+</footer>
+
+<button class="back-to-top" id="back-to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">&#8593;</button>
+
+<script>
+(function(){
+  'use strict';
+
+  /* Indice attivo allo scroll */
+  var tocLinks = document.querySelectorAll('#toc a');
+  var sections = document.querySelectorAll('section[id]');
+  var obs = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(!e.isIntersecting) return;
+      tocLinks.forEach(function(a){ a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id); });
+    });
+  }, { rootMargin: '-10% 0px -80% 0px', threshold: 0 });
+  sections.forEach(function(s){ obs.observe(s); });
+  tocLinks.forEach(function(a){
+    a.addEventListener('click', function(e){
+      e.preventDefault();
+      document.querySelector(a.getAttribute('href')).scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+
+  /* Pulsante Copia */
+  document.querySelectorAll('.code-block').forEach(function(block){
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'copy-btn'; btn.textContent = 'Copia';
+    btn.addEventListener('click', function(){
+      navigator.clipboard.writeText(block.querySelector('pre').innerText).then(function(){
+        btn.textContent = '\u2713 Copiato'; btn.classList.add('copied');
+        setTimeout(function(){ btn.textContent = 'Copia'; btn.classList.remove('copied'); }, 2000);
+      });
+    });
+    block.querySelector('.code-header').appendChild(btn);
+  });
+
+  /* Esercizio: [frammento, risposta, spiegazione] */
+  var QUIZ = [
+    ['mostra(7);','1','7 è un intero: corrisponde esattamente alla versione 1.'],
+    ['mostra(7.0);','2','Con il punto decimale il numero è un double, anche se vale sette.'],
+    ['mostra("7");','3','Tra virgolette è un testo, non un numero.'],
+    ['mostra("Anna", 3);','4','Due argomenti, testo e intero, nell\'ordine della versione 4.'],
+    ['mostra(3, "Anna");','E','Gli argomenti sono invertiti: nessuna versione vuole prima un numero e poi un testo.'],
+    ['mostra(\'A\');','1','Tra apici c\'è un char, che passa a int senza perdere nulla: versione 1.'],
+    ['mostra(2.5f);','2','Un float passa a double: è la conversione preferita.'],
+    ['mostra(10 / 4);','1','Divisione tra interi: il risultato è l\'intero 2.'],
+    ['mostra(10 / 4.0);','2','Uno dei due è un double, quindi il risultato è il double 2.5.'],
+    ['mostra(7, 2);','E','Nessuna versione ha due interi, e il 7 non si trasforma in testo.']
+  ];
+  var OPZIONI = [['1','Versione 1'], ['2','Versione 2'], ['3','Versione 3'], ['4','Versione 4'], ['E','Non compila']];
+  var quiz = document.getElementById('quiz'), score = document.getElementById('quiz-score');
+  var date = 0, giuste = 0;
+
+  function mescola(lista){
+    var a = lista.slice();
+    for(var i = a.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function aggiorna(){
+    score.textContent = 'Risposte: ' + date + ' su ' + QUIZ.length + ' \u00b7 corrette: ' + giuste;
+  }
+  function crea(tag, classe, testo){
+    var el = document.createElement(tag);
+    if(classe) el.className = classe;
+    if(testo) el.textContent = testo;
+    return el;
+  }
+  function rispondi(box, voce, scelta){
+    var bottoni = box.querySelectorAll('button');
+    bottoni.forEach(function(b){
+      b.disabled = true;
+      if(b.dataset.v === voce[1]) b.classList.add('ok');
+    });
+    var esatta = scelta.dataset.v === voce[1];
+    if(!esatta) scelta.classList.add('no');
+    date++; if(esatta) giuste++;
+    box.appendChild(crea('p', 'q-why', (esatta ? '\u2713 Giusto. ' : '\u2717 Non proprio. ') + voce[2]));
+    aggiorna();
+  }
+  function disegna(){
+    date = 0; giuste = 0; quiz.textContent = '';
+    mescola(QUIZ).forEach(function(voce){
+      var box = crea('div', 'q'), opts = crea('div', 'q-opts');
+      box.appendChild(crea('pre', '', voce[0]));
+      OPZIONI.forEach(function(o){
+        var b = crea('button', 'tool-btn', o[1]);
+        b.type = 'button'; b.dataset.v = o[0];
+        b.addEventListener('click', function(){ rispondi(box, voce, b); });
+        opts.appendChild(b);
+      });
+      box.appendChild(opts); quiz.appendChild(box);
+    });
+    aggiorna();
+  }
+  document.getElementById('quiz-reset').addEventListener('click', function(){
+    disegna(); quiz.scrollIntoView({ behavior: 'smooth' });
+  });
+  disegna();
+
+  /* Torna su */
+  var btt = document.getElementById('back-to-top');
+  window.addEventListener('scroll', function(){ btt.classList.toggle('visible', window.scrollY > 300); });
+})();
+</script>
+
+<script src="/scripts/ui.js" defer></script>
+</body>
+</html>

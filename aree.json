@@ -77,6 +77,13 @@
         "hasHub": true
     },
     {
+        "id": "programmazione-oggetti",
+        "label": "Programmazione a oggetti",
+        "emoji": "🧱",
+        "color": "#00897B",
+        "hasHub": true
+    },
+    {
         "id": "informatica-base",
         "label": "Informatica di Base",
         "emoji": "🖥️",

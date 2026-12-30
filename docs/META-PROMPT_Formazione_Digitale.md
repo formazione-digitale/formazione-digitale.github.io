@@ -52,6 +52,7 @@ formazione-digitale.github.io/
 │   └── ui.js                   ← back-to-top, theme toggle (da includere in ogni HTML)
 ├── database/                   ← HUB — index.html + 3 guide
 ├── programmazione/             ← HUB — index.html + 2 guide
+├── programmazione-oggetti/     ← HUB — index.html + 8 pagine (OOP in C++)
 ├── project-management/
 ├── intelligenza-artificiale/
 ├── competenze-digitali/
@@ -79,7 +80,7 @@ Quando un'area tematica raggiunge 3+ risorse correlate, diventa una **hub di sez
 con pagina dedicata `[area]/index.html`. La hub è esclusa da `manifest.json` come risorsa.
 Le risorse della hub hanno `"hub": "/[area]/"` e `"order": N`. In home è rappresentata
 da una card-area wide, esclusa dal sistema `.card`/filtro. In `aree.json`, `"hasHub": true`
-marca le aree con hub reale (oggi: `database`, `programmazione`).
+marca le aree con hub reale (oggi: `database`, `programmazione`, `programmazione-oggetti`).
 
 ---
 
@@ -146,7 +147,7 @@ verso il proprio colore dominante — non cambiano natura.
 --shadow: 0 2px 16px rgba(31,78,121,.10)
 ```
 
-**Palette hub aggiuntive:** Database `#d64f2a` · Programmazione `#7c5cfc`
+**Palette hub aggiuntive:** Database `#d64f2a` · Programmazione `#7c5cfc` · Programmazione a oggetti `#00897B`
 
 ---
 
@@ -157,6 +158,7 @@ verso il proprio colore dominante — non cambiano natura.
   <div class="card-area-wrap"> <!-- hub, prima riga, fuori dal filtro -->
     <a href="/database/" class="card-area card-area-db">...</a>
     <a href="/programmazione/" class="card-area card-area-prog">...</a>
+    <a href="/programmazione-oggetti/" class="card-area card-area-oop">...</a>
   </div>
   <div class="cards cards-2" id="cards-guide">
     <!-- card-featured, poi card-active, poi card.coming -->

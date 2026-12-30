@@ -29,8 +29,8 @@ Il portale opera su due livelli simultanei: come repository OER pubblico accessi
 | Stack | HTML puro + CSS + JS vanilla — zero framework, zero build step |
 | Autore | Cristiano De Pasquale — Docente di Informatica, Formatore ICDL AICA, Referente TC ALZD0001, IIS Einaudi Chiari (BS) |
 | Licenza | Uso libero e non commerciale |
-| Risorse attive | 60 su 62 voci di manifest.json (dicembre 2026) |
-| Hub attive | 5 (Database, Sicurezza, Sistemi, Programmazione, Informatica di base) |
+| Risorse attive | 68 su 70 voci di manifest.json (dicembre 2026) |
+| Hub attive | 6 (Database, Sicurezza, Sistemi, Programmazione, Programmazione a oggetti, Informatica di base) |
 
 ---
 
@@ -61,7 +61,7 @@ formazione-digitale/
 |--- css/
 |   |--- shared.css                  <- Layout standard (v5)
 |   |--- shared-extended.css         <- CSS proprietario per guide con layout custom (v1 · v3 nelle guide DB)
-|   \--- programmazione.css          <- Stili comuni delle 13 pagine C++ (v1, dicembre 2026)
+|   \--- programmazione.css          <- Stili comuni delle 21 pagine C++ (v1, dicembre 2026)
 |--- img/
 |--- docs/
 |   |--- catalogo_scripts.md
@@ -140,6 +140,16 @@ formazione-digitale/
 |   |--- algoritmi-ordinamento/      <- 10
 |   |--- algoritmi-ricerca/          <- 10
 |   \--- strutture-dati-statiche/    <- Pagina ponte di redirect verso le 3 pagine nuove (non in manifest)
+|--- programmazione-oggetti/         <- HUB (index.html proprio, escluso da manifest) — OOP in C++
+|   |--- index.html                  <- Header due colonne, mappa D3, percorso consigliato
+|   |--- paradigma-oggetti/          <- order 0 · passo 1
+|   |--- classi-oggetti/             <- 1 · passo 2
+|   |--- costruttori-distruttori/    <- 2 · passo 3 (titolo: Costruttori)
+|   |--- overload/                   <- 3 · passo 4
+|   |--- relazioni-classi/           <- 4 · passo 5
+|   |--- ereditarieta/               <- 5 · passo 6
+|   |--- polimorfismo/               <- 6 · passo 7
+|   \--- membri-statici/             <- 7 · approfondimento
 |--- informatica-base/               <- HUB (index.html proprio, escluso da manifest) — classi prime
 |   |--- index.html                  <- Percorso consigliato con card numerate 1–4
 |   |--- architettura-pc/            <- 1
@@ -259,7 +269,7 @@ Il nome è volutamente generico — non è legato a LibreOffice. Qualsiasi guida
 - `database/guida-modello-logico/` — aggiunta maggio 2026
 - `database/guida-database/` — refactored 08/06/2026
 - `database/guida-modello-er/` — nuova, 02/12/2026 (split di guida-database)
-- tutte le pagine di `programmazione/` (percorso C++, che caricano anche `programmazione.css`) e `sistemi/bash-programming/`
+- tutte le pagine di `programmazione/` e di `programmazione-oggetti/` (che caricano anche `programmazione.css`) e `sistemi/bash-programming/`
 - `foglio-di-calcolo/guida-funzioni-excel/`, `database/index.html` (hub)
 
 > **Versioni (dicembre 2026):** le tre guide di teoria DB (`guida-database`, `guida-modello-er`, `guida-modello-logico`) caricano `?v=3`; tutte le altre pagine `?v=1`.
@@ -268,7 +278,7 @@ Il nome è volutamente generico — non è legato a LibreOffice. Qualsiasi guida
 
 ## programmazione.css (dicembre 2026)
 
-Stili comuni delle pagine C++ di `programmazione/`. Si carica **dopo** `shared-extended.css` e **prima** del `<style>` della pagina:
+Stili comuni delle pagine C++ di `programmazione/` e `programmazione-oggetti/`. Si carica **dopo** `shared-extended.css` e **prima** del `<style>` della pagina:
 
 ```html
 <link rel="stylesheet" href="/css/shared-extended.css?v=1">
@@ -278,7 +288,7 @@ Stili comuni delle pagine C++ di `programmazione/`. Si carica **dopo** `shared-e
 </style>
 ```
 
-**Pagine che lo caricano (13):** `introduzione-cpp`, `setup-vscode-cpp`, `variabili-io`, `costrutti`, `fondamenti-algoritmi`, `funzioni`, `array-matrici`, `struct-record`, `stack-coda`, `strutture-dati-dinamiche`, `gestione-file`, `algoritmi-ordinamento`, `algoritmi-ricerca`. Non lo carica la pagina-ponte `strutture-dati-statiche` (nessun contenuto) né l'hub `programmazione/index.html`.
+**Pagine che lo caricano (21):** le 13 di `programmazione/`: `introduzione-cpp`, `setup-vscode-cpp`, `variabili-io`, `costrutti`, `fondamenti-algoritmi`, `funzioni`, `array-matrici`, `struct-record`, `stack-coda`, `strutture-dati-dinamiche`, `gestione-file`, `algoritmi-ordinamento`, `algoritmi-ricerca`; le 8 di `programmazione-oggetti/`: `paradigma-oggetti`, `classi-oggetti`, `costruttori-distruttori`, `overload`, `relazioni-classi`, `ereditarieta`, `polimorfismo`, `membri-statici`. Non lo carica la pagina-ponte `strutture-dati-statiche` (nessun contenuto) né i due hub (`programmazione/index.html`, `programmazione-oggetti/index.html`).
 
 **Cosa contiene:** palette `--prog-*` e `--kw-*`, reset, header (badge, titolo, pill, link indietro, SVG decorativo), TOC, tipografia (`h2`, `h3`, `p`, `.section-label`), box `.box` / `.box-info` / `.box-warn` / `.box-tip` con titolo `.box > strong:first-child`, blocco codice ed evidenziazione sintassi, codice dentro il testo a "pillola" (`code`, annullata in `pre code`), pulsante Copia, footer, page-nav, torna su, componenti base dei tool (`.tool-box`, `.tool-btn`, `.tool-input`…), margine laterale di `main` a 1rem sotto i 600 px, tabelle su telefono (celle con 0.5rem di margine e, se la tabella resta più larga dello schermo, scorrimento orizzontale dentro la tabella: vale per tutte le tabelle in `main`, con `!important` perché le pagine le definiscono con selettori di classe).
 
@@ -291,7 +301,7 @@ Stili comuni delle pagine C++ di `programmazione/`. Si carica **dopo** `shared-e
 | Correzioni che devono valere ovunque | Eccezioni motivate, con un commento (es. niente pillola su sfondi chiari) |
 
 - Prima di aggiungere una regola nella pagina, controllare che non esista già in `programmazione.css`: non ricopiarla.
-- Per cambiare un valore comune, cambiarlo **solo** nel file comune e incrementare `?v=N` su tutte le 13 pagine.
+- Per cambiare un valore comune, cambiarlo **solo** nel file comune e incrementare `?v=N` su tutte le 21 pagine.
 - Un override nella pagina deve contenere **solo** le proprietà che cambiano, non l'intera regola.
 - `shared-extended.css` **non si tocca** per le esigenze C++: lo usano anche Database, Excel e Bash.
 - Ogni modifica si verifica confrontando lo stile calcolato degli elementi prima e dopo, a 1100 e 375 px.
@@ -432,7 +442,7 @@ Il dark mode è raccomandato. Il costo reale non è tecnico — è di manutenzio
 
 | Tier | Pagine | Strategia |
 |---|---|---|
-| **Tier 1 — Risposta automatica** | index.html, mappa-risorse.html, guide IA, Subnet, BEP, `database/index.html` (hub), `programmazione/index.html` (hub), `sicurezza/index.html` (hub), `sistemi/index.html` (hub) | Variabili dark in `shared.css` |
+| **Tier 1 — Risposta automatica** | index.html, mappa-risorse.html, guide IA, Subnet, BEP, `database/index.html` (hub), `programmazione/index.html` (hub), `programmazione-oggetti/index.html` (hub), `sicurezza/index.html` (hub), `sistemi/index.html` (hub) | Variabili dark in `shared.css` |
 | **Tier 2 — Intervento mirato** | guida-marketing, hfs-server, codifica-binaria, `mappa-aree.html` (standalone, non carica shared.css) | Revisione colori hardcoded inline |
 | **Tier 3 — Escludere** | guida-libreoffice-base-query, guida-modello-logico, guida-database (usano `shared-extended.css`) · guida-word (tema Microsoft) | `data-theme-lock="true"` — il bottone toggle non appare |
 
@@ -468,7 +478,7 @@ CSS per guide con layout proprietario completamente diverso da `shared.css`. Il 
 
 Il nome è generico per design — può essere usato da qualsiasi guida con identità visiva custom, non solo LibreOffice.
 
-**Pagine che lo usano:** vedi l'elenco nella sezione *shared-extended.css* sopra (18 pagine a dicembre 2026).
+**Pagine che lo usano:** vedi l'elenco nella sezione *shared-extended.css* sopra (26 pagine a dicembre 2026).
 
 ---
 
@@ -492,6 +502,7 @@ Introdotto il 18/06/2026. Quando un'area tematica raggiunge 3+ risorse correlate
 |---|---|---|
 | `database/` | Sì | 4 guide: Basi di Dati, Modello E-R, Modello Logico, LibreOffice Base — Guida alle query |
 | `programmazione/` | Sì | 13 risorse: percorso C++ completo (setup VS Code → gestione file) + Algoritmi di Ordinamento e di Ricerca |
+| `programmazione-oggetti/` | Sì | 8 risorse: paradigma a oggetti → polimorfismo, più i membri static. Collegata al percorso C++ (prerequisiti: Funzioni, Struct e Record; dall'hub C++ passo finale "E adesso?") |
 | `informatica-base/` | Sì | 3 risorse per le classi prime: Architettura PC, Tastiera Windows, File e cartelle in Windows |
 | `sicurezza/` | Sì | Guida Cybersicurezza, Pillola Cybersicurezza |
 | `sistemi/` | Sì | 10 risorse: logica booleana, scheduling, dimensionamento files, campionamento, bash, architettura PC, codifica binaria + strumenti numerici |
@@ -514,7 +525,7 @@ Introdotto il 18/06/2026. Quando un'area tematica raggiunge 3+ risorse correlate
 </a>
 ```
 
-CSS in `index.html` (non in `shared.css` — specifico per la home), palette propria per area: Database `#d64f2a`, Programmazione `#7c5cfc`.
+CSS in `index.html` (non in `shared.css` — specifico per la home), palette propria per area: Database `#d64f2a`, Programmazione `#7c5cfc`, Programmazione a oggetti `#00897B`.
 
 ---
 
@@ -526,8 +537,8 @@ Riscritta integralmente il 18/06/2026 (stile "Prezi": overview poi zoom su singo
 
 | Vista | Contenuto | Nodi |
 |---|---|---|
-| **Overview** (default, `#` vuoto) | Hub centrale + un nodo per ogni area | Sempre 11 (hub + 10 aree), indipendente da quante risorse esistono |
-| **Dettaglio** (`#[area-id]`) | Area selezionata al centro, sue risorse in cerchio attorno (raggio fisso 130px), altre 9 aree spostate su anello esterno (raggio `min(W,H)*0.42`), sfumate (`bg-faded`) | Variabile, proporzionato alla singola area |
+| **Overview** (default, `#` vuoto) | Hub centrale + un nodo per ogni area | Sempre 14 (hub + 13 aree), indipendente da quante risorse esistono |
+| **Dettaglio** (`#[area-id]`) | Area selezionata al centro, sue risorse in cerchio attorno (raggio fisso 130px), altre 12 aree spostate su anello esterno (raggio `min(W,H)*0.42`), sfumate (`bg-faded`) | Variabile, proporzionato alla singola area |
 
 **Transizioni:** click su un'area in overview → `enterAreaDetail()`. Click sullo sfondo o sul breadcrumb → `goToOverview()`. Click sul nodo area centrale già selezionato → naviga all'hub (solo se `hasHub: true`).
 
@@ -667,6 +678,7 @@ MATERIALE_DIDATTICO\NEUTRALINO\bep-tool\
 - [OK] Controlli di qualità pre-commit: `controlla_pagine.py`, `correggi_massivo.py`, `zip_html.py`; `shared.css` portato a v5 su tutte le pagine; guardia anti-duplicato del back-to-top in `ui.js` (29/09/2026)
 - [OK] Hub Database ristrutturata: `guida-database` divisa in Basi di Dati + nuovo Modello E-R, notazione (min,max), regole di traduzione spostate nel Logico (02/12/2026)
 - [OK] Area `olinfo/` (Olimpiadi di Informatica) — edizioni 2021–2025, livelli di difficoltà, palestra con esercizi guidati (27/11–14/12/2026, sottoprogetto)
+- [OK] Hub `programmazione-oggetti/` — 8 pagine sulla programmazione a oggetti in C++, collegata al percorso C++; nuova area in `aree.json` (dicembre 2026)
 
 ---
 

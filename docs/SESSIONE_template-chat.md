@@ -22,6 +22,7 @@ formazione-digitale.github.io/
 ├── aree.json                    (11 aree, hasHub su database/programmazione)
 ├── database/                    HUB — 3 guide
 ├── programmazione/               HUB — 2 guide
+├── programmazione-oggetti/       HUB — 8 pagine
 ├── project-management/
 │   ├── guida-gestione-progetti/
 │   ├── kanban-tool/

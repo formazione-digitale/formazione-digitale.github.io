@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ereditarietà — Formazione Digitale</title>
+  <meta name="description" content="Ereditarietà in C++: classe base e derivata, protected, costruttori, ridefinizione dei metodi, ereditarietà multipla e singola.">
+  <meta name="author" content="Cristiano De Pasquale">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://formazione-digitale.it/programmazione-oggetti/ereditarieta/">
+  <link rel="icon" type="image/png" href="https://formazione-digitale.it/img/favicon.png">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="dns-prefetch" href="//gc.zgo.at">
+  <link rel="dns-prefetch" href="//fonts.googleapis.com">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#7c5cfc">
+  <meta property="og:title" content="Ereditarietà — Formazione Digitale">
+  <meta property="og:description" content="Scrivere una volta ciò che è comune e specializzare il resto.">
+  <meta property="og:url" content="https://formazione-digitale.it/programmazione-oggetti/ereditarieta/">
+  <meta property="og:type" content="article">
+  <meta property="og:image" content="https://formazione-digitale.it/img/formazione-digitale-logo.png">
+  <meta property="og:locale" content="it_IT">
+  <meta property="og:site_name" content="Formazione Digitale">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"LearningResource","name":"Ereditarietà","url":"https://formazione-digitale.it/programmazione-oggetti/ereditarieta/","inLanguage":"it","educationalLevel":"beginner","teaches":["ereditarietà"],"author":{"@type":"Person","name":"Cristiano De Pasquale"}}
+  </script>
+  <script data-goatcounter="https://formazionedigitale.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/shared-extended.css?v=1">
+  <link rel="stylesheet" href="/css/programmazione.css?v=1">
+  <style>
+    /* Stili comuni delle pagine C++: /css/programmazione.css — qui solo le regole di questa pagina */
+
+    /* ── CLASSE E OGGETTI ── */
+    .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0 1.5rem; }
+    .panel { background: var(--prog-surface); border: 1px solid var(--prog-border); border-radius: 12px; padding: 1rem 1.25rem; }
+    .class-model { max-width: 320px; margin: 1.5rem auto 0; border: 2px dashed var(--prog-accent); }
+    .obj { border-color: var(--prog-accent2); }
+    .card-name { font-family: 'Space Mono', monospace; font-weight: 700; color: #fff; text-align: center; font-size: 0.9rem; }
+    .card-kind { text-align: center; font-size: 0.72rem; color: var(--prog-muted); margin-bottom: 0.6rem; }
+    .card-part { border-top: 1px solid var(--prog-border); padding: 0.5rem 0; font-size: 0.84rem; }
+    .card-part b { display: block; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--prog-muted); }
+    .flow-down { text-align: center; color: var(--prog-accent); font-size: 0.82rem; margin-top: 0.75rem; }
+
+    /* ── DIAGRAMMA UML ── */
+    .uml { max-width: 340px; margin: 1.5rem auto; background: var(--prog-card); border: 2px solid var(--prog-accent); border-radius: 8px; font-family: 'Space Mono', monospace; font-size: 0.8rem; }
+    .uml div { padding: 0.6rem 1rem; border-top: 1px solid var(--prog-accent); }
+    .uml div:first-child { border-top: 0; text-align: center; font-weight: 700; color: #fff; }
+
+    /* ── TABELLA ── */
+    .info-table { width: 100%; border-collapse: collapse; margin: 1.25rem 0; font-size: 0.88rem; border: 1px solid var(--prog-border); }
+    .info-table th, .info-table td { padding: 0.6rem 1rem; text-align: left; border-bottom: 1px solid var(--prog-border); vertical-align: top; }
+    .info-table th { background: var(--prog-card); color: var(--prog-accent); font-size: 0.78rem; }
+
+    /* ── ESERCIZIO ── */
+    .q { border-bottom: 1px solid var(--prog-border); padding: 1rem 0; }
+    .q:first-child { padding-top: 0; }
+    .q pre { padding: 0.6rem 0.9rem; background: var(--prog-code-bg); border-radius: 6px; margin-bottom: 0.6rem; }
+    .q-opts { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .q .tool-btn.ok { border-color: var(--prog-accent2); background: rgba(86,207,178,0.18); color: #fff; }
+    .q .tool-btn.no { border-color: var(--prog-red); background: rgba(224,92,92,0.18); color: #fff; }
+    .q .tool-btn:disabled { cursor: default; }
+    .q-why { font-size: 0.85rem; margin: 0.6rem 0 0; }
+    .rel svg { display: block; width: 100%; max-width: 340px; height: auto; margin: 0.5rem auto 1rem; }
+  </style>
+</head>
+<body>
+
+<header>
+  <a href="/programmazione-oggetti/" class="header-back-link">&#x2190; Programmazione a oggetti</a>
+  <div class="header-badge">C++ &middot; OOP</div>
+  <h1><span>Ereditarietà</span></h1>
+  <p>Scrivere una volta ciò che è comune e specializzare il resto.</p>
+  <div class="header-pills">
+    <span class="header-pill">&#128218; Passo 6</span>
+    <span class="header-pill">&#128203; Teoria, codice, esercizio</span>
+    <span class="header-pill">&#9200; ~50 min</span>
+  </div>
+  <div class="page-nav">
+    <a href="/programmazione-oggetti/relazioni-classi/">&#8592; Relazioni tra classi</a>
+    <a href="/programmazione-oggetti/polimorfismo/">Polimorfismo &#8594;</a>
+  </div>
+  <svg class="header-deco-svg" viewBox="0 0 200 130" width="260" height="169" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <rect x="66" y="8" width="68" height="40" rx="8" fill="#21253a" stroke="#7c5cfc" stroke-width="1.5"/>
+    <path d="M100 48 L108 60 L92 60 Z" fill="none" stroke="#d4d8f0" stroke-width="1.5"/>
+    <path d="M100 60 V72 M50 88 V72 H150 V88" fill="none" stroke="#d4d8f0" stroke-width="1.5"/>
+    <g fill="#21253a" stroke="#56cfb2" stroke-width="1.5"><rect x="16" y="88" width="68" height="36" rx="8"/><rect x="116" y="88" width="68" height="36" rx="8"/></g>
+    <path d="M80 28 H120 M32 106 H68 M132 106 H168" stroke="#d4d8f0" stroke-width="2"/>
+  </svg>
+</header>
+
+<div class="toc-wrap">
+  <nav class="toc" id="toc">
+    <a href="#problema" class="active">Il problema</a>
+    <a href="#derivata">Base e derivata</a>
+    <a href="#aggiunge">Cosa si aggiunge</a>
+    <a href="#protected">protected</a>
+    <a href="#costruttori">Costruttori</a>
+    <a href="#ridefinire">Ridefinire</a>
+    <a href="#relazioni">È un o ha un</a>
+    <a href="#programma">Programma</a>
+    <a href="#prova">Esercizio</a>
+    <a href="#approfondimento">Approfondimento</a>
+  </nav>
+</div>
+
+<main>
+
+<section id="problema">
+  <div class="section-label">01 &mdash; Il punto di partenza</div>
+  <h2>Codice ripetuto</h2>
+  <p>Un autonoleggio gestisce automobili e moto. Con quello che sai, scriveresti due classi: ma guarda quante righe sono uguali.</p>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">C++ &middot; ripetuto.cpp</span>
+    </div>
+<pre><span class="kw">class</span> <span class="tp">Automobile</span> {
+<span class="kw">private</span>:
+    <span class="tp">string</span> targa;
+    <span class="tp">int</span>    velocita = <span class="nm">0</span>;
+<span class="kw">public</span>:
+    <span class="tp">void</span> <span class="fn">accelera</span>(<span class="tp">int</span> kmh) { velocita = velocita + kmh; }
+    <span class="cm">// ... più quello che ha solo l'automobile</span>
+};
+
+<span class="kw">class</span> <span class="tp">Moto</span> {
+<span class="kw">private</span>:
+    <span class="tp">string</span> targa;                  <span class="cm">// di nuovo</span>
+    <span class="tp">int</span>    velocita = <span class="nm">0</span>;           <span class="cm">// di nuovo</span>
+<span class="kw">public</span>:
+    <span class="tp">void</span> <span class="fn">accelera</span>(<span class="tp">int</span> kmh) { velocita = velocita + kmh; }   <span class="cm">// di nuovo</span>
+    <span class="cm">// ... più quello che ha solo la moto</span>
+};
+</pre>
+  </div>
+  <p>Se cambia la regola di <code>accelera()</code>, va corretta in due posti. Con dieci tipi di veicolo, in dieci.</p>
+</section>
+
+<section id="derivata">
+  <div class="section-label">02 &mdash; La soluzione</div>
+  <h2>Classe base e classe derivata</h2>
+  <p>Si scrive <strong>una volta sola</strong> ciò che è comune, in una classe detta <strong>base</strong>.</p>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">C++ &middot; veicolo.cpp</span>
+    </div>
+<pre><span class="kw">class</span> <span class="tp">Veicolo</span> {
+<span class="kw">private</span>:
+    <span class="tp">string</span> targa = <span class="st">"da immatricolare"</span>;
+    <span class="tp">int</span>    velocita = <span class="nm">0</span>;
+
+<span class="kw">public</span>:
+    <span class="tp">void</span> <span class="fn">accelera</span>(<span class="tp">int</span> kmh) { velocita = velocita + kmh; }
+    <span class="tp">void</span> <span class="fn">stampa</span>() <span class="kw">const</span> {
+        cout &lt;&lt; targa &lt;&lt; <span class="st">" a "</span> &lt;&lt; velocita &lt;&lt; <span class="st">" km/h"</span> &lt;&lt; endl;
+    }
+};
+</pre>
+  </div>
+  <p>I valori scritti accanto agli attributi sono quelli di partenza di ogni nuovo oggetto. Il costruttore arriva nella sezione 05.</p>
+  <p>Poi si crea una classe <strong>derivata</strong>, che parte da tutto quello che ha la base. Si scrive con i due punti: <code>: public Veicolo</code>.</p>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">C++ &middot; automobile.cpp</span>
+    </div>
+<pre><span class="kw">class</span> <span class="tp">Automobile</span> : <span class="kw">public</span> <span class="tp">Veicolo</span> {
+};                       <span class="cm">// vuota, eppure sa già fare tutto</span>
+</pre>
+  </div>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">C++ &middot; main.cpp</span>
+    </div>
+<pre><span class="tp">int</span> <span class="fn">main</span>() {
+    <span class="tp">Automobile</span> a;
+    a.<span class="fn">accelera</span>(<span class="nm">50</span>);      <span class="cm">// metodo ereditato</span>
+    a.<span class="fn">stampa</span>();          <span class="cm">// da immatricolare a 50 km/h</span>
+    <span class="kw">return</span> <span class="nm">0</span>;
+}
+</pre>
+  </div>
+  <div class="box box-tip">
+    <strong>&#127919; La frase di controllo</strong>
+    Si eredita quando si può dire <b>"è un"</b>: un'automobile è un veicolo. La parola <code>public</code> mantiene pubblico quello che era pubblico nella base.
+  </div>
+</section>
+
+<section id="aggiunge">
+  <div class="section-label">03 &mdash; Ereditare e aggiungere</div>
+  <h2>Che cosa si eredita, che cosa si aggiunge</h2>
+  <p>Ogni derivata aggiunge solo ciò che è suo.</p>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">C++ &middot; derivate.cpp</span>
+    </div>
+<pre><span class="kw">class</span> <span class="tp">Automobile</span> : <span class="kw">public</span> <span class="tp">Veicolo</span> {
+<span class="kw">private</span>:
+    <span class="tp">int</span> porte = <span class="nm">5</span>;                       <span class="cm">// solo delle automobili</span>
+<span class="kw">public</span>:
+    <span class="tp">int</span> <span class="fn">getPorte</span>() <span class="kw">const</span> { <span class="kw">return</span> porte; }
+};
+
+<span class="kw">class</span> <span class="tp">Moto</span> : <span class="kw">public</span> <span class="tp">Veicolo</span> {
+<span class="kw">private</span>:
+    <span class="tp">bool</span> cavallettoGiu = true;           <span class="cm">// solo delle moto</span>
+<span class="kw">public</span>:
+    <span class="tp">void</span> <span class="fn">alzaCavalletto</span>() { cavallettoGiu = false; }
+    <span class="tp">bool</span> <span class="fn">pronta</span>() <span class="kw">const</span>   { <span class="kw">return</span> !cavallettoGiu; }
+};
+</pre>
+  </div>
+  <table class="info-table">
+    <thead><tr><th>Nella classe base</th><th>Nella derivata</th></tr></thead>
+    <tbody>
+      <tr><td>Attributi (anche private)</td><td>Ci sono, ma i private non si toccano direttamente</td></tr>
+      <tr><td>Metodi public</td><td>Si usano come se fossero propri</td></tr>
+      <tr><td>Costruttori</td><td>Non diventano costruttori della derivata: vedi la sezione 05</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="protected">
+  <div class="section-label">04 &mdash; Chi vede che cosa</div>
+  <h2>La parola protected</h2>
+  <p>La moto deve abbassare il cavalletto solo da ferma, quindi le serve leggere la velocità. Ma <code>velocita</code> è <code>private</code>:</p>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">C++ &middot; sbagliato.cpp</span>
+    </div>
+<pre><span class="cm">// dentro Moto</span>
+<span class="tp">void</span> <span class="fn">abbassaCavalletto</span>() {
+    <span class="kw">if</span> (velocita == <span class="nm">0</span>)          <span class="cm">// ERRORE: velocita è private in Veicolo</span>
+        cavallettoGiu = true;
+}
+</pre>
+  </div>
+  <p>Il terzo livello di accesso, <code>protected</code>, apre l'attributo alle classi derivate e lo tiene chiuso a tutti gli altri.</p>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">C++ &middot; veicolo.cpp</span>
+    </div>
+<pre><span class="kw">class</span> <span class="tp">Veicolo</span> {
+<span class="kw">private</span>:
+    <span class="tp">string</span> targa = <span class="st">"da immatricolare"</span>;
+
+<span class="kw">protected</span>:
+    <span class="tp">int</span> velocita = <span class="nm">0</span>;    <span class="cm">// visibile anche alle classi derivate</span>
+
+<span class="kw">public</span>:
+    <span class="tp">void</span> <span class="fn">accelera</span>(<span class="tp">int</span> kmh) { velocita = velocita + kmh; }
+};
+</pre>
+  </div>
+  <table class="info-table">
+    <thead><tr><th>Livello</th><th>Nella classe</th><th>Nelle derivate</th><th>Da fuori (main)</th></tr></thead>
+    <tbody>
+      <tr><td><code>public</code></td><td>Sì</td><td>Sì</td><td>Sì</td></tr>
+      <tr><td><code>protected</code></td><td>Sì</td><td>Sì</td><td>No</td></tr>
+      <tr><td><code>private</code></td><td>Sì</td><td>No</td><td>No</td></tr>
+    </tbody>
+  </table>
+  <p>Usa <code>protected</code> con misura: resta valida la regola di partenza, cioè attributi <code>private</code> quando un getter basta.</p>
+  <h3>E in Java?</h3>
+  <table class="info-table">
+    <thead><tr><th>Aspetto</th><th>C++</th><th>Java</th></tr></thead>
+    <tbody>
+      <tr><td><code>protected</code></td><td>Classe e derivate</td><td>Classe, derivate <b>e tutte le classi dello stesso package</b></td></tr>
+      <tr><td>Se non scrivi niente</td><td><code>private</code> in una class</td><td>Visibile nel package</td></tr>
+      <tr><td>Eccezioni mirate</td><td><code>friend</code>: una classe apre a una funzione o classe precisa</td><td>Non esiste</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="costruttori">
+  <div class="section-label">05 &mdash; La nascita</div>
+  <h2>Il costruttore della derivata</h2>
+  <p>Un'automobile è anche un veicolo: quando nasce, bisogna costruire prima la parte <code>Veicolo</code>. La derivata chiama il costruttore della base nella lista di inizializzazione.</p>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">C++ &middot; costruttori.cpp</span>
+    </div>
+<pre><span class="kw">class</span> <span class="tp">Veicolo</span> {
+<span class="kw">private</span>:
+    <span class="tp">string</span> targa;
+<span class="kw">public</span>:
+    <span class="tp">Veicolo</span>(<span class="tp">string</span> t) {
+        targa = t;
+        cout &lt;&lt; <span class="st">"Costruttore di Veicolo"</span> &lt;&lt; endl;
+    }
+};
+
+<span class="kw">class</span> <span class="tp">Automobile</span> : <span class="kw">public</span> <span class="tp">Veicolo</span> {
+<span class="kw">private</span>:
+    <span class="tp">int</span> porte;
+<span class="kw">public</span>:
+    <span class="tp">Automobile</span>(<span class="tp">string</span> t, <span class="tp">int</span> p) : <span class="tp">Veicolo</span>(t) {   <span class="cm">// prima la base</span>
+        porte = p;
+        cout &lt;&lt; <span class="st">"Costruttore di Automobile"</span> &lt;&lt; endl;
+    }
+};
+</pre>
+  </div>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">C++ &middot; in main</span>
+    </div>
+<pre><span class="tp">Automobile</span> <span class="fn">a</span>(<span class="st">"AB123CD"</span>, <span class="nm">5</span>);
+</pre>
+  </div>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">Terminale &middot; esecuzione</span>
+    </div>
+<pre>Costruttore di Veicolo
+Costruttore di Automobile</pre>
+  </div>
+  <p>Se togli <code>: Veicolo(t)</code> il programma non compila: <code>Veicolo</code> non ha un costruttore senza parametri.</p>
+</section>
+
+<section id="ridefinire">
+  <div class="section-label">06 &mdash; Fare a modo proprio</div>
+  <h2>Ridefinire un metodo</h2>
+  <p>La derivata può riscrivere un metodo della base, con lo stesso nome e gli stessi parametri. Per i suoi oggetti vale la nuova versione. Si chiama <strong>ridefinizione</strong>.</p>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">C++ &middot; ridefinire.cpp</span>
+    </div>
+<pre><span class="kw">class</span> <span class="tp">Veicolo</span> {
+<span class="kw">private</span>:
+    <span class="tp">string</span> targa;
+<span class="kw">public</span>:
+    <span class="tp">Veicolo</span>(<span class="tp">string</span> t) : <span class="fn">targa</span>(t) {
+    }
+    <span class="tp">void</span> <span class="fn">stampa</span>() <span class="kw">const</span> {
+        cout &lt;&lt; <span class="st">"Targa: "</span> &lt;&lt; targa &lt;&lt; endl;
+    }
+};
+
+<span class="kw">class</span> <span class="tp">Automobile</span> : <span class="kw">public</span> <span class="tp">Veicolo</span> {
+<span class="kw">private</span>:
+    <span class="tp">int</span> porte;
+<span class="kw">public</span>:
+    <span class="tp">Automobile</span>(<span class="tp">string</span> t, <span class="tp">int</span> p) : <span class="tp">Veicolo</span>(t), <span class="fn">porte</span>(p) {
+    }
+    <span class="tp">void</span> <span class="fn">stampa</span>() <span class="kw">const</span> {            <span class="cm">// stesso nome, stessi parametri</span>
+        <span class="tp">Veicolo</span>::<span class="fn">stampa</span>();           <span class="cm">// prima fa quello che fa la base</span>
+        cout &lt;&lt; <span class="st">"Porte: "</span> &lt;&lt; porte &lt;&lt; endl;
+    }
+};
+</pre>
+  </div>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">C++ &middot; in main</span>
+    </div>
+<pre><span class="tp">Automobile</span> <span class="fn">a</span>(<span class="st">"AB123CD"</span>, <span class="nm">5</span>);
+a.<span class="fn">stampa</span>();          <span class="cm">// Targa: AB123CD  e poi  Porte: 5</span>
+</pre>
+  </div>
+  <p><code>Veicolo::stampa()</code> significa "la <code>stampa</code> di <code>Veicolo</code>". Senza <code>Veicolo::</code> il metodo chiamerebbe sé stesso, senza fermarsi mai.</p>
+</section>
+
+<section id="relazioni">
+  <div class="section-label">07 &mdash; Scegliere</div>
+  <h2>"È un" oppure "ha un"?</h2>
+  <p>Nella pagina sulle <a href="/programmazione-oggetti/relazioni-classi/" style="color:var(--prog-accent2)">relazioni tra classi</a> hai visto "ha un". Le due relazioni possono convivere:</p>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">C++ &middot; relazioni.cpp</span>
+    </div>
+<pre><span class="kw">class</span> <span class="tp">Automobile</span> : <span class="kw">public</span> <span class="tp">Veicolo</span> {   <span class="cm">// un'automobile È UN veicolo</span>
+<span class="kw">private</span>:
+    <span class="tp">Motore</span> motore;                    <span class="cm">// un'automobile HA UN motore</span>
+};
+</pre>
+  </div>
+  <table class="info-table">
+    <thead><tr><th>Coppia</th><th>Relazione</th><th>Come si scrive</th></tr></thead>
+    <tbody>
+      <tr><td>Moto e Veicolo</td><td>È un</td><td>Ereditarietà</td></tr>
+      <tr><td>Automobile e Motore</td><td>Ha un</td><td>Attributo</td></tr>
+      <tr><td>Automobile e Ruota</td><td>Ha un</td><td>Attributo</td></tr>
+    </tbody>
+  </table>
+  <div class="box box-warn">
+    <strong>&#9888; L'errore tipico</strong>
+    Ereditare solo per riusare il codice. Se "un'automobile è un motore" suona sbagliato, serve un attributo.
+  </div>
+</section>
+
+<section id="programma">
+  <div class="section-label">08 &mdash; Tutto insieme</div>
+  <h2>Programma completo: l'autonoleggio</h2>
+  <p>Il noleggio è uguale per tutti, quindi sta nella base. La stampa aggiunge un dato diverso per ogni tipo.</p>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">C++ &middot; noleggio.cpp</span>
+    </div>
+<pre><span class="pp">#include &lt;iostream&gt;</span>
+<span class="pp">#include &lt;string&gt;</span>
+<span class="kw">using</span> <span class="kw">namespace</span> std;
+
+<span class="kw">class</span> <span class="tp">Veicolo</span> {
+<span class="kw">private</span>:
+    <span class="tp">string</span> targa;
+<span class="kw">protected</span>:
+    <span class="tp">bool</span> noleggiato = false;
+<span class="kw">public</span>:
+    <span class="tp">Veicolo</span>(<span class="tp">string</span> t) : <span class="fn">targa</span>(t) {
+    }
+    <span class="tp">bool</span> <span class="fn">noleggia</span>() {
+        <span class="kw">if</span> (noleggiato) <span class="kw">return</span> false;    <span class="cm">// è già fuori</span>
+        noleggiato = true;
+        <span class="kw">return</span> true;
+    }
+    <span class="tp">void</span> <span class="fn">stampa</span>() <span class="kw">const</span> {
+        cout &lt;&lt; targa;
+        <span class="kw">if</span> (noleggiato) {
+            cout &lt;&lt; <span class="st">" (noleggiato)"</span>;
+        } <span class="kw">else</span> {
+            cout &lt;&lt; <span class="st">" (libero)"</span>;
+        }
+    }
+};
+
+<span class="kw">class</span> <span class="tp">Automobile</span> : <span class="kw">public</span> <span class="tp">Veicolo</span> {
+<span class="kw">private</span>:
+    <span class="tp">int</span> posti;
+<span class="kw">public</span>:
+    <span class="tp">Automobile</span>(<span class="tp">string</span> t, <span class="tp">int</span> p) : <span class="tp">Veicolo</span>(t), <span class="fn">posti</span>(p) {
+    }
+    <span class="tp">void</span> <span class="fn">stampa</span>() <span class="kw">const</span> {
+        <span class="tp">Veicolo</span>::<span class="fn">stampa</span>();
+        cout &lt;&lt; <span class="st">" - posti: "</span> &lt;&lt; posti &lt;&lt; endl;
+    }
+};
+
+<span class="kw">class</span> <span class="tp">Moto</span> : <span class="kw">public</span> <span class="tp">Veicolo</span> {
+<span class="kw">private</span>:
+    <span class="tp">int</span> cilindrata;
+<span class="kw">public</span>:
+    <span class="tp">Moto</span>(<span class="tp">string</span> t, <span class="tp">int</span> c) : <span class="tp">Veicolo</span>(t), <span class="fn">cilindrata</span>(c) {
+    }
+    <span class="tp">void</span> <span class="fn">stampa</span>() <span class="kw">const</span> {
+        <span class="tp">Veicolo</span>::<span class="fn">stampa</span>();
+        cout &lt;&lt; <span class="st">" - cilindrata: "</span> &lt;&lt; cilindrata &lt;&lt; endl;
+    }
+};
+
+<span class="tp">int</span> <span class="fn">main</span>() {
+    <span class="tp">Automobile</span> <span class="fn">a</span>(<span class="st">"AB123CD"</span>, <span class="nm">5</span>);
+    <span class="tp">Moto</span> <span class="fn">m</span>(<span class="st">"XY987ZW"</span>, <span class="nm">650</span>);
+
+    a.<span class="fn">noleggia</span>();
+    <span class="tp">bool</span> esito = a.<span class="fn">noleggia</span>();       <span class="cm">// la stessa auto, una seconda volta</span>
+    <span class="kw">if</span> (!esito) {
+        cout &lt;&lt; <span class="st">"Automobile non disponibile"</span> &lt;&lt; endl;
+    }
+
+    a.<span class="fn">stampa</span>();
+    m.<span class="fn">stampa</span>();
+    <span class="kw">return</span> <span class="nm">0</span>;
+}
+</pre>
+  </div>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">Terminale &middot; esecuzione</span>
+    </div>
+<pre>Automobile non disponibile
+AB123CD (noleggiato) - posti: 5
+XY987ZW (libero) - cilindrata: 650</pre>
+  </div>
+</section>
+
+<section id="prova">
+  <div class="section-label">09 &mdash; Esercizio</div>
+  <h2>Compila o no?</h2>
+  <p>Parti da queste classi:</p>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">C++ &middot; classi.cpp</span>
+    </div>
+<pre><span class="kw">class</span> <span class="tp">Veicolo</span> {
+<span class="kw">private</span>:
+    <span class="tp">string</span> targa;
+<span class="kw">protected</span>:
+    <span class="tp">int</span> velocita = <span class="nm">0</span>;
+<span class="kw">public</span>:
+    <span class="tp">Veicolo</span>(<span class="tp">string</span> t) : <span class="fn">targa</span>(t) { }
+    <span class="tp">void</span> <span class="fn">accelera</span>(<span class="tp">int</span> kmh) { velocita = velocita + kmh; }
+    <span class="tp">string</span> <span class="fn">getTarga</span>() <span class="kw">const</span> { <span class="kw">return</span> targa; }
+};
+
+<span class="kw">class</span> <span class="tp">Automobile</span> : <span class="kw">public</span> <span class="tp">Veicolo</span> {
+<span class="kw">public</span>:
+    <span class="tp">Automobile</span>(<span class="tp">string</span> t) : <span class="tp">Veicolo</span>(t) { }
+    <span class="tp">void</span> <span class="fn">apriBagagliaio</span>() { }
+    <span class="tp">void</span> <span class="fn">prova</span>() {
+        <span class="cm">// i frammenti "dentro prova()" vanno qui</span>
+    }
+};
+</pre>
+  </div>
+  <p>Ogni frammento va valutato da solo.</p>
+  <div class="tool-box">
+    <div class="tool-header"><span class="tool-title">&#128295; Accesso consentito?</span><span class="tool-subtitle">ordine casuale a ogni tentativo</span></div>
+    <div class="tool-body" id="quiz"></div>
+    <div class="tool-msg" id="quiz-score" role="status"></div>
+  </div>
+  <button type="button" class="tool-btn" id="quiz-reset">&#8635; Ricomincia</button>
+</section>
+
+<section id="approfondimento">
+  <div class="section-label">10 &mdash; Approfondimento</div>
+  <h2>Ereditarietà multipla e singola</h2>
+  <p>In <strong>C++</strong> una classe può avere più classi base: è l'<strong>ereditarietà multipla</strong>. Un veicolo anfibio è sia un'automobile sia una barca.</p>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">C++ &middot; multipla.cpp</span>
+    </div>
+<pre><span class="cm">// C++: due classi base</span>
+<span class="kw">class</span> <span class="tp">Anfibio</span> : <span class="kw">public</span> <span class="tp">Automobile</span>, <span class="kw">public</span> <span class="tp">Barca</span> {
+};
+</pre>
+  </div>
+  <p>È comoda ma delicata: se le due basi hanno un metodo con lo stesso nome, bisogna dire quale si intende.</p>
+  <p><strong>Java</strong> ha scelto l'<strong>ereditarietà singola</strong>: una sola classe base. Per il resto usa le <strong>interfacce</strong>, elenchi di metodi che la classe si impegna a scrivere.</p>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">Java &middot; Anfibio.java</span>
+    </div>
+<pre>// Java: una sola classe base, più interfacce
+class Anfibio extends Veicolo implements Guidabile, Navigabile {
+}
+</pre>
+  </div>
+  <p>In C il problema non si pone: non ha le classi.</p>
+</section>
+
+</main>
+
+<footer>
+  <div class="footer-nav">
+    <a href="/programmazione-oggetti/relazioni-classi/">&#8592; Relazioni tra classi</a>
+    &nbsp;&middot;&nbsp;
+    <a href="/programmazione-oggetti/polimorfismo/">Polimorfismo &#8594;</a>
+    &nbsp;&middot;&nbsp;
+    <a href="/programmazione-oggetti/">Hub Programmazione a oggetti</a>
+    &nbsp;&middot;&nbsp;
+    <a href="/">Home</a>
+  </div>
+  <strong>Formazione Digitale</strong> &mdash; Guida digitale libera e gratuita. Contenuti aggiornati al 2026.
+  <p style="margin-top:.5rem;font-size:.78rem">
+    <a href="/privacy-policy.html">Privacy Policy</a> &nbsp;&middot;&nbsp;
+    <a href="/cookie-policy.html">Cookie Policy</a>
+  </p>
+</footer>
+
+<button class="back-to-top" id="back-to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">&#8593;</button>
+
+<script>
+(function(){
+  'use strict';
+
+  /* Indice attivo allo scroll */
+  var tocLinks = document.querySelectorAll('#toc a');
+  var sections = document.querySelectorAll('section[id]');
+  var obs = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(!e.isIntersecting) return;
+      tocLinks.forEach(function(a){ a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id); });
+    });
+  }, { rootMargin: '-10% 0px -80% 0px', threshold: 0 });
+  sections.forEach(function(s){ obs.observe(s); });
+  tocLinks.forEach(function(a){
+    a.addEventListener('click', function(e){
+      e.preventDefault();
+      document.querySelector(a.getAttribute('href')).scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+
+  /* Pulsante Copia */
+  document.querySelectorAll('.code-block').forEach(function(block){
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'copy-btn'; btn.textContent = 'Copia';
+    btn.addEventListener('click', function(){
+      navigator.clipboard.writeText(block.querySelector('pre').innerText).then(function(){
+        btn.textContent = '\u2713 Copiato'; btn.classList.add('copied');
+        setTimeout(function(){ btn.textContent = 'Copia'; btn.classList.remove('copied'); }, 2000);
+      });
+    });
+    block.querySelector('.code-header').appendChild(btn);
+  });
+
+  /* Esercizio: [frammento, risposta, spiegazione] */
+  var QUIZ = [
+    ['// in main\nAutomobile a("AB");\na.accelera(10);','C','accelera() è public in Veicolo e Automobile la eredita: si chiama anche da fuori.'],
+    ['// in main\nAutomobile a("AB");\na.velocita = 50;','P','protected apre l\'accesso alle classi derivate, non al main.'],
+    ['// in main\nAutomobile a("AB");\ncout << a.getTarga();','C','La targa è private, ma il getter è public ed è ereditato.'],
+    ['// dentro prova()\nvelocita = 0;','C','velocita è protected: dentro la classe derivata si può usare.'],
+    ['// dentro prova()\ncout << targa;','P','targa è private in Veicolo: l\'oggetto la possiede, ma Automobile non può toccarla direttamente.'],
+    ['// dentro prova()\ncout << getTarga();','C','Dalla derivata si arriva alla targa con il getter pubblico della base.'],
+    ['// in main\nVeicolo v("CD");\nv.apriBagagliaio();','M','L\'ereditarietà va in una sola direzione: un Veicolo non ha i metodi di Automobile.'],
+    ['// in main\nAutomobile b;','M','Il costruttore di Automobile vuole la targa, e non esiste un costruttore senza parametri.'],
+    ['// in main\nVeicolo v("CD");\nv.accelera(20);','C','La classe base si può usare anche da sola.']
+  ];
+  var OPZIONI = [['C','Compila'], ['P','Non compila: accesso vietato'], ['M','Non compila: non esiste']];
+  var quiz = document.getElementById('quiz'), score = document.getElementById('quiz-score');
+  var date = 0, giuste = 0;
+
+  function mescola(lista){
+    var a = lista.slice();
+    for(var i = a.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function aggiorna(){
+    score.textContent = 'Risposte: ' + date + ' su ' + QUIZ.length + ' \u00b7 corrette: ' + giuste;
+  }
+  function crea(tag, classe, testo){
+    var el = document.createElement(tag);
+    if(classe) el.className = classe;
+    if(testo) el.textContent = testo;
+    return el;
+  }
+  function rispondi(box, voce, scelta){
+    var bottoni = box.querySelectorAll('button');
+    bottoni.forEach(function(b){
+      b.disabled = true;
+      if(b.dataset.v === voce[1]) b.classList.add('ok');
+    });
+    var esatta = scelta.dataset.v === voce[1];
+    if(!esatta) scelta.classList.add('no');
+    date++; if(esatta) giuste++;
+    box.appendChild(crea('p', 'q-why', (esatta ? '\u2713 Giusto. ' : '\u2717 Non proprio. ') + voce[2]));
+    aggiorna();
+  }
+  function disegna(){
+    date = 0; giuste = 0; quiz.textContent = '';
+    mescola(QUIZ).forEach(function(voce){
+      var box = crea('div', 'q'), opts = crea('div', 'q-opts');
+      box.appendChild(crea('pre', '', voce[0]));
+      OPZIONI.forEach(function(o){
+        var b = crea('button', 'tool-btn', o[1]);
+        b.type = 'button'; b.dataset.v = o[0];
+        b.addEventListener('click', function(){ rispondi(box, voce, b); });
+        opts.appendChild(b);
+      });
+      box.appendChild(opts); quiz.appendChild(box);
+    });
+    aggiorna();
+  }
+  document.getElementById('quiz-reset').addEventListener('click', function(){
+    disegna(); quiz.scrollIntoView({ behavior: 'smooth' });
+  });
+  disegna();
+
+  /* Torna su */
+  var btt = document.getElementById('back-to-top');
+  window.addEventListener('scroll', function(){ btt.classList.toggle('visible', window.scrollY > 300); });
+})();
+</script>
+
+<script src="/scripts/ui.js" defer></script>
+</body>
+</html>

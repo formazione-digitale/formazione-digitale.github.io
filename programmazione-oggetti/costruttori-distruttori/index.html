@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Costruttori — Formazione Digitale</title>
+  <meta name="description" content="Costruttori in C++: di default e con parametri, controllo dei valori, this, lista di inizializzazione, esercizio interattivo e approfondimento sul distruttore.">
+  <meta name="author" content="Cristiano De Pasquale">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://formazione-digitale.it/programmazione-oggetti/costruttori-distruttori/">
+  <link rel="icon" type="image/png" href="https://formazione-digitale.it/img/favicon.png">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="dns-prefetch" href="//gc.zgo.at">
+  <link rel="dns-prefetch" href="//fonts.googleapis.com">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#7c5cfc">
+  <meta property="og:title" content="Costruttori — Formazione Digitale">
+  <meta property="og:description" content="Come nasce e come finisce un oggetto in C++.">
+  <meta property="og:url" content="https://formazione-digitale.it/programmazione-oggetti/costruttori-distruttori/">
+  <meta property="og:type" content="article">
+  <meta property="og:image" content="https://formazione-digitale.it/img/formazione-digitale-logo.png">
+  <meta property="og:locale" content="it_IT">
+  <meta property="og:site_name" content="Formazione Digitale">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"LearningResource","name":"Costruttori","url":"https://formazione-digitale.it/programmazione-oggetti/costruttori-distruttori/","inLanguage":"it","educationalLevel":"beginner","teaches":["costruttore","distruttore","this","ciclo di vita"],"author":{"@type":"Person","name":"Cristiano De Pasquale"}}
+  </script>
+  <script data-goatcounter="https://formazionedigitale.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/shared-extended.css?v=1">
+  <link rel="stylesheet" href="/css/programmazione.css?v=1">
+  <style>
+    /* Stili comuni delle pagine C++: /css/programmazione.css — qui solo le regole di questa pagina */
+
+    /* ── CLASSE E OGGETTI ── */
+    .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0 1.5rem; }
+    .panel { background: var(--prog-surface); border: 1px solid var(--prog-border); border-radius: 12px; padding: 1rem 1.25rem; }
+    .class-model { max-width: 320px; margin: 1.5rem auto 0; border: 2px dashed var(--prog-accent); }
+    .obj { border-color: var(--prog-accent2); }
+    .card-name { font-family: 'Space Mono', monospace; font-weight: 700; color: #fff; text-align: center; font-size: 0.9rem; }
+    .card-kind { text-align: center; font-size: 0.72rem; color: var(--prog-muted); margin-bottom: 0.6rem; }
+    .card-part { border-top: 1px solid var(--prog-border); padding: 0.5rem 0; font-size: 0.84rem; }
+    .card-part b { display: block; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--prog-muted); }
+    .flow-down { text-align: center; color: var(--prog-accent); font-size: 0.82rem; margin-top: 0.75rem; }
+
+    /* ── DIAGRAMMA UML ── */
+    .uml { max-width: 340px; margin: 1.5rem auto; background: var(--prog-card); border: 2px solid var(--prog-accent); border-radius: 8px; font-family: 'Space Mono', monospace; font-size: 0.8rem; }
+    .uml div { padding: 0.6rem 1rem; border-top: 1px solid var(--prog-accent); }
+    .uml div:first-child { border-top: 0; text-align: center; font-weight: 700; color: #fff; }
+
+    /* ── TABELLA ── */
+    .info-table { width: 100%; border-collapse: collapse; margin: 1.25rem 0; font-size: 0.88rem; border: 1px solid var(--prog-border); }
+    .info-table th, .info-table td { padding: 0.6rem 1rem; text-align: left; border-bottom: 1px solid var(--prog-border); vertical-align: top; }
+    .info-table th { background: var(--prog-card); color: var(--prog-accent); font-size: 0.78rem; }
+
+    /* ── ESERCIZIO ── */
+    .q { border-bottom: 1px solid var(--prog-border); padding: 1rem 0; }
+    .q:first-child { padding-top: 0; }
+    .q pre { padding: 0.6rem 0.9rem; background: var(--prog-code-bg); border-radius: 6px; margin-bottom: 0.6rem; }
+    .q-opts { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .q .tool-btn.ok { border-color: var(--prog-accent2); background: rgba(86,207,178,0.18); color: #fff; }
+    .q .tool-btn.no { border-color: var(--prog-red); background: rgba(224,92,92,0.18); color: #fff; }
+    .q .tool-btn:disabled { cursor: default; }
+    .q-why { font-size: 0.85rem; margin: 0.6rem 0 0; }
+  </style>
+</head>
+<body>
+
+<header>
+  <a href="/programmazione-oggetti/" class="header-back-link">&#x2190; Programmazione a oggetti</a>
+  <div class="header-badge">C++ &middot; OOP</div>
+  <h1><span>Costruttori</span></h1>
+  <p>Come nasce un oggetto e con quali valori. In fondo, un approfondimento sul distruttore.</p>
+  <div class="header-pills">
+    <span class="header-pill">&#128218; Passo 3</span>
+    <span class="header-pill">&#128203; Teoria, codice, esercizio</span>
+    <span class="header-pill">&#9200; ~45 min</span>
+  </div>
+  <div class="page-nav">
+    <a href="/programmazione-oggetti/classi-oggetti/">&#8592; Classi, oggetti e incapsulamento</a>
+    <a href="/programmazione-oggetti/overload/">Overload &#8594;</a>
+  </div>
+  <!-- SVG decorativo: il costruttore riempie il nuovo oggetto -->
+  <svg class="header-deco-svg" viewBox="0 0 200 130" width="260" height="169" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <rect x="6" y="46" width="68" height="38" rx="19" fill="#7c5cfc"/>
+    <text x="40" y="70" text-anchor="middle" fill="#fff" font-family="Space Mono,monospace" font-size="13">( )</text>
+    <path d="M78 65 H104 M96 58 L105 65 L96 72" stroke="#f9a03f" stroke-width="2" fill="none"/>
+    <rect x="110" y="18" width="84" height="94" rx="10" fill="#21253a" stroke="#56cfb2" stroke-width="1.5"/>
+    <path d="M110 40 H194" stroke="#56cfb2" stroke-width="1.5"/>
+    <g fill="#131620" stroke="#2e3350"><rect x="120" y="48" width="64" height="17" rx="4"/><rect x="120" y="69" width="64" height="17" rx="4"/><rect x="120" y="90" width="64" height="17" rx="4"/></g>
+    <g fill="#d4d8f0" font-family="Space Mono,monospace" font-size="10"><text x="126" y="60">101</text><text x="126" y="81">Anna</text><text x="126" y="102">8.5</text></g>
+  </svg>
+</header>
+
+<div class="toc-wrap">
+  <nav class="toc" id="toc">
+    <a href="#problema" class="active">Il problema</a>
+    <a href="#costruttore">Il costruttore</a>
+    <a href="#piu">Con e senza parametri</a>
+    <a href="#controlli">Controlli</a>
+    <a href="#this">this</a>
+    <a href="#lista">Lista</a>
+    <a href="#programma">Programma</a>
+    <a href="#prova">Esercizio</a>
+    <a href="#distruttore">Distruttore</a>
+  </nav>
+</div>
+
+<main>
+
+<section id="problema">
+  <div class="section-label">01 &mdash; Il punto di partenza</div>
+  <h2>Il problema: oggetti a metà</h2>
+  <p>Nella pagina precedente i dati iniziali si assegnavano con un metodo, <code>inizializza()</code>. Funziona, ma bisogna ricordarsi di chiamarlo.</p>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">C++ &middot; problema.cpp</span>
+    </div>
+<pre><span class="tp">Studente</span> a;               <span class="cm">// l'oggetto esiste già...</span>
+a.<span class="fn">stampa</span>();               <span class="cm">// ...ma non ha ancora un nome</span>
+a.<span class="fn">inizializza</span>(<span class="nm">101</span>, <span class="st">"Anna"</span>);   <span class="cm">// facile da dimenticare</span>
+</pre>
+  </div>
+  <p>Fra la creazione e la chiamata di <code>inizializza()</code> l'oggetto esiste, ma è incompleto. Serve un modo per dargli i valori <strong>nel momento in cui nasce</strong>.</p>
+</section>
+
+<section id="costruttore">
+  <div class="section-label">02 &mdash; La soluzione</div>
+  <h2>Il costruttore</h2>
+  <p>Il <strong>costruttore</strong> è un metodo speciale che viene eseguito automaticamente quando si crea l'oggetto. Si riconosce da due cose:</p>
+  <p>&#9656; ha lo <strong>stesso nome della classe</strong>;<br>
+     &#9656; non ha un tipo di ritorno, nemmeno <code>void</code>.</p>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">C++ &middot; studente.cpp</span>
+    </div>
+<pre><span class="kw">class</span> <span class="tp">Studente</span> {
+<span class="kw">private</span>:
+    <span class="tp">int</span>    matricola;
+    <span class="tp">string</span> nome;
+
+<span class="kw">public</span>:
+    <span class="cm">// il costruttore: stesso nome della classe, nessun tipo di ritorno</span>
+    <span class="tp">Studente</span>(<span class="tp">int</span> m, <span class="tp">string</span> n) {
+        matricola = m;
+        nome = n;
+    }
+    <span class="tp">void</span> <span class="fn">stampa</span>() <span class="kw">const</span> {
+        cout &lt;&lt; matricola &lt;&lt; <span class="st">" "</span> &lt;&lt; nome &lt;&lt; endl;
+    }
+};
+</pre>
+  </div>
+  <p>I valori si scrivono tra parentesi, dopo il nome dell'oggetto. Non c'è niente da chiamare a parte.</p>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">C++ &middot; main.cpp</span>
+    </div>
+<pre><span class="tp">int</span> <span class="fn">main</span>() {
+    <span class="tp">Studente</span> <span class="fn">a</span>(<span class="nm">101</span>, <span class="st">"Anna"</span>);     <span class="cm">// il costruttore parte da solo</span>
+    <span class="tp">Studente</span> <span class="fn">b</span>(<span class="nm">102</span>, <span class="st">"Marco"</span>);
+    a.<span class="fn">stampa</span>();                  <span class="cm">// 101 Anna</span>
+    b.<span class="fn">stampa</span>();                  <span class="cm">// 102 Marco</span>
+    <span class="kw">return</span> <span class="nm">0</span>;
+}
+</pre>
+  </div>
+</section>
+
+<section id="piu">
+  <div class="section-label">03 &mdash; Più modi di nascere</div>
+  <h2>Con e senza parametri</h2>
+  <p>Il costruttore senza parametri si chiama <strong>costruttore di default</strong>. Finora non ne hai scritto nessuno: ne forniva uno il compilatore, ed è per questo che <code>Studente a;</code> funzionava.</p>
+  <div class="box box-warn">
+    <strong>&#9888; Il costruttore regalato sparisce</strong>
+    Appena scrivi un tuo costruttore con parametri, il compilatore non fornisce più quello di default. Con la classe della sezione 02, <code>Studente a;</code> <b>non compila</b>.
+  </div>
+  <p>Se vuoi permettere entrambe le forme, scrivi due costruttori. Possono avere lo stesso nome perché hanno parametri diversi: è il primo esempio di <strong>overload</strong>, argomento della prossima pagina.</p>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">C++ &middot; studente.cpp</span>
+    </div>
+<pre><span class="kw">class</span> <span class="tp">Studente</span> {
+<span class="kw">private</span>:
+    <span class="tp">int</span>    matricola;
+    <span class="tp">string</span> nome;
+
+<span class="kw">public</span>:
+    <span class="tp">Studente</span>() {                      <span class="cm">// senza parametri</span>
+        matricola = <span class="nm">0</span>;
+        nome = <span class="st">"da assegnare"</span>;
+    }
+    <span class="tp">Studente</span>(<span class="tp">int</span> m, <span class="tp">string</span> n) {       <span class="cm">// con parametri</span>
+        matricola = m;
+        nome = n;
+    }
+    <span class="tp">void</span> <span class="fn">stampa</span>() <span class="kw">const</span> {
+        cout &lt;&lt; matricola &lt;&lt; <span class="st">" "</span> &lt;&lt; nome &lt;&lt; endl;
+    }
+};
+</pre>
+  </div>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">C++ &middot; in main</span>
+    </div>
+<pre><span class="tp">Studente</span> a;                  <span class="cm">// usa il costruttore senza parametri</span>
+<span class="tp">Studente</span> <span class="fn">b</span>(<span class="nm">102</span>, <span class="st">"Marco"</span>);    <span class="cm">// usa quello con parametri</span>
+a.<span class="fn">stampa</span>();                  <span class="cm">// 0 da assegnare</span>
+b.<span class="fn">stampa</span>();                  <span class="cm">// 102 Marco</span>
+</pre>
+  </div>
+  <div class="box box-tip">
+    <strong>&#127919; Senza parametri, senza parentesi</strong>
+    Per usare il costruttore di default si scrive <code>Studente a;</code>. La forma <code>Studente a();</code> non crea un oggetto: il compilatore la legge come la dichiarazione di una funzione di nome <code>a</code>.
+  </div>
+</section>
+
+<section id="controlli">
+  <div class="section-label">04 &mdash; Nascere corretti</div>
+  <h2>Controllare i valori iniziali</h2>
+  <p>Anche il costruttore può ricevere valori sbagliati. Non serve riscrivere i controlli: basta che usi il <strong>setter</strong> che li contiene già.</p>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">C++ &middot; studente.cpp</span>
+    </div>
+<pre><span class="kw">class</span> <span class="tp">Studente</span> {
+<span class="kw">private</span>:
+    <span class="tp">int</span>    matricola;
+    <span class="tp">string</span> nome;
+    <span class="tp">float</span>  media = <span class="nm">0</span>;            <span class="cm">// valore di partenza</span>
+
+<span class="kw">public</span>:
+    <span class="tp">Studente</span>(<span class="tp">int</span> m, <span class="tp">string</span> n, <span class="tp">float</span> voto) {
+        matricola = m;
+        nome = n;
+        <span class="fn">setMedia</span>(voto);          <span class="cm">// stesso controllo usato dopo</span>
+    }
+    <span class="tp">bool</span> <span class="fn">setMedia</span>(<span class="tp">float</span> m) {
+        <span class="kw">if</span> (m &lt; <span class="nm">0</span> || m &gt; <span class="nm">10</span>) <span class="kw">return</span> false;
+        media = m;
+        <span class="kw">return</span> true;
+    }
+    <span class="tp">float</span> <span class="fn">getMedia</span>() <span class="kw">const</span> { <span class="kw">return</span> media; }
+};
+</pre>
+  </div>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">C++ &middot; in main</span>
+    </div>
+<pre><span class="tp">Studente</span> <span class="fn">a</span>(<span class="nm">101</span>, <span class="st">"Anna"</span>, <span class="nm">8.5</span>);
+<span class="tp">Studente</span> <span class="fn">b</span>(<span class="nm">102</span>, <span class="st">"Marco"</span>, <span class="nm">45</span>);      <span class="cm">// voto non valido</span>
+cout &lt;&lt; a.<span class="fn">getMedia</span>() &lt;&lt; endl;      <span class="cm">// 8.5</span>
+cout &lt;&lt; b.<span class="fn">getMedia</span>() &lt;&lt; endl;      <span class="cm">// 0</span>
+</pre>
+  </div>
+  <p>Il voto 45 viene rifiutato da <code>setMedia()</code> e la media di Marco resta al valore di partenza, 0. Per questo l'attributo è dichiarato con <code>= 0</code>.</p>
+</section>
+
+<section id="this">
+  <div class="section-label">05 &mdash; Nomi uguali</div>
+  <h2>La parola this</h2>
+  <p>Sarebbe comodo chiamare i parametri come gli attributi. Scritto così, però, non funziona: dentro il costruttore il nome indica il <strong>parametro</strong>, che copre l'attributo.</p>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">C++ &middot; sbagliato.cpp</span>
+    </div>
+<pre><span class="tp">Studente</span>(<span class="tp">int</span> matricola, <span class="tp">string</span> nome) {
+    matricola = matricola;   <span class="cm">// assegna il parametro a sé stesso</span>
+    nome = nome;             <span class="cm">// gli attributi non cambiano</span>
+}
+</pre>
+  </div>
+  <p>La parola <code>this</code> indica <strong>l'oggetto su cui si sta lavorando</strong>. <code>this-&gt;nome</code> significa "l'attributo <code>nome</code> di questo oggetto".</p>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">C++ &middot; corretto.cpp</span>
+    </div>
+<pre><span class="tp">Studente</span>(<span class="tp">int</span> matricola, <span class="tp">string</span> nome) {
+    this-&gt;matricola = matricola;   <span class="cm">// attributo = parametro</span>
+    this-&gt;nome = nome;
+}
+</pre>
+  </div>
+  <div class="box box-info">
+    <strong>&#128161; Perché la freccia</strong>
+    <code>this</code> è un <a href="/programmazione/strutture-dati-dinamiche/" style="color:var(--prog-accent2)">puntatore</a>, e con i puntatori si usa <code>-&gt;</code> al posto del punto.
+  </div>
+</section>
+
+<section id="lista">
+  <div class="section-label">06 &mdash; Una forma compatta</div>
+  <h2>La lista di inizializzazione</h2>
+  <p>C'è un secondo modo di scrivere il costruttore: dopo le parentesi si mettono i due punti e l'elenco degli attributi, ciascuno con il suo valore iniziale.</p>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">C++ &middot; confronto.cpp</span>
+    </div>
+<pre><span class="cm">// nel corpo: l'attributo nasce e poi riceve il valore</span>
+<span class="tp">Studente</span>(<span class="tp">int</span> m, <span class="tp">string</span> n) {
+    matricola = m;
+    nome = n;
+}
+
+<span class="cm">// con la lista: l'attributo nasce già con il valore</span>
+<span class="tp">Studente</span>(<span class="tp">int</span> m, <span class="tp">string</span> n) : <span class="fn">matricola</span>(m), <span class="fn">nome</span>(n) {
+}
+</pre>
+  </div>
+  <p>Le due versioni danno lo stesso risultato. La lista è molto usata nel codice C++ e in alcuni casi è obbligatoria, per esempio con un attributo <code>const</code>. Se devi fare un controllo, usa il corpo del costruttore.</p>
+</section>
+
+<section id="programma">
+  <div class="section-label">07 &mdash; Tutto insieme</div>
+  <h2>Programma completo: il conto corrente</h2>
+  <p>Il conto della pagina precedente, con il costruttore al posto di <code>apri()</code>. Ora è impossibile creare un conto senza titolare.</p>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">C++ &middot; conto.cpp</span>
+    </div>
+<pre><span class="pp">#include &lt;iostream&gt;</span>
+<span class="pp">#include &lt;string&gt;</span>
+<span class="kw">using</span> <span class="kw">namespace</span> std;
+
+<span class="kw">class</span> <span class="tp">ContoCorrente</span> {
+<span class="kw">private</span>:
+    <span class="tp">string</span> titolare;
+    <span class="tp">double</span> saldo = <span class="nm">0</span>;
+
+<span class="kw">public</span>:
+    <span class="tp">ContoCorrente</span>(<span class="tp">string</span> nome, <span class="tp">double</span> iniziale) {
+        titolare = nome;
+        <span class="fn">versa</span>(iniziale);          <span class="cm">// un importo negativo viene rifiutato</span>
+    }
+    <span class="tp">bool</span> <span class="fn">versa</span>(<span class="tp">double</span> importo) {
+        <span class="kw">if</span> (importo &lt;= <span class="nm">0</span>) <span class="kw">return</span> false;
+        saldo = saldo + importo;
+        <span class="kw">return</span> true;
+    }
+    <span class="tp">bool</span> <span class="fn">preleva</span>(<span class="tp">double</span> importo) {
+        <span class="kw">if</span> (importo &lt;= <span class="nm">0</span> || importo &gt; saldo) <span class="kw">return</span> false;
+        saldo = saldo - importo;
+        <span class="kw">return</span> true;
+    }
+    <span class="tp">void</span> <span class="fn">stampa</span>() <span class="kw">const</span> {
+        cout &lt;&lt; titolare &lt;&lt; <span class="st">": "</span> &lt;&lt; saldo &lt;&lt; <span class="st">" euro"</span> &lt;&lt; endl;
+    }
+};
+
+<span class="tp">int</span> <span class="fn">main</span>() {
+    <span class="tp">ContoCorrente</span> <span class="fn">conto</span>(<span class="st">"Anna Bianchi"</span>, <span class="nm">500</span>);   <span class="cm">// nasce già completo</span>
+
+    <span class="tp">bool</span> esito = conto.<span class="fn">preleva</span>(<span class="nm">800</span>);
+    <span class="kw">if</span> (!esito) {
+        cout &lt;&lt; <span class="st">"Prelievo rifiutato: saldo insufficiente"</span> &lt;&lt; endl;
+    }
+    conto.<span class="fn">preleva</span>(<span class="nm">120</span>);
+
+    conto.<span class="fn">stampa</span>();
+    <span class="kw">return</span> <span class="nm">0</span>;
+}
+</pre>
+  </div>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">Terminale &middot; esecuzione</span>
+    </div>
+<pre>Prelievo rifiutato: saldo insufficiente
+Anna Bianchi: 380 euro</pre>
+  </div>
+</section>
+
+<section id="prova">
+  <div class="section-label">08 &mdash; Esercizio</div>
+  <h2>Quale costruttore parte?</h2>
+  <p>Questa classe ha due costruttori:</p>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">C++ &middot; prodotto.cpp</span>
+    </div>
+<pre><span class="kw">class</span> <span class="tp">Prodotto</span> {
+<span class="kw">private</span>:
+    <span class="tp">string</span> nome;
+    <span class="tp">float</span>  prezzo = <span class="nm">0</span>;
+
+<span class="kw">public</span>:
+    <span class="tp">Prodotto</span>(<span class="tp">string</span> n) {                 <span class="cm">// costruttore 1</span>
+        nome = n;
+    }
+    <span class="tp">Prodotto</span>(<span class="tp">string</span> n, <span class="tp">float</span> p) {        <span class="cm">// costruttore 2</span>
+        nome = n;
+        <span class="kw">if</span> (p &gt; <span class="nm">0</span>) prezzo = p;
+    }
+};
+</pre>
+  </div>
+  <p>Ogni frammento si trova in <code>main</code> e va valutato da solo.</p>
+  <div class="tool-box">
+    <div class="tool-header"><span class="tool-title">&#128295; Che cosa succede?</span><span class="tool-subtitle">ordine casuale a ogni tentativo</span></div>
+    <div class="tool-body" id="quiz"></div>
+    <div class="tool-msg" id="quiz-score" role="status"></div>
+  </div>
+  <button type="button" class="tool-btn" id="quiz-reset">&#8635; Ricomincia</button>
+</section>
+
+<section id="distruttore">
+  <div class="section-label">09 &mdash; Approfondimento</div>
+  <h2>Il distruttore</h2>
+  <p>Il <strong>distruttore</strong> è il metodo speciale eseguito quando l'oggetto smette di esistere. Ha il nome della classe preceduto da <code>~</code> (tilde), non ha parametri né tipo di ritorno, e ce n'è uno solo. Non lo chiami tu.</p>
+  <p>Pensa allo scontrino di un negozio: si apre quando arriva il cliente e si chiude quando ha finito. Qui l'oggetto viene creato dentro una funzione e distrutto quando la funzione termina.</p>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">C++ &middot; scontrino.cpp</span>
+    </div>
+<pre><span class="pp">#include &lt;iostream&gt;</span>
+<span class="pp">#include &lt;string&gt;</span>
+<span class="kw">using</span> <span class="kw">namespace</span> std;
+
+<span class="kw">class</span> <span class="tp">Scontrino</span> {
+<span class="kw">private</span>:
+    <span class="tp">string</span> cliente;
+    <span class="tp">float</span>  totale;
+
+<span class="kw">public</span>:
+    <span class="tp">Scontrino</span>(<span class="tp">string</span> c) {
+        cliente = c;
+        totale = <span class="nm">0</span>;
+        cout &lt;&lt; <span class="st">"Apro lo scontrino di "</span> &lt;&lt; cliente &lt;&lt; endl;
+    }
+    <span class="tp">void</span> <span class="fn">aggiungi</span>(<span class="tp">float</span> prezzo) { totale += prezzo; }
+    ~<span class="tp">Scontrino</span>() {
+        cout &lt;&lt; <span class="st">"Chiudo lo scontrino di "</span> &lt;&lt; cliente
+             &lt;&lt; <span class="st">", totale: "</span> &lt;&lt; totale &lt;&lt; endl;
+    }
+};
+
+<span class="tp">void</span> <span class="fn">serviCliente</span>(<span class="tp">string</span> nome, <span class="tp">float</span> prezzo) {
+    <span class="tp">Scontrino</span> <span class="fn">s</span>(nome);      <span class="cm">// nasce lo scontrino</span>
+    s.<span class="fn">aggiungi</span>(prezzo);
+}                           <span class="cm">// qui s viene distrutto</span>
+
+<span class="tp">int</span> <span class="fn">main</span>() {
+    <span class="fn">serviCliente</span>(<span class="st">"Anna"</span>, <span class="nm">12.5</span>);
+    <span class="fn">serviCliente</span>(<span class="st">"Marco"</span>, <span class="nm">8</span>);
+    <span class="kw">return</span> <span class="nm">0</span>;
+}
+</pre>
+  </div>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">Terminale &middot; esecuzione</span>
+    </div>
+<pre>Apro lo scontrino di Anna
+Chiudo lo scontrino di Anna, totale: 12.5
+Apro lo scontrino di Marco
+Chiudo lo scontrino di Marco, totale: 8</pre>
+  </div>
+  <p>Se nello stesso punto finiscono più oggetti, vengono distrutti in ordine inverso: l'ultimo creato è il primo a sparire.</p>
+  <div class="box box-info">
+    <strong>&#128161; Quando serve scriverlo</strong>
+    Di solito non serve: il C++ ne crea uno da solo. Diventa necessario quando l'oggetto ha preso qualcosa da restituire, per esempio memoria chiesta con <a href="/programmazione/strutture-dati-dinamiche/" style="color:var(--prog-accent2)">new</a>, da liberare con <code>delete</code>.
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="footer-nav">
+    <a href="/programmazione-oggetti/classi-oggetti/">&#8592; Classi, oggetti e incapsulamento</a>
+    &nbsp;&middot;&nbsp;
+    <a href="/programmazione-oggetti/overload/">Overload &#8594;</a>
+    &nbsp;&middot;&nbsp;
+    <a href="/programmazione-oggetti/">Hub Programmazione a oggetti</a>
+    &nbsp;&middot;&nbsp;
+    <a href="/">Home</a>
+  </div>
+  <strong>Formazione Digitale</strong> &mdash; Guida digitale libera e gratuita. Contenuti aggiornati al 2026.
+  <p style="margin-top:.5rem;font-size:.78rem">
+    <a href="/privacy-policy.html">Privacy Policy</a> &nbsp;&middot;&nbsp;
+    <a href="/cookie-policy.html">Cookie Policy</a>
+  </p>
+</footer>
+
+<button class="back-to-top" id="back-to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">&#8593;</button>
+
+<script>
+(function(){
+  'use strict';
+
+  /* Indice attivo allo scroll */
+  var tocLinks = document.querySelectorAll('#toc a');
+  var sections = document.querySelectorAll('section[id]');
+  var obs = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(!e.isIntersecting) return;
+      tocLinks.forEach(function(a){ a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id); });
+    });
+  }, { rootMargin: '-10% 0px -80% 0px', threshold: 0 });
+  sections.forEach(function(s){ obs.observe(s); });
+  tocLinks.forEach(function(a){
+    a.addEventListener('click', function(e){
+      e.preventDefault();
+      document.querySelector(a.getAttribute('href')).scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+
+  /* Pulsante Copia */
+  document.querySelectorAll('.code-block').forEach(function(block){
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'copy-btn'; btn.textContent = 'Copia';
+    btn.addEventListener('click', function(){
+      navigator.clipboard.writeText(block.querySelector('pre').innerText).then(function(){
+        btn.textContent = '\u2713 Copiato'; btn.classList.add('copied');
+        setTimeout(function(){ btn.textContent = 'Copia'; btn.classList.remove('copied'); }, 2000);
+      });
+    });
+    block.querySelector('.code-header').appendChild(btn);
+  });
+
+  /* Esercizio: [frammento, risposta, spiegazione] */
+  var QUIZ = [
+    ['Prodotto a("Penna");','1','C\'è un solo argomento, di tipo testo: corrisponde al costruttore 1. Il prezzo resta 0.'],
+    ['Prodotto b("Quaderno", 2.5);','2','Testo e numero, nell\'ordine giusto: parte il costruttore 2.'],
+    ['Prodotto c;','E','Non ci sono argomenti e la classe non ha un costruttore di default. Scrivendone altri, quello del compilatore è sparito.'],
+    ['Prodotto d();','N','Con le parentesi vuote il compilatore legge la dichiarazione di una funzione di nome d. Non nasce nessun oggetto.'],
+    ['Prodotto e(2.5, "Gomma");','E','Gli argomenti sono invertiti: nessun costruttore vuole prima un numero e poi un testo.'],
+    ['Prodotto f("Zaino", -4);','2','Il tipo è corretto, quindi parte il costruttore 2. Il controllo scarta il prezzo negativo, che resta 0.'],
+    ['Prodotto g("Riga", 1);','2','L\'intero 1 viene convertito in float: parte il costruttore 2.'],
+    ['Prodotto h(7);','E','Un numero non si trasforma in testo, e nessun costruttore accetta solo un numero.'],
+    ['string s = "Colla";\nProdotto i(s);','1','L\'argomento può essere una variabile: conta il tipo, che qui è string.']
+  ];
+  var OPZIONI = [['1','Parte il costruttore 1'], ['2','Parte il costruttore 2'], ['N','Compila, ma non crea oggetti'], ['E','Non compila']];
+  var quiz = document.getElementById('quiz'), score = document.getElementById('quiz-score');
+  var date = 0, giuste = 0;
+
+  function mescola(lista){
+    var a = lista.slice();
+    for(var i = a.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function aggiorna(){
+    score.textContent = 'Risposte: ' + date + ' su ' + QUIZ.length + ' \u00b7 corrette: ' + giuste;
+  }
+  function crea(tag, classe, testo){
+    var el = document.createElement(tag);
+    if(classe) el.className = classe;
+    if(testo) el.textContent = testo;
+    return el;
+  }
+  function rispondi(box, voce, scelta){
+    var bottoni = box.querySelectorAll('button');
+    bottoni.forEach(function(b){
+      b.disabled = true;
+      if(b.dataset.v === voce[1]) b.classList.add('ok');
+    });
+    var esatta = scelta.dataset.v === voce[1];
+    if(!esatta) scelta.classList.add('no');
+    date++; if(esatta) giuste++;
+    box.appendChild(crea('p', 'q-why', (esatta ? '\u2713 Giusto. ' : '\u2717 Non proprio. ') + voce[2]));
+    aggiorna();
+  }
+  function disegna(){
+    date = 0; giuste = 0; quiz.textContent = '';
+    mescola(QUIZ).forEach(function(voce){
+      var box = crea('div', 'q'), opts = crea('div', 'q-opts');
+      box.appendChild(crea('pre', '', voce[0]));
+      OPZIONI.forEach(function(o){
+        var b = crea('button', 'tool-btn', o[1]);
+        b.type = 'button'; b.dataset.v = o[0];
+        b.addEventListener('click', function(){ rispondi(box, voce, b); });
+        opts.appendChild(b);
+      });
+      box.appendChild(opts); quiz.appendChild(box);
+    });
+    aggiorna();
+  }
+  document.getElementById('quiz-reset').addEventListener('click', function(){
+    disegna(); quiz.scrollIntoView({ behavior: 'smooth' });
+  });
+  disegna();
+
+  /* Torna su */
+  var btt = document.getElementById('back-to-top');
+  window.addEventListener('scroll', function(){ btt.classList.toggle('visible', window.scrollY > 300); });
+})();
+</script>
+
+<script src="/scripts/ui.js" defer></script>
+</body>
+</html>

@@ -59,6 +59,7 @@ formazione-digitale.github.io/
 │   ├── index.html              ← HUB area Programmazione
 │   ├── algoritmi-ordinamento/
 │   └── algoritmi-ricerca/
+├── programmazione-oggetti/     ← HUB — index.html + 8 pagine (OOP in C++)
 ├── project-management/
 │   ├── guida-gestione-progetti/
 │   ├── kanban-tool/
@@ -99,7 +100,7 @@ Quando un'area tematica raggiunge 3+ risorse correlate, diventa una **hub di sez
 - In `aree.json`, il campo `"hasHub": true/false` distingue le aree con pagina hub reale
   da quelle puramente categoriche (default `false`)
 
-**Hub attualmente esistenti:** `database/`, `programmazione/`
+**Hub attualmente esistenti:** `database/`, `programmazione/`, `programmazione-oggetti/`
 
 ---
 
@@ -176,12 +177,13 @@ verso il proprio colore dominante — non cambia natura.
 **Palette aree con hub (oltre alla palette base):**
 - Database: `#d64f2a` (arancio/terracotta)
 - Programmazione: `#7c5cfc` (viola)
+- Programmazione a oggetti: `#00897B` (verde acqua: card home, hub e mappa; le pagine restano viola)
 
 ---
 
-## CSS DELLE PAGINE C++ (programmazione/)
+## CSS DELLE PAGINE C++ (programmazione/ e programmazione-oggetti/)
 
-Le 13 pagine C++ caricano, in quest'ordine:
+Le 21 pagine C++ caricano, in quest'ordine:
 `/css/shared-extended.css?v=1` → `/css/programmazione.css?v=1` → `<style>` della pagina.
 
 - In `programmazione.css` vanno solo le regole comuni a (quasi) tutte le pagine C++:
@@ -191,7 +193,7 @@ Le 13 pagine C++ caricano, in quest'ordine:
   override, scritti con le sole proprietà che cambiano.
 - Non ricopiare nella pagina regole già presenti nel file comune.
 - Per cambiare uno stile comune: modificare solo `programmazione.css` e
-  incrementare `?v=N` su tutte le 13 pagine.
+  incrementare `?v=N` su tutte le 21 pagine.
 - `shared-extended.css` non si modifica per esigenze C++ (lo usano anche
   Database, Excel e Bash). `shared.css` non va mai caricato nelle pagine C++.
 - Verifica di ogni modifica CSS: stile calcolato prima/dopo a 1100 e 375 px.
@@ -208,6 +210,7 @@ Le 13 pagine C++ caricano, in quest'ordine:
   <div class="card-area-wrap">
     <a href="/database/" class="card-area card-area-db">...</a>
     <a href="/programmazione/" class="card-area card-area-prog">...</a>
+    <a href="/programmazione-oggetti/" class="card-area card-area-oop">...</a>
   </div>
   <div class="cards cards-2" id="cards-guide">
     <!-- card-featured prima, poi card-active, poi card.coming -->

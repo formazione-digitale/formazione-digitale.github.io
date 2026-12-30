@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Classi, oggetti e incapsulamento — Formazione Digitale</title>
+  <meta name="description" content="Dalla struct alla classe in C++: attributi e metodi, public e private, incapsulamento, get e set, metodi const e diagramma UML, con esercizio interattivo.">
+  <meta name="author" content="Cristiano De Pasquale">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://formazione-digitale.it/programmazione-oggetti/classi-oggetti/">
+  <link rel="icon" type="image/png" href="https://formazione-digitale.it/img/favicon.png">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="dns-prefetch" href="//gc.zgo.at">
+  <link rel="dns-prefetch" href="//fonts.googleapis.com">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#7c5cfc">
+  <meta property="og:title" content="Classi, oggetti e incapsulamento — Formazione Digitale">
+  <meta property="og:description" content="Attributi, metodi, public e private, get e set in C++.">
+  <meta property="og:url" content="https://formazione-digitale.it/programmazione-oggetti/classi-oggetti/">
+  <meta property="og:type" content="article">
+  <meta property="og:image" content="https://formazione-digitale.it/img/formazione-digitale-logo.png">
+  <meta property="og:locale" content="it_IT">
+  <meta property="og:site_name" content="Formazione Digitale">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"LearningResource","name":"Classi, oggetti e incapsulamento","url":"https://formazione-digitale.it/programmazione-oggetti/classi-oggetti/","inLanguage":"it","educationalLevel":"beginner","teaches":["classe","oggetto","incapsulamento","metodo","UML"],"author":{"@type":"Person","name":"Cristiano De Pasquale"}}
+  </script>
+  <script data-goatcounter="https://formazionedigitale.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/shared-extended.css?v=1">
+  <link rel="stylesheet" href="/css/programmazione.css?v=1">
+  <style>
+    /* Stili comuni delle pagine C++: /css/programmazione.css — qui solo le regole di questa pagina */
+
+    /* ── DIAGRAMMA UML ── */
+    .uml { max-width: 340px; margin: 1.5rem auto; background: var(--prog-card); border: 2px solid var(--prog-accent); border-radius: 8px; font-family: 'Space Mono', monospace; font-size: 0.8rem; }
+    .uml div { padding: 0.6rem 1rem; border-top: 1px solid var(--prog-accent); }
+    .uml div:first-child { border-top: 0; text-align: center; font-weight: 700; color: #fff; }
+
+    /* ── TABELLA ── */
+    .info-table { width: 100%; border-collapse: collapse; margin: 1.25rem 0; font-size: 0.88rem; border: 1px solid var(--prog-border); }
+    .info-table th, .info-table td { padding: 0.6rem 1rem; text-align: left; border-bottom: 1px solid var(--prog-border); vertical-align: top; }
+    .info-table th { background: var(--prog-card); color: var(--prog-accent); font-size: 0.78rem; }
+
+    /* ── ESERCIZIO ── */
+    .q { border-bottom: 1px solid var(--prog-border); padding: 1rem 0; }
+    .q:first-child { padding-top: 0; }
+    .q pre { padding: 0.6rem 0.9rem; background: var(--prog-code-bg); border-radius: 6px; margin-bottom: 0.6rem; }
+    .q-opts { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .q .tool-btn.ok { border-color: var(--prog-accent2); background: rgba(86,207,178,0.18); color: #fff; }
+    .q .tool-btn.no { border-color: var(--prog-red); background: rgba(224,92,92,0.18); color: #fff; }
+    .q .tool-btn:disabled { cursor: default; }
+    .q-why { font-size: 0.85rem; margin: 0.6rem 0 0; }
+  </style>
+</head>
+<body>
+
+<header>
+  <a href="/programmazione-oggetti/" class="header-back-link">&#x2190; Programmazione a oggetti</a>
+  <div class="header-badge">C++ &middot; OOP</div>
+  <h1>Classi, oggetti <span>e incapsulamento</span></h1>
+  <p>Dalla struct alla classe: dati e operazioni insieme, e nessuno che possa rovinarli dall'esterno.</p>
+  <div class="header-pills">
+    <span class="header-pill">&#128218; Passo 2</span>
+    <span class="header-pill">&#128203; Teoria, codice, esercizio</span>
+    <span class="header-pill">&#9200; ~45 min</span>
+  </div>
+  <div class="page-nav">
+    <a href="/programmazione-oggetti/paradigma-oggetti/">&#8592; Il paradigma a oggetti</a>
+    <a href="/programmazione-oggetti/costruttori-distruttori/">Costruttori e distruttori &#8594;</a>
+  </div>
+</header>
+
+<div class="toc-wrap">
+  <nav class="toc" id="toc">
+    <a href="#struct" class="active">Da struct a class</a>
+    <a href="#metodi">Metodi</a>
+    <a href="#incapsulamento">Incapsulamento</a>
+    <a href="#getset">get e set</a>
+    <a href="#const">const</a>
+    <a href="#uml">UML</a>
+    <a href="#programma">Programma</a>
+    <a href="#prova">Prova</a>
+  </nav>
+</div>
+
+<main>
+
+<section id="struct">
+  <div class="section-label">01 &mdash; Il punto di partenza</div>
+  <h2>Dalla struct alla class</h2>
+  <p>Con la <a href="/programmazione/struct-record/" style="color:var(--prog-accent2)">struct</a> hai già raggruppato dati diversi in un'unica entità. Resta un problema: chiunque può scrivere nei campi qualsiasi valore.</p>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">C++ &middot; struct.cpp</span>
+    </div>
+<pre><span class="kw">struct</span> <span class="tp">Studente</span> {
+    <span class="tp">int</span>    matricola;
+    <span class="tp">string</span> nome;
+    <span class="tp">float</span>  media;
+};
+
+<span class="cm">// in main: nessuno controlla i valori</span>
+<span class="tp">Studente</span> s;
+s.media = <span class="nm">45</span>;      <span class="cm">// una media impossibile, accettata senza proteste</span>
+</pre>
+  </div>
+  <p>In C++ una <strong>classe</strong> si dichiara con la parola <code>class</code>. La forma più semplice è identica alla struct, con in più l'etichetta <code>public:</code>.</p>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">C++ &middot; classe.cpp</span>
+    </div>
+<pre><span class="kw">class</span> <span class="tp">Studente</span> {
+<span class="kw">public</span>:                 <span class="cm">// visibile anche fuori dalla classe</span>
+    <span class="tp">int</span>    matricola;
+    <span class="tp">string</span> nome;
+    <span class="tp">float</span>  media;
+};                      <span class="cm">// il punto e virgola è obbligatorio</span>
+</pre>
+  </div>
+  <div class="box box-info">
+    <strong>&#128161; struct e class in C++</strong>
+    L'unica differenza è chi può vedere i membri se non scrivi niente: in una <code>struct</code> sono pubblici, in una <code>class</code> sono privati. Per convenzione si usa <code>struct</code> per semplici contenitori di dati e <code>class</code> per gli oggetti con regole proprie.
+  </div>
+</section>
+
+<section id="metodi">
+  <div class="section-label">02 &mdash; Dati e operazioni</div>
+  <h2>Attributi e metodi</h2>
+  <p>Una classe contiene gli <strong>attributi</strong> (le variabili) e i <strong>metodi</strong> (le funzioni che lavorano su quelle variabili). Un metodo si chiama con il punto, come un campo: <code>a.stampa()</code>.</p>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">C++ &middot; metodi.cpp</span>
+    </div>
+<pre><span class="pp">#include &lt;iostream&gt;</span>
+<span class="pp">#include &lt;string&gt;</span>
+<span class="kw">using</span> <span class="kw">namespace</span> std;
+
+<span class="kw">class</span> <span class="tp">Studente</span> {
+<span class="kw">public</span>:
+    <span class="cm">// attributi: che cosa sa</span>
+    <span class="tp">string</span> nome;
+    <span class="tp">float</span>  media;
+
+    <span class="cm">// metodi: che cosa sa fare</span>
+    <span class="tp">bool</span> <span class="fn">promosso</span>() {
+        <span class="kw">return</span> media &gt;= <span class="nm">6</span>;
+    }
+    <span class="tp">void</span> <span class="fn">stampa</span>() {
+        cout &lt;&lt; nome &lt;&lt; <span class="st">" - media "</span> &lt;&lt; media &lt;&lt; endl;
+    }
+};
+
+<span class="tp">int</span> <span class="fn">main</span>() {
+    <span class="tp">Studente</span> a, b;               <span class="cm">// due oggetti della stessa classe</span>
+    a.nome = <span class="st">"Anna"</span>;   a.media = <span class="nm">8.5</span>;
+    b.nome = <span class="st">"Marco"</span>;  b.media = <span class="nm">5</span>;
+
+    a.<span class="fn">stampa</span>();                  <span class="cm">// Anna - media 8.5</span>
+    b.<span class="fn">stampa</span>();                  <span class="cm">// Marco - media 5</span>
+    <span class="kw">if</span> (a.<span class="fn">promosso</span>()) cout &lt;&lt; a.nome &lt;&lt; <span class="st">" promosso"</span> &lt;&lt; endl;
+    <span class="kw">return</span> <span class="nm">0</span>;
+}
+</pre>
+  </div>
+  <div class="box box-tip">
+    <strong>&#127919; Nessun parametro per l'oggetto</strong>
+    Con la struct avresti scritto <code>stampa(a)</code>. Con la classe scrivi <code>a.stampa()</code>: il metodo sa già su quale oggetto lavorare e usa i suoi attributi.
+  </div>
+</section>
+
+<section id="incapsulamento">
+  <div class="section-label">03 &mdash; Proteggere i dati</div>
+  <h2>Incapsulamento: public e private</h2>
+  <p><strong>Incapsulare</strong> significa tenere i dati dentro l'oggetto e lasciare che da fuori si usino solo le operazioni previste. In C++ si fa con due etichette.</p>
+  <table class="info-table">
+    <thead><tr><th>Etichetta</th><th>Chi può accedere</th><th>Che cosa ci va di solito</th></tr></thead>
+    <tbody>
+      <tr><td><code>private:</code></td><td>Solo i metodi della classe</td><td>Gli attributi</td></tr>
+      <tr><td><code>public:</code></td><td>Tutto il programma</td><td>I metodi che formano l'interfaccia</td></tr>
+    </tbody>
+  </table>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">C++ &middot; incapsulamento.cpp</span>
+    </div>
+<pre><span class="kw">class</span> <span class="tp">Studente</span> {
+<span class="kw">private</span>:                <span class="cm">// accessibile solo dai metodi della classe</span>
+    <span class="tp">float</span> media = <span class="nm">0</span>;
+
+<span class="kw">public</span>:                 <span class="cm">// l'interfaccia: ciò che si può usare da fuori</span>
+    <span class="tp">bool</span> <span class="fn">setMedia</span>(<span class="tp">float</span> m) {
+        <span class="kw">if</span> (m &lt; <span class="nm">0</span> || m &gt; <span class="nm">10</span>) <span class="kw">return</span> false;   <span class="cm">// valore rifiutato</span>
+        media = m;
+        <span class="kw">return</span> true;
+    }
+    <span class="tp">float</span> <span class="fn">getMedia</span>() {
+        <span class="kw">return</span> media;
+    }
+};
+</pre>
+  </div>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">C++ &middot; uso in main</span>
+    </div>
+<pre><span class="tp">Studente</span> s;
+s.media = <span class="nm">45</span>;                    <span class="cm">// ERRORE: media è private</span>
+s.<span class="fn">setMedia</span>(<span class="nm">45</span>);                  <span class="cm">// compila, ma restituisce false</span>
+s.<span class="fn">setMedia</span>(<span class="nm">7.5</span>);                 <span class="cm">// ok</span>
+cout &lt;&lt; s.<span class="fn">getMedia</span>() &lt;&lt; endl;    <span class="cm">// 7.5</span>
+</pre>
+  </div>
+  <p>Provando a scrivere <code>s.media</code> da fuori, il compilatore g++ si ferma con un messaggio di questo tipo:</p>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">Errore &middot; compilatore</span>
+    </div>
+<pre>error: 'float Studente::media' is private within this context</pre>
+  </div>
+  <div class="box box-warn">
+    <strong>&#9888; A che cosa serve</strong>
+    <code>private</code> non è una password e non nasconde segreti all'utente del programma. Serve al programmatore: garantisce che la media cambi <b>solo</b> passando dal controllo. Se un valore è sbagliato, sai dove cercare.
+  </div>
+</section>
+
+<section id="getset">
+  <div class="section-label">04 &mdash; L'interfaccia</div>
+  <h2>Metodi get e set</h2>
+  <p>Se un attributo è privato, per leggerlo si scrive un metodo <strong>get</strong> e per modificarlo un metodo <strong>set</strong>. Il set è il posto giusto per i controlli.</p>
+  <p>Non serve un get e un set per ogni attributo. Chiediti che cosa deve poter fare chi usa l'oggetto: la matricola, per esempio, si assegna all'inizio e poi si legge soltanto, quindi non ha un set.</p>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">C++ &middot; studente.cpp</span>
+    </div>
+<pre><span class="kw">class</span> <span class="tp">Studente</span> {
+<span class="kw">private</span>:
+    <span class="tp">int</span>    matricola = <span class="nm">0</span>;
+    <span class="tp">string</span> nome;
+    <span class="tp">float</span>  media = <span class="nm">0</span>;
+
+<span class="kw">public</span>:
+    <span class="cm">// assegna i dati iniziali</span>
+    <span class="tp">void</span> <span class="fn">inizializza</span>(<span class="tp">int</span> m, <span class="tp">string</span> n) {
+        matricola = m;
+        nome = n;
+    }
+    <span class="tp">int</span>    <span class="fn">getMatricola</span>() { <span class="kw">return</span> matricola; }   <span class="cm">// nessun set</span>
+    <span class="tp">string</span> <span class="fn">getNome</span>()      { <span class="kw">return</span> nome; }
+    <span class="tp">float</span>  <span class="fn">getMedia</span>()     { <span class="kw">return</span> media; }
+
+    <span class="tp">bool</span> <span class="fn">setMedia</span>(<span class="tp">float</span> m) {
+        <span class="kw">if</span> (m &lt; <span class="nm">0</span> || m &gt; <span class="nm">10</span>) <span class="kw">return</span> false;
+        media = m;
+        <span class="kw">return</span> true;
+    }
+};
+</pre>
+  </div>
+  <div class="box box-info">
+    <strong>&#128279; Il passo successivo</strong>
+    <code>inizializza()</code> funziona, ma nessuno obbliga a chiamarlo, né impedisce di richiamarlo. Il C++ ha uno strumento fatto apposta per dare i valori iniziali a un oggetto appena creato: il <b>costruttore</b>, argomento della prossima pagina.
+  </div>
+</section>
+
+<section id="const">
+  <div class="section-label">05 &mdash; Sola lettura</div>
+  <h2>Metodi const</h2>
+  <p>Un metodo che legge soltanto va dichiarato <code>const</code>, scrivendo la parola dopo le parentesi. Il compilatore controlla che la promessa sia mantenuta.</p>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">C++ &middot; const.cpp</span>
+    </div>
+<pre><span class="tp">float</span> <span class="fn">getMedia</span>() <span class="kw">const</span> {      <span class="cm">// promette di non modificare l'oggetto</span>
+    <span class="kw">return</span> media;
+}
+
+<span class="tp">void</span> <span class="fn">azzera</span>() <span class="kw">const</span> {
+    media = <span class="nm">0</span>;                <span class="cm">// ERRORE: in un metodo const non si scrive</span>
+}
+</pre>
+  </div>
+  <p>Serve anche in un altro caso: quando una funzione riceve un oggetto per <a href="/programmazione/funzioni/" style="color:var(--prog-accent2)">riferimento const</a>, su quell'oggetto può chiamare <strong>solo</strong> i metodi <code>const</code>. Per questo i get si dichiarano quasi sempre <code>const</code>.</p>
+</section>
+
+<section id="uml">
+  <div class="section-label">06 &mdash; Il disegno</div>
+  <h2>Il diagramma UML della classe</h2>
+  <p><strong>UML</strong> è un modo standard di disegnare le classi prima di scriverle. Il riquadro ha tre parti: nome, attributi, metodi. Il segno davanti dice la visibilità.</p>
+  <div class="uml" role="img" aria-label="Diagramma UML della classe Studente">
+    <div>Studente</div>
+    <div>- matricola : int<br>- nome : string<br>- media : float</div>
+    <div>+ inizializza(m : int, n : string)<br>+ getMatricola() : int<br>+ getNome() : string<br>+ getMedia() : float<br>+ setMedia(m : float) : bool</div>
+  </div>
+  <p><code>-</code> significa <code>private</code>, <code>+</code> significa <code>public</code>. Dopo i due punti si scrive il tipo dell'attributo o del valore restituito.</p>
+</section>
+
+<section id="programma">
+  <div class="section-label">07 &mdash; Tutto insieme</div>
+  <h2>Programma completo: il conto corrente</h2>
+  <p>Il conto corrente della pagina sul paradigma, ora in C++. Il saldo non si può scrivere: si può solo versare e prelevare.</p>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">C++ &middot; conto.cpp</span>
+    </div>
+<pre><span class="pp">#include &lt;iostream&gt;</span>
+<span class="pp">#include &lt;string&gt;</span>
+<span class="kw">using</span> <span class="kw">namespace</span> std;
+
+<span class="kw">class</span> <span class="tp">ContoCorrente</span> {
+<span class="kw">private</span>:
+    <span class="tp">string</span> titolare;
+    <span class="tp">double</span> saldo = <span class="nm">0</span>;
+
+<span class="kw">public</span>:
+    <span class="tp">void</span> <span class="fn">apri</span>(<span class="tp">string</span> nome) {
+        titolare = nome;
+    }
+    <span class="tp">bool</span> <span class="fn">versa</span>(<span class="tp">double</span> importo) {
+        <span class="kw">if</span> (importo &lt;= <span class="nm">0</span>) <span class="kw">return</span> false;
+        saldo = saldo + importo;
+        <span class="kw">return</span> true;
+    }
+    <span class="tp">bool</span> <span class="fn">preleva</span>(<span class="tp">double</span> importo) {
+        <span class="kw">if</span> (importo &lt;= <span class="nm">0</span> || importo &gt; saldo) <span class="kw">return</span> false;
+        saldo = saldo - importo;
+        <span class="kw">return</span> true;
+    }
+    <span class="tp">string</span> <span class="fn">getTitolare</span>() <span class="kw">const</span> { <span class="kw">return</span> titolare; }
+    <span class="tp">double</span> <span class="fn">getSaldo</span>() <span class="kw">const</span>    { <span class="kw">return</span> saldo; }
+};
+
+<span class="cm">// riceve il conto in sola lettura: può usare solo i metodi const</span>
+<span class="tp">void</span> <span class="fn">stampa</span>(<span class="kw">const</span> <span class="tp">ContoCorrente</span> &amp;c) {
+    cout &lt;&lt; c.<span class="fn">getTitolare</span>() &lt;&lt; <span class="st">": "</span> &lt;&lt; c.<span class="fn">getSaldo</span>() &lt;&lt; <span class="st">" euro"</span> &lt;&lt; endl;
+}
+
+<span class="tp">int</span> <span class="fn">main</span>() {
+    <span class="tp">ContoCorrente</span> conto;
+    conto.<span class="fn">apri</span>(<span class="st">"Anna Bianchi"</span>);
+
+    conto.<span class="fn">versa</span>(<span class="nm">500</span>);
+    <span class="kw">if</span> (!conto.<span class="fn">preleva</span>(<span class="nm">800</span>))
+        cout &lt;&lt; <span class="st">"Prelievo rifiutato: saldo insufficiente"</span> &lt;&lt; endl;
+    conto.<span class="fn">preleva</span>(<span class="nm">120</span>);
+
+    <span class="fn">stampa</span>(conto);
+    <span class="kw">return</span> <span class="nm">0</span>;
+}
+</pre>
+  </div>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span class="code-dot dot-r"></span><span class="code-dot dot-y"></span><span class="code-dot dot-g"></span></div>
+      <span class="code-lang">Terminale &middot; esecuzione</span>
+    </div>
+<pre>Prelievo rifiutato: saldo insufficiente
+Anna Bianchi: 380 euro</pre>
+  </div>
+</section>
+
+<section id="prova">
+  <div class="section-label">08 &mdash; Esercizio</div>
+  <h2>Compila o no?</h2>
+  <p>Considera la classe <code>ContoCorrente</code> del programma qui sopra. In <code>main</code> esiste un oggetto <code>conto</code> con saldo 500. Ogni frammento va valutato da solo. Attenzione: compilare non significa che l'operazione riesca.</p>
+  <div class="tool-box">
+    <div class="tool-header"><span class="tool-title">&#128295; Che cosa succede?</span><span class="tool-subtitle">ordine casuale a ogni tentativo</span></div>
+    <div class="tool-body" id="quiz"></div>
+    <div class="tool-msg" id="quiz-score" role="status"></div>
+  </div>
+  <button type="button" class="tool-btn" id="quiz-reset">&#8635; Ricomincia</button>
+</section>
+
+</main>
+
+<footer>
+  <div class="footer-nav">
+    <a href="/programmazione-oggetti/paradigma-oggetti/">&#8592; Il paradigma a oggetti</a>
+    &nbsp;&middot;&nbsp;
+    <a href="/programmazione-oggetti/costruttori-distruttori/">Costruttori e distruttori &#8594;</a>
+    &nbsp;&middot;&nbsp;
+    <a href="/programmazione-oggetti/">Hub Programmazione a oggetti</a>
+    &nbsp;&middot;&nbsp;
+    <a href="/">Home</a>
+  </div>
+  <strong>Formazione Digitale</strong> &mdash; Guida digitale libera e gratuita. Contenuti aggiornati al 2026.
+  <p style="margin-top:.5rem;font-size:.78rem">
+    <a href="/privacy-policy.html">Privacy Policy</a> &nbsp;&middot;&nbsp;
+    <a href="/cookie-policy.html">Cookie Policy</a>
+  </p>
+</footer>
+
+<button class="back-to-top" id="back-to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">&#8593;</button>
+
+<script>
+(function(){
+  'use strict';
+
+  /* Indice attivo allo scroll */
+  var tocLinks = document.querySelectorAll('#toc a');
+  var sections = document.querySelectorAll('section[id]');
+  var obs = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(!e.isIntersecting) return;
+      tocLinks.forEach(function(a){ a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id); });
+    });
+  }, { rootMargin: '-10% 0px -80% 0px', threshold: 0 });
+  sections.forEach(function(s){ obs.observe(s); });
+  tocLinks.forEach(function(a){
+    a.addEventListener('click', function(e){
+      e.preventDefault();
+      document.querySelector(a.getAttribute('href')).scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+
+  /* Pulsante Copia */
+  document.querySelectorAll('.code-block').forEach(function(block){
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'copy-btn'; btn.textContent = 'Copia';
+    btn.addEventListener('click', function(){
+      navigator.clipboard.writeText(block.querySelector('pre').innerText).then(function(){
+        btn.textContent = '\u2713 Copiato'; btn.classList.add('copied');
+        setTimeout(function(){ btn.textContent = 'Copia'; btn.classList.remove('copied'); }, 2000);
+      });
+    });
+    block.querySelector('.code-header').appendChild(btn);
+  });
+
+  /* Esercizio: [frammento, risposta, spiegazione] */
+  var QUIZ = [
+    ['conto.saldo = 1000;','E','saldo è private: da main non si può né scrivere né leggere. Si passa da versa().'],
+    ['conto.versa(-50);','R','Per il compilatore la chiamata è corretta. È il controllo dentro versa() a restituire false: il saldo non cambia.'],
+    ['cout << conto.titolare;','E','Anche la sola lettura di un attributo private è vietata. Il metodo giusto è getTitolare().'],
+    ['conto.preleva(10000);','R','Il tipo del parametro è corretto, quindi compila. A esecuzione il metodo rifiuta: il saldo è 500.'],
+    ['conto.getSaldo() = 0;','E','getSaldo() restituisce una copia del valore, non l\'attributo: non le si può assegnare nulla.'],
+    ['double x = conto.getSaldo() * 2;','C','Il valore restituito si può usare in un calcolo. Il saldo dell\'oggetto resta 500.'],
+    ['const ContoCorrente &v = conto;\nv.versa(10);','E','v è in sola lettura e versa() non è un metodo const.'],
+    ['const ContoCorrente &v = conto;\ncout << v.getSaldo();','C','getSaldo() è dichiarato const, quindi si può chiamare anche su un oggetto in sola lettura.'],
+    ['ContoCorrente copia = conto;\ncopia.preleva(100);','C','Si crea un secondo oggetto con gli stessi valori. Il prelievo tocca solo la copia.']
+  ];
+  var OPZIONI = [['C','Compila e riesce'], ['R','Compila, ma viene rifiutata'], ['E','Non compila']];
+  var quiz = document.getElementById('quiz'), score = document.getElementById('quiz-score');
+  var date = 0, giuste = 0;
+
+  function mescola(lista){
+    var a = lista.slice();
+    for(var i = a.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function aggiorna(){
+    score.textContent = 'Risposte: ' + date + ' su ' + QUIZ.length + ' \u00b7 corrette: ' + giuste;
+  }
+  function crea(tag, classe, testo){
+    var el = document.createElement(tag);
+    if(classe) el.className = classe;
+    if(testo) el.textContent = testo;
+    return el;
+  }
+  function rispondi(box, voce, scelta){
+    var bottoni = box.querySelectorAll('button');
+    bottoni.forEach(function(b){
+      b.disabled = true;
+      if(b.dataset.v === voce[1]) b.classList.add('ok');
+    });
+    var esatta = scelta.dataset.v === voce[1];
+    if(!esatta) scelta.classList.add('no');
+    date++; if(esatta) giuste++;
+    box.appendChild(crea('p', 'q-why', (esatta ? '\u2713 Giusto. ' : '\u2717 Non proprio. ') + voce[2]));
+    aggiorna();
+  }
+  function disegna(){
+    date = 0; giuste = 0; quiz.textContent = '';
+    mescola(QUIZ).forEach(function(voce){
+      var box = crea('div', 'q'), opts = crea('div', 'q-opts');
+      box.appendChild(crea('pre', '', voce[0]));
+      OPZIONI.forEach(function(o){
+        var b = crea('button', 'tool-btn', o[1]);
+        b.type = 'button'; b.dataset.v = o[0];
+        b.addEventListener('click', function(){ rispondi(box, voce, b); });
+        opts.appendChild(b);
+      });
+      box.appendChild(opts); quiz.appendChild(box);
+    });
+    aggiorna();
+  }
+  document.getElementById('quiz-reset').addEventListener('click', function(){
+    disegna(); quiz.scrollIntoView({ behavior: 'smooth' });
+  });
+  disegna();
+
+  /* Torna su */
+  var btt = document.getElementById('back-to-top');
+  window.addEventListener('scroll', function(){ btt.classList.toggle('visible', window.scrollY > 300); });
+})();
+</script>
+
+<script src="/scripts/ui.js" defer></script>
+</body>
+</html>

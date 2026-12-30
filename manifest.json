@@ -1693,7 +1693,7 @@
             "itis",
             "sia"
         ],
-        "meta": "4 sezioni · 2 visualizzatori · 4° anno ITIS/SIA",
+        "meta": "11 sezioni · 2 visualizzatori · esercizio · 4° anno ITIS/SIA",
         "description": "File di testo, file binari e file di record in C++. Accesso diretto per posizione con seekg/seekp e gestione degli errori.",
         "featured": false,
         "active": true,
@@ -2058,5 +2058,244 @@
 		"digcompedu": ["DCEdu 6.1"],
 		"hub": "/informatica-base/",
 		"order": 3
-	}
+	},
+    {
+        "path": "/programmazione-oggetti/paradigma-oggetti/",
+        "label": "Il paradigma a oggetti",
+        "short": "Paradigma a oggetti",
+        "cat": "guide",
+        "emoji": "🧭",
+        "tags": [
+            "c++",
+            "oop",
+            "programmazione a oggetti",
+            "paradigma",
+            "astrazione",
+            "incapsulamento",
+            "itis",
+            "sia"
+        ],
+        "meta": "Passo 1 · Solo teoria · C++",
+        "description": "Programmazione procedurale e a oggetti a confronto: classi, oggetti e i quattro concetti chiave.",
+        "featured": false,
+        "active": true,
+        "hub": "/programmazione-oggetti/",
+        "order": 0,
+        "digcomp": [
+            "DC 5.1"
+        ],
+        "digcomp_level": "foundation",
+        "digcompedu": [
+            "DCEdu 2.2"
+        ]
+    },
+    {
+        "path": "/programmazione-oggetti/classi-oggetti/",
+        "label": "Classi, oggetti e incapsulamento",
+        "short": "Classi e oggetti",
+        "cat": "guide",
+        "emoji": "📦",
+        "tags": [
+            "c++",
+            "oop",
+            "programmazione a oggetti",
+            "classe",
+            "oggetto",
+            "incapsulamento",
+            "uml",
+            "itis",
+            "sia"
+        ],
+        "meta": "Passo 2 · Codice ed esercizio · C++",
+        "description": "Da struct a class: attributi, metodi, public e private, getter e setter, diagramma UML.",
+        "featured": false,
+        "active": true,
+        "hub": "/programmazione-oggetti/",
+        "order": 1,
+        "digcomp": [
+            "DC 5.1"
+        ],
+        "digcomp_level": "foundation",
+        "digcompedu": [
+            "DCEdu 2.2"
+        ]
+    },
+    {
+        "path": "/programmazione-oggetti/costruttori-distruttori/",
+        "label": "Costruttori",
+        "short": "Costruttori",
+        "cat": "guide",
+        "emoji": "🏗️",
+        "tags": [
+            "c++",
+            "oop",
+            "programmazione a oggetti",
+            "costruttore",
+            "distruttore",
+            "this",
+            "itis",
+            "sia"
+        ],
+        "meta": "Passo 3 · Codice ed esercizio · C++",
+        "description": "Costruttori di default e con parametri, this, lista di inizializzazione e distruttore.",
+        "featured": false,
+        "active": true,
+        "hub": "/programmazione-oggetti/",
+        "order": 2,
+        "digcomp": [
+            "DC 5.1"
+        ],
+        "digcomp_level": "foundation",
+        "digcompedu": [
+            "DCEdu 2.2"
+        ]
+    },
+    {
+        "path": "/programmazione-oggetti/overload/",
+        "label": "Overload",
+        "short": "Overload",
+        "cat": "guide",
+        "emoji": "🔀",
+        "tags": [
+            "c++",
+            "oop",
+            "programmazione a oggetti",
+            "overload",
+            "overloading",
+            "itis",
+            "sia"
+        ],
+        "meta": "Passo 4 · Codice ed esercizio · C++",
+        "description": "Metodi e funzioni con lo stesso nome e parametri diversi: come sceglie il compilatore.",
+        "featured": false,
+        "active": true,
+        "hub": "/programmazione-oggetti/",
+        "order": 3,
+        "digcomp": [
+            "DC 5.1"
+        ],
+        "digcomp_level": "foundation",
+        "digcompedu": [
+            "DCEdu 2.2"
+        ]
+    },
+    {
+        "path": "/programmazione-oggetti/relazioni-classi/",
+        "label": "Relazioni tra classi",
+        "short": "Relazioni tra classi",
+        "cat": "guide",
+        "emoji": "🔗",
+        "tags": [
+            "c++",
+            "oop",
+            "programmazione a oggetti",
+            "composizione",
+            "aggregazione",
+            "riferimento",
+            "itis",
+            "sia"
+        ],
+        "meta": "Passo 5 · Codice ed esercizio · C++",
+        "description": "Ha un e usa un: oggetti come attributi e parametri, copia e riferimento, const riferimento.",
+        "featured": false,
+        "active": true,
+        "hub": "/programmazione-oggetti/",
+        "order": 4,
+        "digcomp": [
+            "DC 5.1"
+        ],
+        "digcomp_level": "intermediate",
+        "digcompedu": [
+            "DCEdu 2.2"
+        ]
+    },
+    {
+        "path": "/programmazione-oggetti/ereditarieta/",
+        "label": "Ereditarietà",
+        "short": "Ereditarietà",
+        "cat": "guide",
+        "emoji": "🌳",
+        "tags": [
+            "c++",
+            "oop",
+            "programmazione a oggetti",
+            "ereditarietà",
+            "protected",
+            "classe derivata",
+            "itis",
+            "sia"
+        ],
+        "meta": "Passo 6 · Codice ed esercizio · C++",
+        "description": "Classe base e derivata, protected, costruttori e ridefinizione dei metodi.",
+        "featured": false,
+        "active": true,
+        "hub": "/programmazione-oggetti/",
+        "order": 5,
+        "digcomp": [
+            "DC 5.1"
+        ],
+        "digcomp_level": "intermediate",
+        "digcompedu": [
+            "DCEdu 2.2"
+        ]
+    },
+    {
+        "path": "/programmazione-oggetti/polimorfismo/",
+        "label": "Polimorfismo",
+        "short": "Polimorfismo",
+        "cat": "guide",
+        "emoji": "🎭",
+        "tags": [
+            "c++",
+            "oop",
+            "programmazione a oggetti",
+            "polimorfismo",
+            "virtual",
+            "classe astratta",
+            "itis",
+            "sia"
+        ],
+        "meta": "Passo 7 · Codice ed esercizio · C++",
+        "description": "virtual e override, classi astratte, differenza tra overload e ridefinizione.",
+        "featured": false,
+        "active": true,
+        "hub": "/programmazione-oggetti/",
+        "order": 6,
+        "digcomp": [
+            "DC 5.1"
+        ],
+        "digcomp_level": "intermediate",
+        "digcompedu": [
+            "DCEdu 2.2"
+        ]
+    },
+    {
+        "path": "/programmazione-oggetti/membri-statici/",
+        "label": "Membri static",
+        "short": "Membri static",
+        "cat": "guide",
+        "emoji": "🔢",
+        "tags": [
+            "c++",
+            "oop",
+            "programmazione a oggetti",
+            "static",
+            "contatore",
+            "itis",
+            "sia"
+        ],
+        "meta": "Approfondimento · Codice ed esercizio · C++",
+        "description": "Attributi e metodi della classe: contatori e numeri assegnati in automatico.",
+        "featured": false,
+        "active": true,
+        "hub": "/programmazione-oggetti/",
+        "order": 7,
+        "digcomp": [
+            "DC 5.1"
+        ],
+        "digcomp_level": "intermediate",
+        "digcompedu": [
+            "DCEdu 2.2"
+        ]
+    }
 ]
