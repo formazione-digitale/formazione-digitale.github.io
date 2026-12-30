@@ -1,4 +1,4 @@
-# Creatore PDF a blocchi (V1.1)
+# Creatore PDF a blocchi (V1.2)
 
 Motore indipendente dai contenuti: si scelgono i blocchi, si riordinano, si dà un titolo,
 si vede l'anteprima A4 e si salva il PDF con la stampa del browser.
@@ -11,9 +11,10 @@ si vede l'anteprima A4 e si salva il PDF con la stampa del browser.
 CreatorePdf.apri({
   chiave: 'mio-progetto',          // nome con cui si ricordano scelta e ordine
   titolo: 'Scheda personale',
-  blocchi: [
-    { id: 'a', titolo: 'Primo blocco', gruppo: 'Teoria', opzionale: false,
-      parti: [ { tipo: 'testo', testo: 'Ciao' } ] }
+  intestazione: 'Crea il tuo PDF', // titolo della finestra (facoltativo)
+  blocchi: [                       // un riquadro per blocco, una spunta per sezione
+    { id: 'a', titolo: 'Primo argomento', opzionale: false,
+      sezioni: [ { nome: 'Teoria', parti: [ { tipo: 'testo', testo: 'Ciao' } ] } ] }
   ]
 });
 </script>

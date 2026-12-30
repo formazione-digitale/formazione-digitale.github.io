@@ -1,4 +1,4 @@
-/* Schede: player (Leggi, Prevedi, Esegui, Confronta), V1.1. I contenuti arrivano come dati. */
+/* Schede: player (Leggi, Prevedi, Esegui, Confronta), V1.2. I contenuti arrivano come dati. */
 (function () {
   'use strict';
   const NOMI = ['Leggi', 'Prevedi', 'Esegui', 'Confronta'];
@@ -139,19 +139,12 @@
     if (on) codice.scrollTop = on.offsetTop - codice.clientHeight / 2;
   }
 
-  // --- blocchi per il PDF, ricavati dalle schede: nessuna soluzione ---
+  // --- blocchi per il PDF: un argomento per blocco, senza esercizi ---
   function blocchi() {
-    const schemi = (cfg.schemi || []).map(b => ({ ...b, gruppo: 'Schema' }));
-    return schemi.concat(cfg.schede.flatMap(s => {
-      const extra = { opzionale: !!s.opzionale };
-      return [
-        { ...extra, id: s.id + '-spiega', titolo: s.titolo, gruppo: 'Spiegazione',
-          parti: [{ tipo: 'testo', testo: s.regola }, { tipo: 'elenco', voci: s.punti }] },
-        { ...extra, id: s.id + '-esempio', titolo: 'Esempio: ' + s.titolo, gruppo: 'Esempio',
-          parti: [{ tipo: 'codice', testo: s.codice }, { tipo: 'testo', testo: 'Che cosa stampa?' }, { tipo: 'righe', quante: 4 }] },
-        { ...extra, id: s.id + '-prova', titolo: 'Esercizio: ' + s.titolo, gruppo: 'Esercizio',
-          parti: [{ tipo: 'testo', testo: s.prova }, { tipo: 'righe', quante: 14 }] }];
-    }));
+    const schemi = (cfg.schemi || []).map(b => ({ id: b.id, titolo: b.titolo, opzionale: !!b.opzionale, sezioni: [{ nome: 'Schema', parti: b.parti }] }));
+    return schemi.concat(cfg.schede.map(s => ({ id: s.id, titolo: s.titolo, opzionale: !!s.opzionale, sezioni: [
+      { nome: 'Spiegazione', parti: [{ tipo: 'testo', testo: s.regola }, { tipo: 'elenco', voci: s.punti }] },
+      { nome: 'Esempio', parti: [{ tipo: 'codice', testo: s.codice }, { tipo: 'testo', testo: 'Stampa:' }, { tipo: 'codice', testo: uscita(s).join('\n') }] }] })));
   }
 
   // --- finestre ---
@@ -164,7 +157,7 @@
     const punti = ['Leggi: guarda la regola e il codice.', 'Prevedi: scrivi che cosa stampa, prima di vederlo.',
       'Esegui: una riga alla volta, guardando console e memoria.', 'Confronta: verde giusto, rosso no. Poi scrivi tu il programma richiesto.'];
     finestra('Come funziona', el('ol', null, ...punti.map(t => el('li', { textContent: t }))),
-      el('p', { textContent: '"Crea PDF" compone una dispensa: spunti i blocchi, li trascini nell’ordine che vuoi e salvi in PDF.' }));
+      el('p', { textContent: '"Crea PDF" compone un ripasso: spunti spiegazioni ed esempi, ordini gli argomenti e salvi in PDF.' }));
   }
   function schema() {
     finestra('Schema degli operatori', ...cfg.schemi.flatMap(b => [el('h3', { textContent: b.titolo }),
@@ -174,7 +167,7 @@
   function testata() {
     $('azioni').append(el('a', { className: 'indietro', href: '../index.html', textContent: '← Java' }),
       cfg.schemi ? bottone('Schema operatori', schema) : '',
-      bottone('⎙ Crea PDF', () => window.CreatorePdf.apri({ chiave: cfg.chiave, titolo: cfg.titoloPdf, blocchi: blocchi() }), 'primo'),
+      bottone('⎙ Crea PDF', () => window.CreatorePdf.apri({ chiave: cfg.chiave, titolo: cfg.titoloPdf, intestazione: 'Crea il tuo PDF di ripasso', blocchi: blocchi() }), 'primo'),
       bottone('? Come funziona', aiuto));
     $('nav').style.setProperty('--colonne', cfg.schede.length);
     $('nav').append(...cfg.schede.map((s, i) => {
