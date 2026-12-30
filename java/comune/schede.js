@@ -1,8 +1,8 @@
-/* Schede: player (Leggi, Prevedi, Esegui, Confronta), V1.3. I contenuti arrivano come dati. */
+/* Schede: player (Leggi, Prevedi, Esegui, Confronta), V1.4. I contenuti arrivano come dati. */
 (function () {
   'use strict';
   const NOMI = ['Leggi', 'Prevedi', 'Esegui', 'Confronta'];
-  const stato = { tab: 0, fase: 0, riga: 0, sbloccata: false };
+  const stato = { tab: 0, fase: 0, riga: 0, sbloccata: false, vista: 'teoria' };
   const previsioni = {};
   let cfg;
   const $ = id => document.getElementById(id);
@@ -19,7 +19,7 @@
 
   function vai(fase) { stato.fase = fase; if (fase === 2) stato.riga = 0; disegna(); }
   function scegli(tab) {
-    Object.assign(stato, { tab, fase: 0, riga: 0, sbloccata: false });
+    Object.assign(stato, { tab, fase: 0, riga: 0, sbloccata: false, vista: 'teoria' });
     disegna();
     window.scrollTo(0, 0);
   }
@@ -60,10 +60,35 @@
     return 'Guarda la riga gialla e che cosa cambia qui sotto.';
   }
 
+  // --- linguette Teoria / Esempio (solo nelle schede che hanno la teoria) ---
+  const elencoPunti = s => el('ul', null, ...s.punti.map(t => el('li', { textContent: t })));
+  function lezione(s) {
+    const t = s.teoria;
+    const titolo = testo => el('h3', { textContent: testo });
+    return el('div', { className: 'lezione' },
+      titolo('Che cos’è e a che cosa serve'), ...t.cose.map(c => el('p', { textContent: c })),
+      titolo('Come si scrive'), listato(t.sintassi, 0),
+      titolo('Da ricordare'), elencoPunti(s),
+      titolo('⚠ Errore tipico'), listato(t.erroreCodice, 0), el('p', { textContent: t.errore }));
+  }
+
+  function apriVista(vista) {
+    stato.vista = vista;
+    disegna();
+    window.scrollTo(0, 0);
+  }
+  function linguette() {
+    return el('div', { className: 'linguette' }, ...[['teoria', 'Teoria'], ['esempio', 'Esempio']].map(([id, nome]) => {
+      const b = bottone(nome, () => apriVista(id));
+      b.setAttribute('aria-pressed', stato.vista === id);
+      return b;
+    }));
+  }
+
   // --- le quattro fasi ---
   function faseLeggi() {
     return [el('h3', { textContent: 'Leggi il codice' }),
-      el('ul', null, ...scheda().punti.map(t => el('li', { textContent: t }))),
+      scheda().teoria ? null : elencoPunti(scheda()),
       el('p', { textContent: 'Poi leggi il programma partendo dal main e segui le chiamate.' }),
       bottone('Ho letto, faccio la previsione →', () => vai(1), 'primo')];
   }
@@ -129,22 +154,34 @@
     const p = stato.fase === 2 && stato.riga ? s.passi[stato.riga - 1] : null;
     const codice = listato(s.codice, p ? p.r : 0);
     const corpo = [faseLeggi, fasePrevedi, faseEsegui, faseConfronta][stato.fase]();
-    $('scheda').replaceChildren(
-      el('div', { className: 'intro' }, el('h2', { textContent: s.titolo }), el('div', { className: 'regola', textContent: s.regola })),
-      barraPassi(),
+    const esempio = () => [barraPassi(),
       el('div', { className: 'cols' },
         el('div', { className: 'finestra' }, el('div', { className: 'barra' }, el('i'), el('i'), el('i'), 'Main.java'), codice),
-        el('div', { className: 'pannello' }, el('div', { className: 'tag', textContent: 'PASSO ' + (stato.fase + 1) + ' DI 4' }), ...corpo)));
+        el('div', { className: 'pannello' }, el('div', { className: 'tag', textContent: 'PASSO ' + (stato.fase + 1) + ' DI 4' }), ...corpo))];
+    const teoria = () => [lezione(s), el('div', { className: 'row' }, bottone('Vai all’esempio →', () => apriVista('esempio'), 'primo'))];
+    $('scheda').replaceChildren(
+      el('div', { className: 'intro' }, el('h2', { textContent: s.titolo }), el('div', { className: 'regola', textContent: s.regola })),
+      ...(s.teoria ? [linguette()] : []),
+      ...(s.teoria && stato.vista === 'teoria' ? teoria() : esempio()));
     [...$('nav').children].forEach((b, i) => b.setAttribute('aria-pressed', i === stato.tab));
     const on = codice.querySelector('.on');
-    if (on) codice.scrollTop = on.offsetTop - codice.clientHeight / 2;
+    if (on && codice.isConnected) codice.scrollTop = on.offsetTop - codice.clientHeight / 2;
   }
 
   // --- blocchi per il PDF: un argomento per blocco, senza esercizi ---
+  function partiSpiegazione(s) {
+    const testo = x => ({ tipo: 'testo', testo: x });
+    const codice = x => ({ tipo: 'codice', testo: x });
+    const base = [testo(s.regola), ...((s.teoria && s.teoria.cose.map(testo)) || [])];
+    const punti = { tipo: 'elenco', voci: s.punti };
+    if (!s.teoria) return [...base, punti];
+    return [...base, testo('Come si scrive:'), codice(s.teoria.sintassi), testo('Da ricordare:'), punti,
+      testo('Errore tipico:'), codice(s.teoria.erroreCodice), { tipo: 'nota', testo: s.teoria.errore }];
+  }
   function blocchi() {
     const schemi = (cfg.schemi || []).map(b => ({ id: b.id, titolo: b.titolo, opzionale: !!b.opzionale, sezioni: [{ nome: 'Schema', parti: b.parti }] }));
     return schemi.concat(cfg.schede.map(s => ({ id: s.id, titolo: s.titolo, opzionale: !!s.opzionale, sezioni: [
-      { nome: 'Spiegazione', parti: [{ tipo: 'testo', testo: s.regola }, { tipo: 'elenco', voci: s.punti }] },
+      { nome: 'Spiegazione', parti: partiSpiegazione(s) },
       { nome: 'Esempio', parti: [{ tipo: 'codice', testo: s.codice }, { tipo: 'testo', testo: 'Stampa:' }, { tipo: 'codice', testo: uscita(s).join('\n') }] }] })));
   }
 

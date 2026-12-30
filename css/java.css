@@ -111,3 +111,9 @@ a.indietro{padding:5px 12px;font-size:.92rem;border-radius:10px;background:var(-
 .presenta ol{display:flex;flex-wrap:wrap;gap:8px 30px;margin:8px 0 0;padding-left:20px}
 .ver-indice{text-align:center;color:var(--mu);font-size:.75rem}
 @media (max-width:760px){.carte{grid-template-columns:minmax(0,1fr)}}
+.linguette{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0 0;border-bottom:3px solid var(--ac)}
+.linguette button{border-radius:12px 12px 0 0;font-weight:700;padding:11px}
+.lezione{background:var(--box);border:1px solid var(--ln);border-radius:14px;padding:6px 18px 14px;margin:12px 0 18px}
+.lezione h3{margin:14px 0 6px;color:var(--ac)}.lezione p{margin:0 0 8px}.lezione pre.codice{padding:10px 0}
+.carte.quattro{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:760px){.carte.quattro{grid-template-columns:repeat(2,minmax(0,1fr))}}
