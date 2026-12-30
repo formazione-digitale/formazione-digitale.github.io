@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ripasso Java</title>
+<style>
+:root{--bg:#eef1f8;--box:#fff;--tx:#172033;--mu:#5d6880;--ln:#dbe1ee;--ac:#4338ca;--ac2:#0e7490;--on:#fff;--soft:#eef0ff;--hl:#ffe58a;--code:#111827;--ctx:#e5e9f5;--ok:#15803d;--okbg:#dcfce7;--ko:#b91c1c;--kobg:#fee2e2}
+@media (prefers-color-scheme:dark){:root{--bg:#0f121a;--box:#191e2a;--tx:#e8ebf3;--mu:#9ca6bb;--ln:#2e3646;--ac:#8b83ff;--ac2:#22a5c4;--on:#0f121a;--soft:#232845;--code:#0a0d14;--okbg:#10351f;--ok:#6ee7a0;--kobg:#3d1618;--ko:#fca5a5}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,"Segoe UI",sans-serif}
+header{background:linear-gradient(120deg,#3730a3,#0e7490);color:#fff;padding:14px 16px}
+.wrap{max-width:1100px;margin:auto}
+header .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+h1{font-size:1.45rem;margin:0}h2{font-size:1.35rem;margin:0}h3{font-size:1.05rem;margin:0 0 6px}
+button{font:inherit;color:var(--tx);background:var(--box);border:1px solid var(--ln);border-radius:10px;padding:8px 14px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--ac)}
+button:disabled{opacity:.4;cursor:default}
+header button{background:#ffffff22;border-color:#ffffff66;color:#fff;font-weight:600}
+.primo{background:var(--ac);border-color:var(--ac);color:var(--on);font-weight:700;padding:11px 18px}
+.link{background:none;border:0;color:var(--mu);text-decoration:underline;padding:8px 4px}
+main{padding:14px 16px 40px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#nav{display:flex;flex-wrap:wrap;gap:10px}
+.lez{background:var(--box);border-radius:12px;padding:8px 10px;box-shadow:0 1px 3px #0001}
+.lez small{display:block;color:var(--mu);font-weight:700;font-size:.75rem;margin-bottom:4px}
+.lez button{padding:5px 10px;font-size:.92rem}
+button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:var(--on)}
+.intro{margin:18px 0 10px}
+.regola{background:var(--soft);border-left:5px solid var(--ac);border-radius:8px;padding:10px 14px;margin:8px 0}
+.passi{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}
+.passi button{display:flex;gap:8px;align-items:center;justify-content:center;font-weight:600;padding:8px 4px}
+.passi b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ln);font-size:.85rem}
+.passi button[aria-current=step]{border:2px solid var(--ac);background:var(--soft);opacity:1}
+.passi button[aria-current=step] b{background:var(--ac);color:var(--on)}
+.cols{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:14px;align-items:start}
+pre{margin:0;font:13.5px/1.6 ui-monospace,Consolas,monospace}
+pre.codice{background:var(--code);color:#e5e9f5;border-radius:14px;padding:12px 0;overflow:auto;position:relative}
+pre .l{display:block;white-space:pre;padding-right:12px;min-height:1.6em;width:max-content;min-width:100%}
+pre .l::before{content:attr(data-n);display:inline-block;width:3.2em;padding-right:1.1em;text-align:right;color:#6b7690}
+pre .on{background:var(--hl);color:#111;font-weight:700}
+pre .on::before{content:"▶ " attr(data-n);color:#111}
+.pannello{position:sticky;top:10px;background:var(--box);border:2px solid var(--ac);border-radius:14px;padding:16px;box-shadow:0 6px 20px #0002}
+.tag{color:var(--ac);font-weight:800;font-size:.8rem;letter-spacing:.05em}
+.nota{background:var(--soft);border-radius:8px;padding:8px 12px;margin:10px 0;min-height:2.6em}
+textarea{width:100%;font:15px ui-monospace,Consolas,monospace;background:var(--bg);color:var(--tx);border:2px solid var(--ln);border-radius:10px;padding:10px;margin:6px 0}
+textarea:focus{border-color:var(--ac);outline:0}
+.vars{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:4px 10px;font:13.5px ui-monospace,Consolas,monospace}
+.pila{display:flex;flex-direction:column-reverse;gap:3px;width:100%}
+.pila span{background:var(--soft);border:1px solid var(--ac);border-radius:6px;padding:2px 10px;font:13.5px ui-monospace,Consolas,monospace}
+.console{background:var(--code);color:#a7f3d0;border-radius:10px;padding:10px 12px;min-height:3.4em;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--ln);padding:7px;text-align:left;vertical-align:top}
+td.mono{font:14px ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-word}
+tr.ok{background:var(--okbg)}tr.ko{background:var(--kobg)}
+.esito{font-weight:800;font-size:1.1rem}
+details{background:var(--box);border-radius:12px;padding:10px 14px;margin-top:14px}
+summary{cursor:pointer;font-weight:700}
+.muto{color:var(--mu)}
+dialog{width:min(860px,94vw);max-height:90vh;background:var(--box);color:var(--tx);border:1px solid var(--ln);border-radius:14px;padding:0 18px 18px}
+dialog::backdrop{background:#0009}
+.top{position:sticky;top:0;background:var(--box);display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--ln);margin-bottom:10px;z-index:1}
+dialog pre.codice{margin-bottom:12px}
+pre.istr{background:var(--bg);border-radius:10px;padding:10px;white-space:pre-wrap;margin-bottom:12px}
+@media (max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}.pannello{order:-1;position:static}pre.codice{max-height:45vh}.passi button{flex-direction:column;gap:2px;font-size:.8rem}}
+
+body{background:radial-gradient(circle at 15% 0,#c7d2fe 0,var(--bg) 45%) fixed,var(--bg)}
+@media (prefers-color-scheme:dark){body{background:radial-gradient(circle at 15% 0,#27235c 0,var(--bg) 50%) fixed,var(--bg)}}
+header{background:none;color:var(--tx);text-align:center}header .wrap{flex-direction:column}
+h1{font-size:2rem}h1::after{content:"";display:block;height:4px;margin-top:4px;border-radius:4px;background:linear-gradient(90deg,#8b83ff,#22c1dc,#f6a93b,#f472b6)}
+header button{background:var(--box);border-color:var(--ln);color:var(--tx)}header button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:var(--on)}
+#nav{justify-content:center;max-width:780px;margin:0 auto}
+.tessera{width:180px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px 8px;border-radius:16px;border-bottom:4px solid var(--c);font-weight:700;transition:transform .15s,box-shadow .15s}
+.tessera svg{width:30px;height:30px;fill:none;stroke:var(--c);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tessera small{color:var(--mu);font-weight:400;font-size:.72rem}
+.tessera:hover{transform:translateY(-5px);box-shadow:0 10px 24px color-mix(in srgb,var(--c) 45%,transparent);border-color:var(--c)}
+.tessera[aria-pressed=true]{background:color-mix(in srgb,var(--c) 28%,var(--box));border-color:var(--c);color:var(--tx)}
+.l1{--c:#8b83ff}.l2{--c:#22c1dc}.l3{--c:#f6a93b}.l4{--c:#f472b6}
+@media (max-width:560px){.tessera{width:calc(50% - 6px)}}
+button{transition:transform .1s,filter .15s}button:hover:not(:disabled){filter:brightness(1.12);transform:translateY(-1px)}
+.cols{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.finestra{position:sticky;top:10px;background:var(--code);border:1px solid var(--ln);border-radius:14px;overflow:hidden;box-shadow:0 8px 24px #0004}
+.finestra pre.codice{border-radius:0}
+.barra{background:#1c2231;color:#9ca6bb;font-size:.8rem;padding:8px 14px}.barra i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;background:#f87171}.barra i:nth-child(2){background:#fbbf24}.barra i:nth-child(3){background:#4ade80;margin-right:14px}
+.pannello{position:static}
+.tela{background:#0d1018;border-radius:12px;margin:12px 0;padding:6px}
+.scena{width:100%;height:auto;display:block}
+.scena rect,.scena circle,.scena .mobile{transition:all .35s}
+.mem{border:2px solid var(--ac);border-radius:12px;padding:8px 10px;margin:8px 0}.mem small{display:block;font-weight:800;font-size:.72rem;letter-spacing:.05em;color:var(--mu);margin-bottom:5px}
+.mem.obj{border-color:#22c1dc;background:#22c1dc1c}.mem.loc{border:2px dashed #f6a93b;background:#f6a93b1c}
+.hint{background:#ffe58a26;border-left:5px solid #eab308;border-radius:8px;padding:9px 12px;margin:10px 0;font-size:.93rem}
+tr.quasi{background:#eab30833}
+@media (max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}.finestra{position:static}.pannello{order:0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+header{padding:8px 16px}header .wrap{flex-direction:row;justify-content:space-between}h1{font-size:1.4rem}h1::after{height:3px;margin-top:0}
+header button{padding:5px 12px;font-size:.92rem}
+main{padding-top:2px}
+#nav{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;max-width:none}
+.tessera{width:auto;padding:5px 2px;gap:1px;border-radius:10px;border-bottom-width:3px;font-size:.88rem;white-space:nowrap}
+.tessera svg{width:20px;height:20px}
+.tessera:hover{transform:translateY(-3px)}
+.intro{margin:8px 0 4px}h2{font-size:1.15rem}.regola{margin:4px 0;padding:6px 12px;font-size:.93rem}
+.passi{margin:6px 0}.passi button{padding:4px}
+@media (max-width:640px){#nav{grid-template-columns:repeat(4,minmax(0,1fr))}.tessera{width:auto;font-size:.8rem}header .wrap{justify-content:center}}
+a.scarica{padding:5px 12px;font-size:.92rem;border-radius:10px;background:var(--ac);color:var(--on);font-weight:700;text-decoration:none}
+h1 .ver{font-size:.75rem;font-weight:400;color:var(--mu)}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Ripasso Java <small class="ver">V1.2</small></h1><div class="row" id="azioni"></div></div></header>
+<main class="wrap"><nav id="nav"></nav><section id="scheda"></section></main>
+<dialog id="dlg"></dialog>
+<script>
+const D = {"T": [{"titolo": "1. if e return", "regola": "Il primo return che viene eseguito chiude il metodo. Una variabile locale vive solo dentro il metodo: cambiarla non tocca l'attributo.", "fare": [1], "anche": [4, 8], "varianti": [{"nome": "", "codice": "class Ascensore {\n    private int piano = 2;\n\n    public String chiama(int richiesto) {\n        int salti = richiesto - piano;\n        if (salti == 0) {\n            return \"gia qui\";\n        }\n        if (salti < 0) {\n            salti = -salti;\n        }\n        return \"salti \" + salti + \" dal piano \" + piano;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Ascensore a = new Ascensore();\n        System.out.println(a.chiama(2));\n        System.out.println(a.chiama(0));\n    }\n}", "passi": [[18, {"o": {"piano": 2}, "l": {}, "s": ["main"], "h": "Nessun costruttore scritto: Java ne crea uno vuoto, e piano parte da 2 per via della dichiarazione."}, null, "Nasce l'oggetto."], [19, {"o": {"piano": 2}, "l": {}, "s": ["main"], "h": ""}, null, "Prima chiamata."], [5, {"o": {"piano": 2}, "l": {"richiesto": 2, "salti": 0}, "s": ["main", "chiama"], "h": ""}, null, "Nasce la variabile locale salti: 2 - 2."], [6, {"o": {"piano": 2}, "l": {"richiesto": 2, "salti": 0}, "s": ["main", "chiama"], "h": ""}, null, "Condizione vera."], [7, {"o": {"piano": 2}, "l": {"richiesto": 2, "salti": 0}, "s": ["main", "chiama"], "h": ""}, "gia qui", "Il metodo finisce qui: le righe sotto non esistono per questa chiamata."], [20, {"o": {"piano": 2}, "l": {}, "s": ["main"], "h": ""}, null, "Seconda chiamata. Le locali di prima sono sparite, piano è ancora lì."], [5, {"o": {"piano": 2}, "l": {"richiesto": 0, "salti": -2}, "s": ["main", "chiama"], "h": ""}, null, "0 - 2 fa -2."], [6, {"o": {"piano": 2}, "l": {"richiesto": 0, "salti": -2}, "s": ["main", "chiama"], "h": ""}, null, "Falsa: si prosegue."], [9, {"o": {"piano": 2}, "l": {"richiesto": 0, "salti": -2}, "s": ["main", "chiama"], "h": ""}, null, "Vera."], [10, {"o": {"piano": 2}, "l": {"richiesto": 0, "salti": 2}, "s": ["main", "chiama"], "h": ""}, null, "Cambia solo la variabile locale."], [12, {"o": {"piano": 2}, "l": {"richiesto": 0, "salti": 2}, "s": ["main", "chiama"], "h": ""}, "salti 2 dal piano 2", ""]]}]}, {"titolo": "2. this(...) a cascata", "regola": "this(...) è la prima cosa che succede: si esegue tutto l'altro costruttore, poi si torna e si finisce il proprio. Le stampe escono dal più interno al più esterno.", "fare": [2], "anche": [9], "varianti": [{"nome": "", "codice": "class Razzo {\n    private String nome;\n    private int stadi;\n    private int carburante;\n\n    public Razzo(String nome, int stadi, int carburante) {\n        this.nome = nome;\n        this.stadi = stadi;\n        this.carburante = carburante;\n        System.out.println(\"base \" + nome);\n    }\n\n    public Razzo(String nome, int stadi) {\n        this(nome, stadi, 500);\n        System.out.println(\"pieno \" + carburante);\n    }\n\n    public Razzo(String nome) {\n        this(nome, 2);\n        System.out.println(\"stadi \" + stadi);\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Razzo r = new Razzo(\"Vega\");\n    }\n}", "passi": [[26, {"o": {}, "l": {}, "s": ["main"], "h": ""}, null, "Si chiama il costruttore con 1 parametro."], [19, {"o": {}, "l": {"nome": "\"Vega\""}, "s": ["main", "Razzo(1)"], "h": ""}, null, "Prima di stampare, passa al costruttore con 2 parametri."], [14, {"o": {}, "l": {"nome": "\"Vega\"", "stadi": 2}, "s": ["main", "Razzo(1)", "Razzo(2)"], "h": ""}, null, "E da qui a quello con 3 parametri."], [7, {"o": {"nome": "\"Vega\""}, "l": {"nome": "\"Vega\"", "stadi": 2, "carburante": 500}, "s": ["main", "Razzo(1)", "Razzo(2)", "Razzo(3)"], "h": ""}, null, "Primo attributo."], [8, {"o": {"nome": "\"Vega\"", "stadi": 2}, "l": {"nome": "\"Vega\"", "stadi": 2, "carburante": 500}, "s": ["main", "Razzo(1)", "Razzo(2)", "Razzo(3)"], "h": ""}, null, ""], [9, {"o": {"nome": "\"Vega\"", "stadi": 2, "carburante": 500}, "l": {"nome": "\"Vega\"", "stadi": 2, "carburante": 500}, "s": ["main", "Razzo(1)", "Razzo(2)", "Razzo(3)"], "h": ""}, null, ""], [10, {"o": {"nome": "\"Vega\"", "stadi": 2, "carburante": 500}, "l": {"nome": "\"Vega\"", "stadi": 2, "carburante": 500}, "s": ["main", "Razzo(1)", "Razzo(2)", "Razzo(3)"], "h": ""}, "base Vega", "Prima stampa: il costruttore più interno."], [15, {"o": {"nome": "\"Vega\"", "stadi": 2, "carburante": 500}, "l": {"nome": "\"Vega\"", "stadi": 2}, "s": ["main", "Razzo(1)", "Razzo(2)"], "h": ""}, "pieno 500", "Si torna indietro di un livello."], [20, {"o": {"nome": "\"Vega\"", "stadi": 2, "carburante": 500}, "l": {"nome": "\"Vega\""}, "s": ["main", "Razzo(1)"], "h": ""}, "stadi 2", "Ultima stampa: il costruttore chiamato per primo."]]}]}, {"titolo": "3. Condizioni e negazione", "regola": "Per negare: nega ogni pezzo e scambia && con ||. Anche i segni cambiano: >= diventa <, e <= diventa >.", "fare": [3], "anche": [1, 9], "varianti": [{"nome": "", "codice": "public class Main {\n    public static void main(String[] args) {\n        int eta = 17;\n        boolean tessera = true;\n        boolean entra = eta >= 18 && tessera;\n        boolean fuori = eta < 18 || !tessera;\n        boolean sbagliata = eta < 18 && !tessera;\n        System.out.println(entra);\n        System.out.println(fuori);\n        System.out.println(sbagliata);\n    }\n}", "passi": [[3, {"o": {}, "l": {"eta": 17}, "s": ["main"], "h": ""}, null, ""], [4, {"o": {}, "l": {"eta": 17, "tessera": "true"}, "s": ["main"], "h": ""}, null, ""], [5, {"o": {}, "l": {"eta": 17, "tessera": "true", "entra": "false"}, "s": ["main"], "h": ""}, null, "false && true dà false."], [6, {"o": {}, "l": {"eta": 17, "tessera": "true", "entra": "false", "fuori": "true"}, "s": ["main"], "h": ""}, null, "Negazione corretta: è l'opposto di entra."], [7, {"o": {}, "l": {"eta": 17, "tessera": "true", "entra": "false", "fuori": "true", "sbagliata": "false"}, "s": ["main"], "h": ""}, null, "Ha lasciato &&: non è l'opposto di entra."], [8, {"o": {}, "l": {"eta": 17, "tessera": "true", "entra": "false", "fuori": "true", "sbagliata": "false"}, "s": ["main"], "h": ""}, "false", ""], [9, {"o": {}, "l": {"eta": 17, "tessera": "true", "entra": "false", "fuori": "true", "sbagliata": "false"}, "s": ["main"], "h": ""}, "true", ""], [10, {"o": {}, "l": {"eta": 17, "tessera": "true", "entra": "false", "fuori": "true", "sbagliata": "false"}, "s": ["main"], "h": ""}, "false", ""]]}]}, {"titolo": "4. throw", "regola": "Il throw interrompe il metodo in quel punto, e anche chi lo aveva chiamato. Ciò che è già stampato o modificato resta.", "fare": [4], "anche": [5, 6, 9, 10], "varianti": [{"nome": "", "codice": "class Cassa {\n    private int saldo = 50;\n\n    public void preleva(int euro) {\n        System.out.println(\"richiesta \" + euro);\n        if (euro > saldo) {\n            throw new IllegalArgumentException(\"saldo \" + saldo);\n        }\n        saldo = saldo - euro;\n        System.out.println(\"resta \" + saldo);\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Cassa c = new Cassa();\n        c.preleva(20);\n        c.preleva(40);\n        c.preleva(5);\n        System.out.println(\"fine\");\n    }\n}", "passi": [[16, {"o": {"saldo": 50}, "l": {}, "s": ["main"], "h": "Nessun costruttore scritto: Java ne crea uno vuoto, e saldo parte da 50 per via della dichiarazione."}, null, ""], [17, {"o": {"saldo": 50}, "l": {}, "s": ["main"], "h": ""}, null, ""], [5, {"o": {"saldo": 50}, "l": {"euro": 20}, "s": ["main", "preleva"], "h": ""}, "richiesta 20", ""], [6, {"o": {"saldo": 50}, "l": {"euro": 20}, "s": ["main", "preleva"], "h": ""}, null, "20 > 50 è falso."], [9, {"o": {"saldo": 30}, "l": {"euro": 20}, "s": ["main", "preleva"], "h": ""}, null, ""], [10, {"o": {"saldo": 30}, "l": {"euro": 20}, "s": ["main", "preleva"], "h": ""}, "resta 30", ""], [18, {"o": {"saldo": 30}, "l": {}, "s": ["main"], "h": ""}, null, ""], [5, {"o": {"saldo": 30}, "l": {"euro": 40}, "s": ["main", "preleva"], "h": ""}, "richiesta 40", "La stampa viene prima del controllo: si vede."], [6, {"o": {"saldo": 30}, "l": {"euro": 40}, "s": ["main", "preleva"], "h": ""}, null, "40 > 30 è vero."], [7, {"o": {"saldo": 30}, "l": {"euro": 40}, "s": ["main", "preleva"], "h": ""}, "ECC saldo 30", "Si ferma tutto: preleva(5) e \"fine\" non vengono eseguiti."]]}]}, {"titolo": "5. Pila di chiamate, cicli, %", "regola": "Ogni metodo chiamato si mette sopra chi lo chiama, che resta fermo su quella riga. i % n è il resto: gira tra 0 e n-1.", "fare": [5], "anche": [10], "varianti": [{"nome": "", "codice": "class Coda {\n    private String[] nomi = {\"Ada\", \"Bo\", \"Cy\"};\n\n    public void servi(int numero) {\n        String nome = nomi[numero % nomi.length];\n        System.out.println(numero + \" \" + nome);\n    }\n\n    public void giornata(int quanti) {\n        for (int i = 0; i < quanti; i++) {\n            servi(i * 2);\n        }\n        System.out.println(\"chiuso\");\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Coda c = new Coda();\n        c.giornata(3);\n    }\n}", "passi": [[19, {"o": {"nomi": "Ada, Bo, Cy"}, "l": {}, "s": ["main"], "h": "Nessun costruttore scritto: Java ne crea uno vuoto, e nomi contiene già i tre nomi per via della dichiarazione."}, null, ""], [20, {"o": {"nomi": "Ada, Bo, Cy"}, "l": {}, "s": ["main"], "h": ""}, null, ""], [10, {"o": {"nomi": "Ada, Bo, Cy"}, "l": {"quanti": 3, "i": 0}, "s": ["main", "giornata"], "h": ""}, null, ""], [11, {"o": {"nomi": "Ada, Bo, Cy"}, "l": {"quanti": 3, "i": 0}, "s": ["main", "giornata"], "h": ""}, null, ""], [5, {"o": {"nomi": "Ada, Bo, Cy"}, "l": {"numero": 0, "nome": "\"Ada\""}, "s": ["main", "giornata", "servi"], "h": ""}, null, "0 % 3 = 0"], [6, {"o": {"nomi": "Ada, Bo, Cy"}, "l": {"numero": 0, "nome": "\"Ada\""}, "s": ["main", "giornata", "servi"], "h": ""}, "0 Ada", "servi finisce e si torna in giornata."], [11, {"o": {"nomi": "Ada, Bo, Cy"}, "l": {"quanti": 3, "i": 1}, "s": ["main", "giornata"], "h": ""}, null, ""], [5, {"o": {"nomi": "Ada, Bo, Cy"}, "l": {"numero": 2, "nome": "\"Cy\""}, "s": ["main", "giornata", "servi"], "h": ""}, null, "2 % 3 = 2"], [6, {"o": {"nomi": "Ada, Bo, Cy"}, "l": {"numero": 2, "nome": "\"Cy\""}, "s": ["main", "giornata", "servi"], "h": ""}, "2 Cy", "servi finisce e si torna in giornata."], [11, {"o": {"nomi": "Ada, Bo, Cy"}, "l": {"quanti": 3, "i": 2}, "s": ["main", "giornata"], "h": ""}, null, ""], [5, {"o": {"nomi": "Ada, Bo, Cy"}, "l": {"numero": 4, "nome": "\"Bo\""}, "s": ["main", "giornata", "servi"], "h": ""}, null, "4 % 3 = 1"], [6, {"o": {"nomi": "Ada, Bo, Cy"}, "l": {"numero": 4, "nome": "\"Bo\""}, "s": ["main", "giornata", "servi"], "h": ""}, "4 Bo", "servi finisce e si torna in giornata."], [13, {"o": {"nomi": "Ada, Bo, Cy"}, "l": {"quanti": 3}, "s": ["main", "giornata"], "h": ""}, "chiuso", ""]]}]}, {"titolo": "6. try/catch", "regola": "Il try protegge solo quello che sta dentro. Dopo l'errore si salta il resto del try, si esegue il catch e si continua sotto.", "fare": [6, 7], "anche": [8, 9, 10], "varianti": [{"nome": "try fuori dal ciclo", "codice": "public class Main {\n    public static void main(String[] args) {\n        String[] dati = {\"4\", \"x\", \"7\"};\n        try {\n            for (String s : dati) {\n                System.out.println(Integer.parseInt(s) * 2);\n            }\n        } catch (NumberFormatException e) {\n            System.out.println(\"stop\");\n        }\n        System.out.println(\"fine\");\n    }\n}", "passi": [[3, {"o": {}, "l": {"dati": "4, x, 7"}, "s": ["main"], "h": ""}, null, ""], [4, {"o": {}, "l": {"dati": "4, x, 7"}, "s": ["main"], "h": ""}, null, ""], [5, {"o": {}, "l": {"dati": "4, x, 7", "s": "\"4\""}, "s": ["main"], "h": ""}, null, ""], [6, {"o": {}, "l": {"dati": "4, x, 7", "s": "\"4\""}, "s": ["main"], "h": ""}, "8", ""], [5, {"o": {}, "l": {"dati": "4, x, 7", "s": "\"x\""}, "s": ["main"], "h": ""}, null, ""], [6, {"o": {}, "l": {"dati": "4, x, 7", "s": "\"x\""}, "s": ["main"], "h": ""}, null, "parseInt lancia l'eccezione."], [8, {"o": {}, "l": {"dati": "4, x, 7", "s": "\"x\""}, "s": ["main"], "h": ""}, null, "Si esce dal try, quindi anche dal ciclo."], [9, {"o": {}, "l": {"dati": "4, x, 7"}, "s": ["main"], "h": ""}, "stop", "Il 7 non viene mai letto."], [11, {"o": {}, "l": {"dati": "4, x, 7"}, "s": ["main"], "h": ""}, "fine", "Dopo il catch si prosegue."]]}, {"nome": "try dentro il ciclo", "codice": "public class Main {\n    public static void main(String[] args) {\n        String[] dati = {\"4\", \"x\", \"7\"};\n        for (String s : dati) {\n            try {\n                System.out.println(Integer.parseInt(s) * 2);\n            } catch (NumberFormatException e) {\n                System.out.println(\"scarto \" + s);\n            }\n        }\n        System.out.println(\"fine\");\n    }\n}", "passi": [[3, {"o": {}, "l": {"dati": "4, x, 7"}, "s": ["main"], "h": ""}, null, ""], [4, {"o": {}, "l": {"dati": "4, x, 7", "s": "\"4\""}, "s": ["main"], "h": ""}, null, ""], [6, {"o": {}, "l": {"dati": "4, x, 7", "s": "\"4\""}, "s": ["main"], "h": ""}, "8", ""], [4, {"o": {}, "l": {"dati": "4, x, 7", "s": "\"x\""}, "s": ["main"], "h": ""}, null, ""], [6, {"o": {}, "l": {"dati": "4, x, 7", "s": "\"x\""}, "s": ["main"], "h": ""}, null, "parseInt lancia l'eccezione."], [7, {"o": {}, "l": {"dati": "4, x, 7", "s": "\"x\""}, "s": ["main"], "h": ""}, null, ""], [8, {"o": {}, "l": {"dati": "4, x, 7", "s": "\"x\""}, "s": ["main"], "h": ""}, "scarto x", "Il catch è dentro il ciclo: si passa al giro dopo."], [4, {"o": {}, "l": {"dati": "4, x, 7", "s": "\"7\""}, "s": ["main"], "h": ""}, null, ""], [6, {"o": {}, "l": {"dati": "4, x, 7", "s": "\"7\""}, "s": ["main"], "h": ""}, "14", ""], [11, {"o": {}, "l": {"dati": "4, x, 7"}, "s": ["main"], "h": ""}, "fine", "Dopo il catch si prosegue."]]}]}, {"titolo": "7. Stato dopo l'errore", "regola": "Un'eccezione non annulla le modifiche già fatte. Per lasciare l'oggetto com'era, prima si controlla e poi si modifica.", "fare": [8], "anche": [4, 6], "varianti": [{"nome": "modifica prima", "codice": "class Sala {\n    int posti = 8;\n\n    public void prenota(int n) {\n        posti = posti + n;\n        if (posti > 10) {\n            throw new IllegalArgumentException(\"pieno\");\n        }\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Sala s = new Sala();\n        try {\n            s.prenota(5);\n        } catch (IllegalArgumentException e) {\n            System.out.println(e.getMessage());\n        }\n        System.out.println(\"posti \" + s.posti);\n    }\n}", "passi": [[14, {"o": {"posti": 8}, "l": {}, "s": ["main"], "h": "Nessun costruttore scritto: Java ne crea uno vuoto, e posti parte da 8 per via della dichiarazione."}, null, ""], [16, {"o": {"posti": 8}, "l": {}, "s": ["main"], "h": ""}, null, ""], [5, {"o": {"posti": 13}, "l": {"n": 5}, "s": ["main", "prenota"], "h": ""}, null, "L'attributo cambia subito."], [6, {"o": {"posti": 13}, "l": {"n": 5}, "s": ["main", "prenota"], "h": ""}, null, "13 > 10 è vero."], [7, {"o": {"posti": 13}, "l": {"n": 5}, "s": ["main", "prenota"], "h": ""}, null, "L'eccezione non annulla la modifica."], [18, {"o": {"posti": 13}, "l": {}, "s": ["main"], "h": ""}, "pieno", ""], [20, {"o": {"posti": 13}, "l": {}, "s": ["main"], "h": ""}, "posti 13", "Lo stato resta quello lasciato dal metodo."]]}, {"nome": "controllo prima", "codice": "class Sala {\n    int posti = 8;\n\n    public void prenota(int n) {\n        if (posti + n > 10) {\n            throw new IllegalArgumentException(\"pieno\");\n        }\n        posti = posti + n;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Sala s = new Sala();\n        try {\n            s.prenota(5);\n        } catch (IllegalArgumentException e) {\n            System.out.println(e.getMessage());\n        }\n        System.out.println(\"posti \" + s.posti);\n    }\n}", "passi": [[14, {"o": {"posti": 8}, "l": {}, "s": ["main"], "h": "Nessun costruttore scritto: Java ne crea uno vuoto, e posti parte da 8 per via della dichiarazione."}, null, ""], [16, {"o": {"posti": 8}, "l": {}, "s": ["main"], "h": ""}, null, ""], [5, {"o": {"posti": 8}, "l": {"n": 5}, "s": ["main", "prenota"], "h": ""}, null, "8 + 5 = 13 > 10: si controlla prima di toccare l'attributo."], [6, {"o": {"posti": 8}, "l": {"n": 5}, "s": ["main", "prenota"], "h": ""}, null, ""], [18, {"o": {"posti": 8}, "l": {}, "s": ["main"], "h": ""}, "pieno", ""], [20, {"o": {"posti": 8}, "l": {}, "s": ["main"], "h": ""}, "posti 8", "Lo stato resta quello lasciato dal metodo."]]}]}, {"titolo": "8. Stringhe e char", "regola": "charAt conta da 0. Un char è anche un numero: c - '0' dà la cifra, 'a' + 1 dà il codice di b. Con + e una String si incolla, non si somma.", "fare": [10], "anche": [3, 5, 7, 9], "varianti": [{"nome": "", "codice": "public class Main {\n    public static void main(String[] args) {\n        String s = \"d7-45\";\n        char c = s.charAt(0);\n        System.out.println((char) (c + 2));\n        int cifra = s.charAt(1) - '0';\n        System.out.println(cifra + 1);\n        int n = Integer.parseInt(s.substring(s.indexOf('-') + 1));\n        System.out.println(n + 1);\n        System.out.println(\"\" + cifra + 1);\n        System.out.println(Character.toUpperCase(c));\n        System.out.println(Character.getNumericValue(c));\n    }\n}", "passi": [[3, {"o": {}, "l": {"s": "\"d7-45\""}, "s": ["main"], "h": ""}, null, "Indici: d=0, 7=1, -=2, 4=3, 5=4."], [4, {"o": {}, "l": {"s": "\"d7-45\"", "c": "'d'"}, "s": ["main"], "h": ""}, null, ""], [5, {"o": {}, "l": {"s": "\"d7-45\"", "c": "'d'"}, "s": ["main"], "h": ""}, "f", "Due lettere dopo d."], [6, {"o": {}, "l": {"s": "\"d7-45\"", "c": "'d'", "cifra": 7}, "s": ["main"], "h": ""}, null, "Il carattere '7' meno il carattere '0'."], [7, {"o": {}, "l": {"s": "\"d7-45\"", "c": "'d'", "cifra": 7}, "s": ["main"], "h": ""}, "8", ""], [8, {"o": {}, "l": {"s": "\"d7-45\"", "c": "'d'", "cifra": 7, "n": 45}, "s": ["main"], "h": ""}, null, "Da dopo il trattino fino alla fine."], [9, {"o": {}, "l": {"s": "\"d7-45\"", "c": "'d'", "cifra": 7, "n": 45}, "s": ["main"], "h": ""}, "46", ""], [10, {"o": {}, "l": {"s": "\"d7-45\"", "c": "'d'", "cifra": 7, "n": 45}, "s": ["main"], "h": ""}, "71", "Da sinistra: prima una String, quindi si incolla."], [11, {"o": {}, "l": {"s": "\"d7-45\"", "c": "'d'", "cifra": 7, "n": 45}, "s": ["main"], "h": ""}, "D", ""], [12, {"o": {}, "l": {"s": "\"d7-45\"", "c": "'d'", "cifra": 7, "n": 45}, "s": ["main"], "h": ""}, "13", "Per le lettere: a vale 10, b 11, c 12, d 13."]]}]}], "E": [{"n": 1, "titolo": "Il boccaporto", "file": [["Boccaporto.java", "package es01;\n\npublic class Boccaporto {\n    private int pressione;\n    private boolean sigillato;\n\n    public Boccaporto(int pressione, boolean sigillato) {\n        this.pressione = pressione;\n        this.sigillato = sigillato;\n    }\n\n    public boolean isApribile(int pressioneEsterna) {\n        if (sigillato) {\n            return false;\n        }\n        int differenza = pressione - pressioneEsterna;\n        if (differenza < 0) {\n            differenza = -differenza;\n        }\n        return differenza <= 3;\n    }\n\n    public String stato(int pressioneEsterna) {\n        if (isApribile(pressioneEsterna)) {\n            return \"aperto\";\n        }\n        if (sigillato) {\n            return \"sigillato\";\n        }\n        return \"squilibrio \" + (pressione - pressioneEsterna);\n    }\n}"]], "run": [["1", "Boccaporto b = new Boccaporto(10, false);\nSystem.out.println(b.isApribile(12));\nSystem.out.println(b.stato(15));"], ["2", "Boccaporto b = new Boccaporto(4, true);\nSystem.out.println(b.stato(4));\nSystem.out.println(b.isApribile(4));"], ["3", "Boccaporto b = new Boccaporto(7, false);\nSystem.out.println(b.stato(2));\nSystem.out.println(b.stato(10));"]], "dom": ["Percorso delle righe di Boccaporto per la chiamata b.stato(15) dell'esecuzione 1:", "Perché, per un boccaporto sigillato, stato(...) non arriva mai alla riga 30? Una frase."]}, {"n": 2, "titolo": "Le capsule", "file": [["Capsula.java", "package es02;\n\npublic class Capsula {\n    private String nome;\n    private int posti;\n    private int profondita;\n\n    public Capsula(String nome, int posti, int profondita) {\n        this.nome = nome;\n        this.posti = posti;\n        this.profondita = profondita;\n        System.out.println(\"varo \" + nome);\n    }\n\n    public Capsula(String nome, int posti) {\n        this(nome, posti, 200);\n        System.out.println(\"profondita standard\");\n    }\n\n    public Capsula(String nome) {\n        this(nome, 2);\n        System.out.println(\"posti standard \" + posti);\n    }\n\n    public void immergi(int metri) {\n        profondita = profondita + metri;\n        System.out.println(nome + \" a \" + profondita);\n    }\n}"]], "run": [["1", "Capsula c = new Capsula(\"Remora\");\nc.immergi(50);"], ["2", "Capsula a = new Capsula(\"Nautilo\", 4);\nCapsula b = new Capsula(\"Ciclide\", 3, 80);\nb.immergi(20);\na.immergi(-100);"], ["3", "Capsula c = new Capsula(\"Murena\", 6, 0);\nCapsula d = new Capsula(\"Murena\");\nd.immergi(0);"]], "dom": ["Percorso delle righe di Capsula per l'esecuzione 1, dal new fino alla fine:", "In che ordine vengono stampate le righe dei tre costruttori quando si chiama quello con un parametro, e perché? Una frase."]}, {"n": 3, "titolo": "Gli scafandri", "file": [["Scafandro.java", "package es03;\n\npublic class Scafandro {\n    private int ossigeno;\n    private int livello;\n    private boolean riparato;\n\n    public Scafandro(String sigla) {\n        livello = Character.getNumericValue(sigla.charAt(1));\n        ossigeno = Integer.parseInt(sigla.substring(sigla.indexOf('-') + 1));\n        riparato = Character.isUpperCase(sigla.charAt(0));\n    }\n\n    public boolean isUtilizzabile(int profondita) {\n        return ossigeno >= 20 && (profondita <= livello * 100 || riparato);\n    }\n\n    public boolean isPericoloso(int profondita) {\n        return !(ossigeno >= 20) || !(profondita <= livello * 100) || !riparato;\n    }\n}"]], "run": [["1", "Scafandro s = new Scafandro(\"k2-50\");\nSystem.out.println(s.isUtilizzabile(150));\nSystem.out.println(s.isPericoloso(150));"], ["2", "Scafandro s = new Scafandro(\"B3-10\");\nSystem.out.println(s.isUtilizzabile(250));\nSystem.out.println(s.isPericoloso(250));"], ["3", "Scafandro s = new Scafandro(\"Z1-35\");\nSystem.out.println(s.isUtilizzabile(180));\nSystem.out.println(s.isPericoloso(180));"], ["4", "Scafandro s = new Scafandro(\"AB-040\");\nSystem.out.println(s.isUtilizzabile(900));\nSystem.out.println(s.isPericoloso(900));"]], "dom": ["isPericoloso dovrebbe restituire sempre il contrario di isUtilizzabile. In quali esecuzioni non lo fa?", "Riscrivi la riga 19. Vincolo: la nuova riga non può chiamare isUtilizzabile.", "Con la tua riga 19: previsione delle esecuzioni da 1 a 4, poi esecuzione reale.", "Nell'esecuzione 4, quanto valgono livello, ossigeno e riparato dopo il costruttore? Da dove viene il valore di livello?", "Che errore ha fatto chi ha scritto la riga 19 originale? Una frase."]}, {"n": 4, "titolo": "I serbatoi", "file": [["Serbatoio.java", "package es04;\n\npublic class Serbatoio {\n    private int capacita;\n    private int livello;\n\n    public Serbatoio(int capacita) {\n        if (capacita <= 0) {\n            throw new IllegalArgumentException(\"capacita \" + capacita);\n        }\n        this.capacita = capacita;\n        this.livello = 0;\n        System.out.println(\"serbatoio \" + capacita);\n    }\n\n    public void riempi(int litri) {\n        if (litri <= 0) {\n            throw new IllegalArgumentException(\"litri \" + litri);\n        }\n        if (livello + litri > capacita) {\n            throw new IllegalArgumentException(\"trabocca \" + (livello + litri));\n        }\n        livello = livello + litri;\n        System.out.println(\"livello \" + livello);\n    }\n\n    public void svuota(int litri) {\n        System.out.println(\"svuoto \" + litri);\n        if (litri > livello) {\n            throw new IllegalArgumentException(\"vuoto \" + livello);\n        }\n        livello = livello - litri;\n    }\n}"]], "run": [["1", "Serbatoio s = new Serbatoio(100);\ns.riempi(60);\ns.riempi(60);\ns.svuota(10);"], ["2", "Serbatoio s = new Serbatoio(50);\ns.riempi(30);\ns.svuota(40);\ns.riempi(5);"], ["3", "Serbatoio s = new Serbatoio(0);\ns.riempi(10);"], ["4", "Serbatoio s = new Serbatoio(80);\ns.riempi(-5);"]], "dom": ["Quali righe con istruzioni di Serbatoio non vengono mai eseguite nell'esecuzione 1?", "Perché nell'esecuzione 2 compare svuoto 40, mentre nell'esecuzione 1 nessuna riga di svuota viene eseguita? Una frase."]}, {"n": 5, "titolo": "La stazione", "file": [["Modulo.java", "package es05;\n\npublic class Modulo {\n    private String nome;\n    private int energia;\n\n    public Modulo(String nome, int energia) {\n        this.nome = nome;\n        this.energia = energia;\n    }\n\n    public void consuma(int quantita) {\n        System.out.println(nome + \" chiede \" + quantita);\n        if (quantita > energia) {\n            throw new IllegalArgumentException(nome + \" scarico\");\n        }\n        energia = energia - quantita;\n        System.out.println(nome + \" resta \" + energia);\n    }\n}"], ["Stazione.java", "package es05;\n\npublic class Stazione {\n    private Modulo[] moduli;\n    private int turno;\n\n    public Stazione(String nomi, int energia) {\n        moduli = new Modulo[nomi.length()];\n        for (int i = 0; i < moduli.length; i++) {\n            moduli[i] = new Modulo(\"\" + nomi.charAt(i), energia + i * 10);\n        }\n        turno = 0;\n    }\n\n    public void ciclo(int richiesta) {\n        Modulo m = moduli[turno % moduli.length];\n        turno = turno + 2;\n        System.out.println(\"ciclo \" + turno);\n        m.consuma(richiesta);\n    }\n\n    public void giro(int richiesta, int cicli) {\n        for (int i = 0; i < cicli; i++) {\n            ciclo(richiesta + i);\n        }\n        System.out.println(\"giro completato\");\n    }\n}"]], "run": [["1", "Stazione s = new Stazione(\"LPV\", 20);\ns.giro(5, 4);"], ["2", "Stazione s = new Stazione(\"ABCD\", 10);\ns.giro(4, 5);"], ["3", "Stazione s = new Stazione(\"X\", 5);\ns.ciclo(5);\ns.ciclo(1);"]], "dom": ["Esecuzione 2: nel momento in cui parte l'eccezione, quali metodi sono aperti, dal main fino al throw? Per ognuno scrivi la classe e la riga a cui è fermo.", "Esecuzione 2: quali moduli non vengono mai usati? Perché? Una frase.", "Esecuzione 1: in quale ordine vengono usati i moduli? Se il giro avesse un quinto ciclo, quale modulo userebbe?", "Perché nell'esecuzione 2 non compare giro completato? Una frase."]}, {"n": 6, "titolo": "La saldatrice", "file": [["Saldatrice.java", "package es06;\n\npublic class Saldatrice {\n    private int carica;\n\n    public Saldatrice(int carica) {\n        this.carica = carica;\n    }\n\n    public void salda(String pezzo, int costo) {\n        if (costo > carica) {\n            throw new IllegalArgumentException(\"carica \" + carica + \" per \" + pezzo);\n        }\n        carica = carica - costo;\n        System.out.println(pezzo + \" saldato\");\n    }\n\n    public int getCarica() {\n        return carica;\n    }\n}"]], "run": [["1", "Saldatrice s = new Saldatrice(10);\ntry {\n    s.salda(\"chiglia\", 4);\n    s.salda(\"oblo\", 8);\n    s.salda(\"timone\", 1);\n} catch (IllegalArgumentException e) {\n    System.out.println(\"errore \" + e.getMessage());\n}\nSystem.out.println(\"resta \" + s.getCarica());"], ["2", "Saldatrice s = new Saldatrice(5);\ntry {\n    s.salda(\"elica\", 2);\n} catch (IllegalArgumentException e) {\n    System.out.println(\"errore \" + e.getMessage());\n}\ns.salda(\"pinna\", 4);\nSystem.out.println(\"resta \" + s.getCarica());"], ["3", "Saldatrice s = new Saldatrice(6);\ntry {\n    s.salda(\"boa\", 7);\n    System.out.println(\"tutto fatto\");\n} catch (IllegalArgumentException e) {\n    System.out.println(\"errore \" + e.getMessage());\n    s.salda(\"boa\", 6);\n}\nSystem.out.println(\"resta \" + s.getCarica());"], ["4", "Saldatrice s = new Saldatrice(3);\ntry {\n    s.salda(\"ancora\", 5);\n} catch (IllegalArgumentException e) {\n    System.out.println(\"errore \" + e.getMessage());\n    s.salda(\"ancora\", 4);\n}\nSystem.out.println(\"resta \" + s.getCarica());"]], "dom": ["Confronta le esecuzioni 2 e 4: che cosa protegge un try/catch e che cosa no? Una frase."]}, {"n": 7, "titolo": "Il sonar", "file": [["Sonar.java", "package es07;\n\npublic class Sonar {\n    private int portata;\n\n    public Sonar(int portata) {\n        this.portata = portata;\n    }\n\n    public int misura(String eco) {\n        int distanza = Integer.parseInt(eco.trim());\n        if (distanza > portata || distanza < 0) {\n            throw new IllegalArgumentException(\"fuori portata \" + distanza);\n        }\n        return portata - distanza;\n    }\n}"]], "run": [["versione A", "Sonar s = new Sonar(50);\nString[] bersagli = {\"10\", \"6O\", \" 30\", \"-5\", \"45\"};\nint somma = 0;\ntry {\n    for (int i = bersagli.length - 1; i >= 0; i--) {\n        somma = somma + s.misura(bersagli[i]);\n        System.out.println(\"bersaglio \" + i + \" somma \" + somma);\n    }\n} catch (IllegalArgumentException e) {\n    System.out.println(\"stop \" + e.getMessage());\n}\nSystem.out.println(\"totale \" + somma);"], ["versione B", "Sonar s = new Sonar(50);\nString[] bersagli = {\"10\", \"6O\", \" 30\", \"-5\", \"45\"};\nint somma = 0;\nfor (int i = bersagli.length - 1; i >= 0; i--) {\n    try {\n        somma = somma + s.misura(bersagli[i]);\n        System.out.println(\"bersaglio \" + i + \" somma \" + somma);\n    } catch (IllegalArgumentException e) {\n        System.out.println(\"salto \" + e.getMessage());\n    }\n}\nSystem.out.println(\"totale \" + somma);"], ["versione C", "Sonar s = new Sonar(50);\nString[] bersagli = {\"10\", \"6O\", \" 30\", \"-5\", \"45\"};\nint somma = 0;\nfor (int i = bersagli.length - 1; i >= 0; i--) {\n    try {\n        somma = somma + s.misura(bersagli[i]);\n    } catch (IllegalArgumentException e) {\n        System.out.println(\"salto \" + e.getMessage());\n    }\n    System.out.println(\"bersaglio \" + i + \" somma \" + somma);\n}\nSystem.out.println(\"totale \" + somma);"]], "dom": ["Le tre versioni cambiano solo la posizione del try/catch.", "Perché la versione A si ferma e la versione B no? Una frase.", "Perché la versione C stampa bersaglio 3 somma 5, mentre la versione B non stampa nessuna riga per il bersaglio 3? Una frase.", "Nella versione B c'è una riga salto con un messaggio che non è scritto in Sonar. Quale elemento dell'array la provoca, da quale istruzione parte e perché il catch la gestisce?"]}, {"n": 8, "titolo": "La banchina", "file": [["Banchina.java", "package es08;\n\npublic class Banchina {\n    private int capienza;\n    private int attraccati;\n    private int tentativi;\n\n    public Banchina(int capienza) {\n        this.capienza = capienza;\n        this.attraccati = 0;\n        this.tentativi = 0;\n    }\n\n    public void attracca(int mezzi) {\n        tentativi++;\n        attraccati = attraccati + mezzi;\n        if (attraccati > capienza) {\n            throw new IllegalArgumentException(\"piena \" + attraccati);\n        }\n        System.out.println(\"attraccati \" + attraccati);\n    }\n\n    public void salpa(int mezzi) {\n        if (mezzi > attraccati) {\n            throw new IllegalArgumentException(\"non ci sono \" + mezzi);\n        }\n        attraccati = attraccati - mezzi;\n        tentativi++;\n    }\n\n    public String getRapporto() {\n        return \"attraccati \" + attraccati + \" tentativi \" + tentativi;\n    }\n}"]], "run": [["1", "Banchina b = new Banchina(5);\ntry {\n    b.attracca(3);\n    b.attracca(4);\n} catch (IllegalArgumentException e) {\n    System.out.println(\"errore \" + e.getMessage());\n}\nSystem.out.println(b.getRapporto());"], ["2", "Banchina b = new Banchina(10);\nb.attracca(6);\ntry {\n    b.salpa(2);\n    b.salpa(5);\n} catch (IllegalArgumentException e) {\n    System.out.println(\"errore \" + e.getMessage());\n}\nSystem.out.println(b.getRapporto());"], ["3", "Banchina b = new Banchina(4);\nfor (int i = 1; i <= 3; i++) {\n    try {\n        b.attracca(i);\n    } catch (IllegalArgumentException e) {\n        System.out.println(\"errore \" + e.getMessage());\n        b.salpa(i);\n    }\n}\nSystem.out.println(b.getRapporto());"]], "dom": ["Esecuzione 1: perché alla fine la banchina risulta con 7 mezzi attraccati, se la capienza è 5? Una frase.", "Modifica attracca in modo che, quando parte l'eccezione, attraccati e tentativi restino quelli di prima della chiamata. Scrivi il nuovo metodo.", "Con la tua attracca: previsione delle esecuzioni 1 e 3, poi esecuzione reale."]}, {"n": 9, "titolo": "Le trivelle", "file": [["Trivella.java", "package es09;\n\npublic class Trivella {\n    private String codice;\n    private int potenza;\n    private int limite;\n    private int usura;\n\n    public Trivella(String codice, int potenza, int limite) {\n        if (potenza < 1 || potenza > 5) {\n            throw new IllegalArgumentException(\"potenza \" + potenza);\n        }\n        this.codice = Character.toUpperCase(codice.charAt(0)) + codice.substring(1);\n        this.potenza = potenza;\n        this.limite = limite;\n        this.usura = 0;\n        System.out.println(\"trivella \" + codice);\n    }\n\n    public Trivella(String codice) {\n        this(codice, codice.length(), 10);\n        System.out.println(\"standard \" + potenza);\n    }\n\n    public boolean isSicura(int durezza) {\n        return usura < limite && durezza <= potenza * 2;\n    }\n\n    public boolean isBloccata(int durezza) {\n        return usura >= limite && durezza > potenza * 2;\n    }\n\n    public int scava(int durezza) {\n        if (isBloccata(durezza)) {\n            throw new IllegalArgumentException(\"bloccata \" + codice);\n        }\n        usura = usura + durezza;\n        System.out.println(\"scavo \" + durezza + \" usura \" + usura);\n        return durezza * potenza % 7;\n    }\n}"]], "run": [["1", "Trivella t = new Trivella(\"t1\");\nSystem.out.println(t.isSicura(8));\nSystem.out.println(t.scava(8));"], ["2", "Trivella t = new Trivella(\"t2\", 2, 5);\nint metri = 0;\ntry {\n    metri = metri + t.scava(3);\n    metri = metri + t.scava(4);\n    metri = metri + t.scava(5);\n} catch (IllegalArgumentException e) {\n    System.out.println(\"errore \" + e.getMessage());\n}\nSystem.out.println(\"metri \" + metri);"], ["3", "Trivella t = new Trivella(\"trivella\");\nt.scava(1);"], ["4", "Trivella t = new Trivella(\"t4\", 4, 6);\nfor (int d = 2; d <= 10; d = d + 3) {\n    System.out.println(t.scava(d));\n}"]], "dom": ["Perché la prima riga stampata nell'esecuzione 2 è trivella t2 con la t minuscola, mentre il messaggio dell'eccezione contiene T2 maiuscolo? Una frase.", "Perché l'esecuzione 3 termina con potenza 8?", "isBloccata dovrebbe restituire sempre il contrario di isSicura. In quale esecuzione si vede che non lo fa? Spiega con i valori di usura, limite e durezza.", "Riscrivi la riga 30 in due modi: (a) senza chiamare isSicura; (b) chiamando isSicura.", "Con la tua riga 30: previsione delle esecuzioni 1 e 4, poi esecuzione reale."]}, {"n": 10, "titolo": "Il cifrario", "file": [["Cifrario.java", "package es10;\n\npublic class Cifrario {\n    private int chiave;\n\n    public Cifrario(int chiave) {\n        if (chiave % 26 == 0) {\n            throw new IllegalArgumentException(\"chiave inutile \" + chiave);\n        }\n        this.chiave = chiave % 26;\n    }\n\n    public String cifra(String testo) {\n        String risultato = \"\";\n        for (int i = testo.length() - 1; i >= 0; i--) {\n            char c = testo.charAt(i);\n            if (Character.isLetter(c)) {\n                int pos = Character.toLowerCase(c) - 'a';\n                risultato = risultato + (char) ('a' + (pos + chiave) % 26);\n            } else if (Character.isDigit(c)) {\n                risultato = risultato + (c - '0' + i) % 10;\n            } else {\n                throw new IllegalArgumentException(\"simbolo \" + c + \" in \" + i);\n            }\n        }\n        return risultato;\n    }\n}"]], "run": [["1", "Cifrario k = new Cifrario(3);\nSystem.out.println(k.cifra(\"abc\"));"], ["2", "Cifrario k = new Cifrario(27);\nSystem.out.println(k.cifra(\"Zx9\"));"], ["3", "Cifrario k = new Cifrario(5);\nSystem.out.println(k.cifra(\"a-1\"));"], ["4", "Cifrario k = new Cifrario(52);\nSystem.out.println(k.cifra(\"abc\"));"], ["5", "Cifrario k = new Cifrario(-1);\nString[] parole = {\"ok\", \"ab\", \"b2b\", \"a b\"};\nfor (int i = 0; i < parole.length; i++) {\n    try {\n        System.out.println(k.cifra(parole[i]));\n    } catch (IllegalArgumentException e) {\n        System.out.println(\"scarto \" + e.getMessage());\n    }\n}"]], "dom": ["In che ordine il ciclo legge i caratteri del testo? E che cosa aggiunge al risultato quando trova una cifra?", "Esecuzione 5: perché compare un carattere che non è una lettera? Quanto vale chiave?", "Cambia una sola riga del costruttore in modo che una chiave negativa funzioni come la chiave positiva equivalente (per esempio -1 come 25). Scrivi la riga.", "Con la tua riga: previsione dell'esecuzione 5, poi esecuzione reale."]}]};
+const $ = id => document.getElementById(id);
+const LEZIONI = [['Lezione 1', [0, 1, 2]], ['Lezione 2', [3, 4]], ['Lezione 3', [5, 6]], ['Lezione 4', [7]]];
+const NOMI = ['Leggi', 'Prevedi', 'Esegui', 'Confronta'];
+// stato corrente; le previsioni restano salvate per scheda e variante finché la pagina è aperta
+const stato = { tab: 0, variante: 0, fase: 0, riga: 0, sbloccata: false };
+const previsioni = {};
+// localStorage può mancare per i file aperti da disco: in quel caso la scelta vale fino alla chiusura
+const leggiScelta = () => { try { return localStorage.getItem('ripasso-disegni') === 'si'; } catch { return false; } };
+const salvaScelta = v => { try { localStorage.setItem('ripasso-disegni', v ? 'si' : 'no'); } catch { /* non salvata */ } };
+let disegni = leggiScelta();
+const chiave = () => stato.tab + '-' + stato.variante;
+
+// crea un elemento con testo e figli, senza usare innerHTML
+function el(tag, props, ...kids) {
+  const e = Object.assign(document.createElement(tag), props || {});
+  e.append(...kids.filter(k => k !== null && k !== undefined && k !== false));
+  return e;
+}
+const bottone = (testo, azione, classe) => el('button', { type: 'button', textContent: testo, onclick: azione, className: classe || '' });
+const variante = () => D.T[stato.tab].varianti[stato.variante];
+const uscita = v => v.passi.map(p => p[2]).filter(x => x !== null);
+
+function listato(codice, attiva) {
+  return el('pre', { className: 'codice' }, ...codice.split('\n').map((r, i) => {
+    const s = el('span', { className: i + 1 === attiva ? 'l on' : 'l', textContent: r });
+    s.dataset.n = i + 1;
+    return s;
+  }));
+}
+function vai(fase) {
+  stato.fase = fase;
+  if (fase === 2) stato.riga = 0;
+  disegna();
+}
+function scegli(tab, variante_ = 0) {
+  Object.assign(stato, { tab, variante: variante_, fase: 0, riga: 0, sbloccata: false });
+  disegna();
+  window.scrollTo(0, 0);
+}
+function faseLeggi() {
+  return [el('h3', { textContent: 'Leggi il codice' }),
+    el('p', { textContent: 'Parti dal main, in fondo, e segui le chiamate. Non serve capire tutto subito.' }),
+    bottone('Ho letto, faccio la previsione →', () => vai(1), 'primo')];
+}
+function fasePrevedi() {
+  const avanti = bottone('Controlla passo passo →', () => { stato.sbloccata = true; vai(2); }, 'primo');
+  const campo = el('textarea', { rows: 6, value: previsioni[chiave()] || '', ariaLabel: 'La tua previsione',
+    placeholder: 'una riga di stampa per ogni riga' });
+  campo.oninput = () => { previsioni[chiave()] = campo.value; avanti.disabled = !campo.value.trim(); };
+  avanti.disabled = !campo.value.trim();
+  return [el('h3', { textContent: 'Che cosa stampa il programma?' }),
+    el('p', { textContent: 'Scrivi una riga per ogni stampa. Se si ferma con un errore, scrivi ECC e il messaggio.' }),
+    campo, el('div', { className: 'row' }, avanti,
+      bottone('Non lo so, mostrami', () => { previsioni[chiave()] = ''; stato.sbloccata = true; vai(2); }, 'link'))];
+}
+function faseEsegui() {
+  const v = variante();
+  const p = v.passi[stato.riga - 1];
+  const fine = stato.riga >= v.passi.length;
+  const muovi = d => { stato.riga += d; disegna(); };
+  const indietro = bottone('← Riga precedente', () => muovi(-1));
+  indietro.disabled = stato.riga === 0;
+  const stampe = v.passi.slice(0, stato.riga).map(x => x[2]).filter(x => x !== null);
+  return [el('h3', { textContent: p ? 'Riga ' + p[0] + ' (passo ' + stato.riga + ' di ' + v.passi.length + ')' : 'Esegui una riga alla volta' }),
+    el('div', { className: 'nota', ariaLive: 'polite', textContent: p ? (p[3] || 'Guarda la riga gialla e che cosa cambia qui sotto.') : 'Premi il pulsante: la riga eseguita si colora di giallo.' }),
+    el('div', { className: 'row' }, fine ? bottone('Confronta con la mia previsione →', () => vai(3), 'primo')
+      : bottone('Esegui la prossima riga ▶', () => muovi(1), 'primo'), indietro),
+    p && p[1].h ? el('div', { className: 'hint', textContent: '💡 ' + p[1].h }) : null,
+    el('p', null, el('strong', { textContent: 'Console' })), el('pre', { className: 'console', textContent: stampe.join('\n') }),
+    ...memoria(p)];
+}
+// confronta riga per riga: esatta, quasi (solo accenti) oppure sbagliata
+const norma = s => (s || '').trim().replace(/^ecc\b/i, 'ECC').replace(/\s+/g, ' ');
+const senzaAccenti = s => norma(s).normalize('NFD').replace(/\p{M}/gu, '');
+function giudizio(a, b) {
+  if (a === undefined || b === undefined) return 'ko';
+  if (norma(a) === norma(b)) return 'ok';
+  return senzaAccenti(a) === senzaAccenti(b) ? 'quasi' : 'ko';
+}
+function confronto(vere, scritte) {
+  const righe = Array.from({ length: Math.max(vere.length, scritte.length) }, (_, i) => [scritte[i], vere[i], giudizio(scritte[i], vere[i])]);
+  const conta = g => righe.filter(r => r[2] === g).length;
+  const segni = { ok: '✓', quasi: '≈', ko: '✗' };
+  const tabella = el('table', null, el('tr', null, ...['Tu', 'Programma', ''].map(t => el('th', { textContent: t }))),
+    ...righe.map(([a, b, g]) => el('tr', { className: g }, el('td', { className: 'mono', textContent: a ?? '(niente)' }),
+      el('td', { className: 'mono', textContent: b ?? '(niente)' }), el('td', { textContent: segni[g] }))));
+  return { giuste: conta('ok'), quasi: conta('quasi'), totale: righe.length, tabella };
+}
+function faseConfronta() {
+  const vere = uscita(variante());
+  const scritte = (previsioni[chiave()] || '').split(/\n| \/ /).filter(s => s.trim());
+  const t = D.T[stato.tab];
+  const esito = scritte.length ? confronto(vere, scritte) : null;
+  const messaggio = !esito ? 'Ecco che cosa stampa il programma.' : esito.giuste === esito.totale
+    ? 'Tutto giusto!' : 'Righe giuste: ' + esito.giuste + ' su ' + esito.totale + (esito.quasi ? ', più ' + esito.quasi + ' quasi.' : '. Trova la prima ✗ e spiega perché.');
+  return [el('p', { className: 'esito', textContent: messaggio }),
+    esito ? esito.tabella : el('pre', { className: 'console', textContent: vere.join('\n') }),
+    esito && esito.quasi ? el('div', { className: 'hint', textContent: '≈ Il ragionamento è giusto, ma cambia un accento. Il programma stampa esattamente quello che è scritto nel codice.' }) : null,
+    el('p', null, el('strong', { textContent: 'Ora prova tu sui compiti:' })),
+    el('div', { className: 'row' }, ...t.fare.map(n => bottone('Esercizio ' + n, () => apri(n), 'primo'))),
+    el('p', { className: 'muto', textContent: 'Lo stesso meccanismo ricompare anche qui: es. ' + t.anche.join(', ') + '.' }),
+    el('div', { className: 'row' }, bottone('Rifai', () => { stato.sbloccata = false; vai(1); }),
+      stato.tab < D.T.length - 1 ? bottone('Scheda successiva →', () => scegli(stato.tab + 1)) : null)];
+}
+// interruttori per confrontare una condizione con la sua negazione
+function interruttori() {
+  const val = { A: false, B: false, C: false };
+  const out = el('table');
+  const forme = [['A && (B || C)', v => v.A && (v.B || v.C)],
+    ['!A || (!B && !C)   negazione corretta', v => !v.A || (!v.B && !v.C)],
+    ['!A || (!B || !C)   errore tipico', v => !v.A || (!v.B || !v.C)]];
+  const aggiorna = () => out.replaceChildren(...forme.map(([t, f]) =>
+    el('tr', null, el('td', { className: 'mono', textContent: t }), el('td', { className: 'mono', textContent: String(f(val)) }))));
+  const tasti = Object.keys(val).map(k => {
+    const b = bottone(k + ' = false', () => {
+      val[k] = !val[k];
+      b.textContent = k + ' = ' + val[k];
+      b.setAttribute('aria-pressed', val[k]);
+      aggiorna();
+    });
+    return b;
+  });
+  aggiorna();
+  return el('details', null, el('summary', { textContent: 'In più: prova tutte le combinazioni vero/falso' }),
+    el('p', { textContent: 'Premi A, B, C: la negazione corretta dà sempre il contrario della prima riga.' }),
+    el('div', { className: 'row' }, ...tasti), out);
+}
+function barraPassi() {
+  return el('div', { className: 'passi' }, ...NOMI.map((nome, i) => {
+    const b = bottone('', () => vai(i));
+    b.append(el('b', { textContent: i + 1 }), el('span', { textContent: nome }));
+    if (i === stato.fase) b.setAttribute('aria-current', 'step');
+    b.disabled = i > 1 && !stato.sbloccata;
+    return b;
+  }));
+}
+function disegna() {
+  const t = D.T[stato.tab];
+  const v = variante();
+  const riga = stato.fase === 2 && stato.riga ? v.passi[stato.riga - 1][0] : 0;
+  const codice = listato(v.codice, riga);
+  const scelta = t.varianti.length > 1 && el('div', { className: 'row' }, el('strong', { textContent: 'Due versioni da confrontare:' }),
+    ...t.varianti.map((x, i) => {
+      const b = bottone(x.nome, () => scegli(stato.tab, i));
+      b.setAttribute('aria-pressed', i === stato.variante);
+      return b;
+    }));
+  const corpo = [faseLeggi, fasePrevedi, faseEsegui, faseConfronta][stato.fase]();
+  $('scheda').replaceChildren(
+    el('div', { className: 'intro' }, el('h2', { textContent: t.titolo.replace(/^\d\. /, '') }),
+      el('div', { className: 'regola', textContent: t.regola })),
+    scelta || '', barraPassi(),
+    el('div', { className: 'cols' }, el('div', { className: 'finestra' },
+      el('div', { className: 'barra' }, el('i'), el('i'), el('i'), 'Main.java'), codice), el('div', { className: 'pannello' },
+      el('div', { className: 'tag', textContent: 'PASSO ' + (stato.fase + 1) + ' DI 4' }), ...corpo)),
+    stato.tab === 2 ? interruttori() : '');
+  [...document.querySelectorAll('#nav button')].forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.tab) === stato.tab));
+  const on = codice.querySelector('.on');
+  if (on) codice.scrollTop = on.offsetTop - codice.clientHeight / 2;
+}
+
+// --- disegni: uno per scheda, ridisegnati dallo stato del passo ---
+function sv(tag, a, ...kids) {
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const k in a) e.setAttribute(k, a[k]);
+  e.append(...kids);
+  return e;
+}
+const C = { viola: '#8b83ff', ciano: '#22c1dc', arancio: '#f6a93b', rosa: '#f472b6', verde: '#4ade80', rosso: '#f87171', fondo: '#0d1018', linea: '#46506b', testo: '#e8ebf3' };
+const box = (x, y, w, h, fill, stroke, extra) => sv('rect', { x, y, width: w, height: h, rx: 7, fill: fill || 'none', stroke: stroke || C.linea, 'stroke-width': 2, ...extra });
+const scritta = (x, y, t, fill, size) => sv('text', { x, y, fill: fill || C.testo, 'font-size': size || 14, 'text-anchor': 'middle', 'font-family': 'ui-monospace,Consolas,monospace' }, String(t));
+const pulisci = v => String(v ?? '').replace(/["']/g, '');
+
+function ascensore({ o, l }) {
+  const y = p => 128 - p * 36;
+  const g = [0, 1, 2, 3].flatMap(p => [box(110, y(p), 120, 36), scritta(96, y(p) + 23, p)]);
+  if (l.richiesto !== undefined) g.push(scritta(285, y(l.richiesto) + 23, '◀ richiesto', C.arancio));
+  if (o.piano !== undefined) g.push(sv('g', { class: 'mobile', style: `transform:translateY(${y(o.piano)}px)` },
+    box(140, 5, 60, 27, C.ciano, C.ciano), scritta(170, 23, '🧍', C.fondo)));
+  return g;
+}
+function razzo({ o }) {
+  const g = [sv('path', { d: 'M150 45 L180 8 L210 45 Z', fill: o.nome ? C.viola : 'none', stroke: C.linea, 'stroke-width': 2 }),
+    box(150, 45, 60, 50, o.nome ? '#312e81' : 'none'), scritta(180, 75, pulisci(o.nome) || '?')];
+  for (let i = 0; i < 2; i++) g.push(box(150, 98 + i * 27, 60, 25, o.stadi > i ? C.ciano : 'none'), scritta(180, 115 + i * 27, o.stadi > i ? 'stadio' : '', C.fondo, 12));
+  const h = (o.carburante || 0) / 500 * 130;
+  g.push(box(250, 20, 26, 130), box(250, 150 - h, 26, h, C.arancio, C.arancio), scritta(263, 168, 'carburante', C.testo, 12));
+  return g;
+}
+function lampade({ l }) {
+  return ['entra', 'fuori', 'sbagliata'].flatMap((n, i) => {
+    const x = 70 + i * 110, v = l[n];
+    return [sv('circle', { cx: x, cy: 70, r: 34, fill: v === 'true' ? C.verde : v === 'false' ? '#3b4258' : 'none', stroke: C.linea, 'stroke-width': 3 }),
+      scritta(x, 75, v ?? '?', v === 'true' ? C.fondo : C.testo), scritta(x, 130, n, C.viola)];
+  });
+}
+function cassa({ o, l }, p) {
+  const h = (o.saldo || 0) * 2.4, errore = String(p?.[2]).startsWith('ECC');
+  const g = [box(60, 25, 90, 125), box(60, 150 - h, 90, h, C.verde, C.verde), scritta(105, 170, 'saldo ' + (o.saldo ?? '?'))];
+  if (l.euro !== undefined) g.push(box(220, 55, 120, 55, errore ? '#4a1d22' : '#33270f', errore ? C.rosso : C.arancio),
+    scritta(280, 88, 'chiede ' + l.euro), scritta(280, 135, errore ? '⚡ STOP' : '', C.rosso, 20));
+  return g;
+}
+function fila({ o, l }) {
+  return ['Ada', 'Bo', 'Cy'].flatMap((n, i) => {
+    const x = 75 + i * 105, on = pulisci(l.nome) === n;
+    return [sv('circle', { cx: x, cy: 55, r: 18, fill: on ? C.ciano : '#3b4258' }),
+      box(x - 30, 76, 60, 40, on ? C.ciano : '#3b4258', on ? C.ciano : C.linea),
+      scritta(x, 101, n, on ? C.fondo : C.testo), scritta(x, 138, 'indice ' + i, C.testo, 12),
+      scritta(x, 25, on ? '▼ ' + l.numero + ' % 3' : '', C.arancio)];
+  });
+}
+function scudo({ l }, p, v) {
+  const dentro = v.nome === 'try dentro il ciclo', s = pulisci(l.s);
+  const errore = s === 'x' && /parseInt|catch|scarto|stop/.test(p?.[1].riga || '');
+  const g = ['4', 'x', '7'].flatMap((t, i) => [box(75 + i * 90, 55, 70, 50, s === t ? (errore ? '#4a1d22' : '#1e3a5f') : 'none', s === t ? (errore ? C.rosso : C.ciano) : C.linea),
+    scritta(110 + i * 90, 86, '"' + t + '"', C.testo, 18),
+    dentro ? box(68 + i * 90, 45, 84, 70, 'none', C.arancio, { 'stroke-dasharray': '6 4' }) : '']);
+  if (!dentro) g.push(box(55, 40, 300, 82, 'none', C.arancio, { 'stroke-dasharray': '8 5' }));
+  g.push(scritta(205, 25, dentro ? 'un try per ogni elemento' : 'un solo try per tutto il ciclo', C.arancio),
+    scritta(205, 150, errore ? '⚡ NumberFormatException' : '', C.rosso));
+  return g;
+}
+function sala({ o }) {
+  const n = o.posti || 0;
+  const g = Array.from({ length: Math.max(10, n) }, (_, i) => box(45 + (i % 7) * 48, 30 + Math.floor(i / 7) * 52, 38, 38,
+    i >= n ? 'none' : i < 10 ? C.viola : C.rosso, i < 10 ? C.linea : C.rosso));
+  g.push(scritta(205, 160, `posti ${n} / capienza 10`, n > 10 ? C.rosso : C.testo));
+  return g;
+}
+function caselle({ l }, p) {
+  if (!l.s) return [];
+  const riga = p?.[1].riga || '';
+  const usati = riga.includes('charAt(0)') || riga.includes('(c') ? [0] : riga.includes('charAt(1)') ? [1] : riga.includes('substring') ? [3, 4] : [];
+  return [...'d7-45'].flatMap((ch, i) => [box(70 + i * 55, 50, 46, 56, usati.includes(i) ? C.rosa : 'none', usati.includes(i) ? C.rosa : C.linea),
+    scritta(93 + i * 55, 87, ch, usati.includes(i) ? C.fondo : C.testo, 24), scritta(93 + i * 55, 128, i, C.arancio)]);
+}
+const SCENE = [ascensore, razzo, lampade, cassa, fila, scudo, sala, caselle];
+function scena(p) {
+  const v = variante();
+  const passo = p && [p[0], { ...p[1], riga: v.codice.split('\n')[p[0] - 1] }, p[2]];
+  const stato_ = p ? p[1] : { o: {}, l: {} };
+  return sv('svg', { viewBox: '0 0 410 180', class: 'scena', role: 'img', 'aria-label': 'Disegno della memoria' },
+    ...SCENE[stato.tab](stato_, passo, v).filter(x => x !== ''));
+}
+// --- memoria: oggetto (resta), metodo (sparisce), pila ---
+function scheda_memoria(classe, titolo, valori) {
+  const voci = Object.entries(valori);
+  return el('div', { className: 'mem ' + classe }, el('small', { textContent: titolo }),
+    el('div', { className: 'vars' }, ...(voci.length ? voci.map(([k, v]) => el('span', { className: 'chip', textContent: k + ' = ' + v }))
+      : [el('span', { className: 'muto', textContent: 'vuoto' })])));
+}
+function memoria(p) {
+  const s = p ? p[1] : { o: {}, l: {}, s: [], h: '' };
+  return [disegni ? el('div', { className: 'tela' }, scena(p)) : null,
+    Object.keys(s.o).length ? scheda_memoria('obj', 'OGGETTO (resta)', s.o) : null,
+    scheda_memoria('loc', 'METODO IN CORSO (le sue variabili spariscono alla fine)', s.l),
+    s.s.length > 1 ? el('div', { className: 'mem' }, el('small', { textContent: 'PILA DELLE CHIAMATE (in alto quello in corso)' }),
+      el('div', { className: 'pila' }, ...s.s.map(n => el('span', { textContent: n })))) : null];
+}
+
+// --- finestre ---
+function finestra(titolo, ...contenuto) {
+  const dlg = $('dlg');
+  dlg.replaceChildren(el('div', { className: 'top' }, el('h3', { textContent: titolo }), bottone('Chiudi', () => dlg.close())), ...contenuto);
+  if (!dlg.open) dlg.showModal();
+  dlg.scrollTop = 0;
+}
+function aiuto() {
+  const punti = [['Leggi', 'guarda il codice, partendo dal main.'],
+    ['Prevedi', 'scrivi che cosa stampa, prima di vederlo. È la parte che conta.'],
+    ['Esegui', 'avanza una riga alla volta: la riga gialla è quella in corso, a destra vedi variabili e console.'],
+    ['Confronta', 'le righe verdi sono giuste, le rosse no. Poi fai l’esercizio indicato.']];
+  finestra('Come funziona',
+    el('p', { textContent: 'In alto scegli l’argomento. Ogni argomento si fa in 4 passi:' }),
+    el('ol', null, ...punti.map(([a, b]) => el('li', null, el('strong', { textContent: a + ': ' }), b))),
+    el('p', { textContent: 'Con "Esercizi" apri il testo dei compiti e vedi quali argomenti ripassare. La previsione non viene salvata se chiudi la pagina. Con "Disegni: sì" al passo 3 compare anche un disegno animato. Con "Progetto IntelliJ" scarichi le classi degli esercizi: estrai lo zip, poi in IntelliJ scegli File | Open sulla cartella Korveth (serve un JDK 21 o successivo).' }));
+}
+function elenco() {
+  finestra('Esercizi dei compiti', el('table', null,
+    el('tr', null, el('th', { textContent: 'Apri l’esercizio' }), el('th', { textContent: 'Bloccato? Ripassa' })),
+    ...D.E.map(e => el('tr', null, el('td', null, bottone(e.n + '. ' + e.titolo, () => apri(e.n))),
+      el('td', null, el('div', { className: 'row' }, ...schedeDi(e.n)))))));
+}
+const schedeDi = n => D.T.map((t, i) => (t.fare.includes(n) || t.anche.includes(n))
+  ? bottone(t.titolo.replace(/^\d\. /, ''), () => { $('dlg').close(); scegli(i); }) : null).filter(Boolean);
+function copia(testo, b) {
+  const fatto = () => { b.textContent = 'Copiato ✓'; };
+  // ripiego per i file aperti da disco, dove navigator.clipboard può mancare
+  const ripiego = () => {
+    const a = el('textarea', { value: testo });
+    b.after(a); a.select(); document.execCommand('copy'); a.remove(); fatto();
+  };
+  navigator.clipboard ? navigator.clipboard.writeText(testo).then(fatto, ripiego) : ripiego();
+}
+function bloccoCodice(titolo, codice, eClasse) {
+  const b = bottone('Copia', () => copia(codice, b));
+  return el('div', null, el('div', { className: 'row' }, el('h3', { textContent: titolo }), b),
+    eClasse ? listato(codice, 0) : el('pre', { className: 'istr', textContent: codice }));
+}
+function apri(n) {
+  const e = D.E[n - 1];
+  finestra('Esercizio ' + n + '. ' + e.titolo,
+    el('p', { className: 'regola', textContent: 'Scrivi la previsione sul foglio. Poi in IntelliJ apri il pacchetto es' + String(n).padStart(2, '0') + ', copia le istruzioni nel main ed esegui.' }),
+    el('div', { className: 'row' }, bottone('← Tutti gli esercizi', elenco), el('span', { textContent: 'Ripassa:' }), ...schedeDi(n)),
+    ...e.file.map(([nome, c]) => bloccoCodice(nome, c, true)),
+    ...e.run.map(([nome, c]) => bloccoCodice('Esecuzione ' + nome, c, false)),
+    el('h3', { textContent: 'Domande' }), ...e.dom.map(d => el('p', { textContent: d })));
+}
+const tastoDisegni = bottone('', () => { disegni = !disegni; salvaScelta(disegni); etichetta(); disegna(); });
+const etichetta = () => {
+  tastoDisegni.textContent = 'Disegni: ' + (disegni ? 'sì' : 'no');
+  tastoDisegni.setAttribute('aria-pressed', disegni);
+};
+etichetta();
+const scarica = el('a', { href: 'Korveth-studenti.zip', download: '', className: 'scarica', textContent: '⬇ Progetto IntelliJ' });
+$('azioni').append(scarica, tastoDisegni, bottone('? Come funziona', aiuto), bottone('Esercizi', elenco));
+const ICONE = ['M12 3v6M12 9l-6 6v6M12 9l6 6v6M15 18l3 3 3-3', 'M4 4h16v16H4zM8 8h8v8H8zM11 11h2v2h-2z',
+  'M7 7h10a5 5 0 010 10H7A5 5 0 017 7zM17 12h.01', 'M13 2L4 14h7l-1 8 9-12h-7z', 'M4 6h16M4 12h16M4 18h16',
+  'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8 12l3 3 5-6', 'M3 12a9 9 0 109-9 9 9 0 00-8 5M4 3v5h5M12 8v5l3 2',
+  'M4 19L9 5l5 14M6 14h6M16 9h5M18.5 9v10'];
+const BREVI = ['if', 'this', 'condizioni', 'throw', 'pila', 'try/catch', 'stato', 'char'];
+$('nav').append(...LEZIONI.flatMap(([nome, indici], n) => indici.map(i => {
+  const b = bottone('', () => scegli(i), 'tessera l' + (n + 1));
+  b.append(sv('svg', { viewBox: '0 0 24 24' }, sv('path', { d: ICONE[i] })),
+    el('span', { textContent: BREVI[i] }));
+  b.title = D.T[i].titolo.replace(/^\d\. /, '') + ' (' + nome + ')';
+  b.setAttribute('aria-label', b.title);
+  b.dataset.tab = i;
+  return b;
+})));
+scegli(0);
+</script>
+</body>
+</html>
