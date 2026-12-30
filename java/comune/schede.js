@@ -1,4 +1,4 @@
-/* Schede: player (Leggi, Prevedi, Esegui, Confronta), V1.2. I contenuti arrivano come dati. */
+/* Schede: player (Leggi, Prevedi, Esegui, Confronta), V1.3. I contenuti arrivano come dati. */
 (function () {
   'use strict';
   const NOMI = ['Leggi', 'Prevedi', 'Esegui', 'Confronta'];
@@ -111,7 +111,8 @@
       scritte.length ? tabellaConfronto(righe) : el('pre', { className: 'console', textContent: vere.join('\n') }),
       el('p', null, el('strong', { textContent: 'Ora scrivi tu, in IntelliJ:' })), el('div', { className: 'hint', textContent: scheda().prova }),
       el('div', { className: 'row' }, bottone('Rifai', () => { stato.sbloccata = false; vai(1); }),
-        stato.tab < cfg.schede.length - 1 ? bottone('Scheda successiva →', () => scegli(stato.tab + 1)) : null)];
+        stato.tab < cfg.schede.length - 1 ? bottone('Scheda successiva →', () => scegli(stato.tab + 1))
+        : cfg.poi ? el('a', { className: 'indietro', href: cfg.poi.href, textContent: cfg.poi.testo }) : null)];
   }
 
   function barraPassi() {
@@ -160,13 +161,13 @@
       el('p', { textContent: '"Crea PDF" compone un ripasso: spunti spiegazioni ed esempi, ordini gli argomenti e salvi in PDF.' }));
   }
   function schema() {
-    finestra('Schema degli operatori', ...cfg.schemi.flatMap(b => [el('h3', { textContent: b.titolo }),
+    finestra(cfg.titoloSchema || 'Schema degli operatori', ...cfg.schemi.flatMap(b => [el('h3', { textContent: b.titolo }),
       ...b.parti.map(p => el('table', null, el('tr', null, ...p.intestazione.map(c => el('th', { textContent: c }))),
         ...p.righe.map(r => el('tr', null, ...r.map(c => el('td', { className: 'mono', textContent: c }))))))]));
   }
   function testata() {
-    $('azioni').append(el('a', { className: 'indietro', href: '../index.html', textContent: '← Java' }),
-      cfg.schemi ? bottone('Schema operatori', schema) : '',
+    $('azioni').append(el('a', { className: 'indietro', href: cfg.indietro?.href || '../index.html', textContent: cfg.indietro?.testo || '← Java' }),
+      cfg.schemi ? bottone(cfg.nomeSchema || 'Schema operatori', schema) : '',
       bottone('⎙ Crea PDF', () => window.CreatorePdf.apri({ chiave: cfg.chiave, titolo: cfg.titoloPdf, intestazione: 'Crea il tuo PDF di ripasso', blocchi: blocchi() }), 'primo'),
       bottone('? Come funziona', aiuto));
     $('nav').style.setProperty('--colonne', cfg.schede.length);
