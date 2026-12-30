@@ -1,4 +1,4 @@
-/* Schede: player (Leggi, Prevedi, Esegui, Confronta), V1.4. I contenuti arrivano come dati. */
+/* Schede: player (Leggi, Prevedi, Esegui, Confronta), V1.5. I contenuti arrivano come dati. */
 (function () {
   'use strict';
   const NOMI = ['Leggi', 'Prevedi', 'Esegui', 'Confronta'];
@@ -110,9 +110,11 @@
     indietro.disabled = stato.riga === 0;
     const avanti = stato.riga >= s.passi.length ? bottone('Confronta con la mia previsione →', () => vai(3), 'primo')
       : bottone('Esegui la prossima riga ▶', () => muovi(1), 'primo');
+    const fondo = bottone('Vai alla fine ⏭', () => muovi(s.passi.length - stato.riga));
+    fondo.disabled = stato.riga >= s.passi.length;
     return [el('h3', { textContent: p ? 'Riga ' + p.r + ' (passo ' + stato.riga + ' di ' + s.passi.length + ')' : 'Esegui una riga alla volta' }),
       el('div', { className: 'nota', ariaLive: 'polite', textContent: p ? nota(s, stato.riga - 1) : 'Premi il pulsante: la riga eseguita si colora di giallo.' }),
-      el('div', { className: 'row' }, avanti, indietro),
+      el('div', { className: 'row' }, avanti, indietro, fondo),
       el('p', null, el('strong', { textContent: 'Console' })), el('pre', { className: 'console', textContent: p ? p.out : '' }),
       ...memoria(p)];
   }
@@ -128,10 +130,11 @@
   function faseConfronta() {
     const vere = uscita(scheda());
     const scritte = (previsioni[stato.tab] || '').split('\n').filter(t => t.trim());
-    const righe = Array.from({ length: Math.max(vere.length, scritte.length) }, (_, i) => [scritte[i], vere[i], giudizio(scritte[i], vere[i])]);
+    const righe = window.allinea(scritte, vere, giudizio);
     const giuste = righe.filter(r => r[2] === 'ok').length;
     const esito = !scritte.length ? 'Ecco che cosa stampa il programma.' : giuste === righe.length ? 'Tutto giusto!'
-      : 'Righe giuste: ' + giuste + ' su ' + righe.length + '. Trova la prima che non torna e spiega perché.';
+      : giuste === vere.length ? 'Le righe del programma ci sono tutte, ma ne hai scritte in più.'
+      : 'Righe giuste: ' + giuste + ' su ' + vere.length + '. Trova la prima che non torna e spiega perché.';
     return [el('p', { className: 'esito', textContent: esito }),
       scritte.length ? tabellaConfronto(righe) : el('pre', { className: 'console', textContent: vere.join('\n') }),
       el('p', null, el('strong', { textContent: 'Ora scrivi tu, in IntelliJ:' })), el('div', { className: 'hint', textContent: scheda().prova }),
