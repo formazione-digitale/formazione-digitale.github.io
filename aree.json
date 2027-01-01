@@ -71,14 +71,14 @@
     },
     {
         "id": "programmazione",
-        "label": "Programmazione",
+        "label": "Programmazione C++",
         "emoji": "💻",
         "color": "#7c5cfc",
         "hasHub": true
     },
     {
         "id": "programmazione-oggetti",
-        "label": "Programmazione a oggetti",
+        "label": "C++ a oggetti",
         "emoji": "🧱",
         "color": "#00897B",
         "hasHub": true
@@ -88,6 +88,13 @@
         "label": "Informatica di Base",
         "emoji": "🖥️",
         "color": "#0D7377",
+        "hasHub": true
+    },
+    {
+        "id": "java",
+        "label": "Programmazione Java",
+        "emoji": "☕",
+        "color": "#C2540A",
         "hasHub": true
     }
 ]

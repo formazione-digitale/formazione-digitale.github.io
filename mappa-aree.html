@@ -598,6 +598,14 @@ function buildBaseGraph() {
     .attr('stroke', '#1F4E79')
     .attr('stroke-width', 1.5);
 
+  // linea tratteggiata tra le aree in coppia (prima dei nodi, così sta sotto)
+  g.append('g').attr('class', 'links-coppie')
+    .selectAll('line').data(COPPIE).join('line')
+    .attr('class', 'link-coppia')
+    .attr('stroke', '#1F4E79')
+    .attr('stroke-width', 3)
+    .attr('stroke-dasharray', '7 5');
+
   areaSel = g.append('g').attr('class', 'nodes-area')
     .selectAll('g').data(areaNodes).join('g')
     .attr('class', 'node-area')
@@ -704,7 +712,48 @@ function buildBaseGraph() {
   sim.on('tick', tickHandler);
 }
 
+/* ── AREE IN COPPIA: sempre accanto e collegate nella vista d'insieme ── */
+const COPPIE = [['programmazione', 'programmazione-oggetti']];
+const DISTANZA_COPPIA = 145; // abbastanza larga da far vedere il tratteggio
+
+// l'altra area della coppia, oppure null
+function compagna(d) {
+  const coppia = COPPIE.find(c => c.includes(d.id));
+  return coppia ? areaNodes.find(a => a.id === coppia.find(id => id !== d.id)) || null : null;
+}
+
+// vincolo rigido: la seconda area sta sempre a DISTANZA_COPPIA dalla prima.
+// Un'attrazione elastica non basta: altre aree in mezzo possono bloccarla.
+function vincolaCoppie() {
+  if (currentView !== 'overview') return;
+  COPPIE.forEach(([idA, idB]) => {
+    const a = areaNodes.find(n => n.id === idA), b = areaNodes.find(n => n.id === idB);
+    if (!a || !b || b.fx != null) return; // durante il trascinamento la guida dragging()
+    const dist = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+    let x = a.x + (b.x - a.x) / dist * DISTANZA_COPPIA;
+    let y = a.y + (b.y - a.y) / dist * DISTANZA_COPPIA;
+    // se finirebbe sopra il nodo centrale, la affianca di lato
+    if (Math.hypot(x - hubNode.x, y - hubNode.y) < 120) {
+      const raggio = Math.hypot(a.x - hubNode.x, a.y - hubNode.y) || 1;
+      x = a.x - (a.y - hubNode.y) / raggio * DISTANZA_COPPIA;
+      y = a.y + (a.x - hubNode.x) / raggio * DISTANZA_COPPIA;
+    }
+    Object.assign(b, { x, y, vx: a.vx, vy: a.vy });
+  });
+}
+
+// aggiorna la linea di ogni coppia; si vede solo nella vista d'insieme
+function disegnaCoppie() {
+  const nodo = id => areaNodes.find(n => n.id === id);
+  g.selectAll('.link-coppia')
+    .style('display', currentView === 'overview' ? null : 'none')
+    .attr('x1', d => nodo(d[0]).x).attr('y1', d => nodo(d[0]).y)
+    .attr('x2', d => nodo(d[1]).x).attr('y2', d => nodo(d[1]).y);
+}
+
 function tickHandler() {
+  vincolaCoppie();
+  disegnaCoppie();
   linkSel
     .attr('x1', d => d.source.x).attr('y1', d => d.source.y)
     .attr('x2', d => d.target.x).attr('y2', d => d.target.y);
@@ -915,9 +964,13 @@ window.addEventListener('popstate', () => {
 function dragStart(e, d) {
   if (!e.active) sim.alphaTarget(0.3).restart();
   d.fx = d.x; d.fy = d.y;
+  // in vista d'insieme la compagna segue, mantenendo la posizione relativa
+  const c = currentView === 'overview' ? compagna(d) : null;
+  d.seguito = c ? { nodo: c, dx: c.x - d.x, dy: c.y - d.y } : null;
 }
 function dragging(e, d) {
   d.fx = e.x; d.fy = e.y;
+  if (d.seguito) { d.seguito.nodo.fx = e.x + d.seguito.dx; d.seguito.nodo.fy = e.y + d.seguito.dy; }
 }
 function dragEnd(e, d) {
   if (!e.active) sim.alphaTarget(0);
@@ -925,6 +978,7 @@ function dragEnd(e, d) {
   // ma le aree di sfondo (non selezionate) e l'area centrale non si liberano mai in quella vista
   if (currentView === 'overview' && d.type !== 'hub') {
     d.fx = null; d.fy = null;
+    if (d.seguito) { d.seguito.nodo.fx = null; d.seguito.nodo.fy = null; }
   } else if (currentView !== 'overview' && d.type === 'risorsa') {
     // le risorse restano libere di essere riposizionate dall'utente ma non vengono "rilasciate"
     // per evitare che il force-layout le faccia schizzare via dal cerchio

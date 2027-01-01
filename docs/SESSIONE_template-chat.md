@@ -3,14 +3,14 @@
 # (le Istruzioni di progetto sono già caricate — qui aggiungi solo lo stato
 # corrente e il task specifico).
 # Compila le sezioni [IN MAIUSCOLO] e incolla tutto come primo messaggio.
-# Ultimo aggiornamento: 19/06/2026
+# Ultimo aggiornamento: 01/01/2027
 
 ---
 
 ## STATO ATTUALE DEL REPOSITORY
 
 > Aggiorna questa sezione se hai aggiunto nuove cartelle, hub o file
-> dall'ultima sessione. Lo stato sotto riflette il repository al 19/06/2026.
+> dall'ultima sessione. Lo stato sotto riflette il repository al 01/01/2027.
 
 ```
 formazione-digitale.github.io/
@@ -18,11 +18,13 @@ formazione-digitale.github.io/
 ├── mappa-risorse.html
 ├── mappa-aree.html              (navigazione a due livelli, hash URL)
 ├── mappa-framework.html
-├── manifest.json                (31 risorse, 2 hub: database, programmazione)
-├── aree.json                    (11 aree, hasHub su database/programmazione)
+├── manifest.json                (72 risorse attive, 7 hub)
+├── aree.json                    (14 aree, hasHub sulle 7 hub)
 ├── database/                    HUB — 3 guide
 ├── programmazione/               HUB — 2 guide
 ├── programmazione-oggetti/       HUB — 8 pagine
+├── java/                        HUB — 4 pagine (stile proprio)
+├── creatore-pdf/                motore PDF (usato da java/)
 ├── project-management/
 │   ├── guida-gestione-progetti/
 │   ├── kanban-tool/

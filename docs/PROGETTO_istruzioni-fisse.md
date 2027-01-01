@@ -1,7 +1,7 @@
 # ISTRUZIONI DI PROGETTO — Formazione Digitale
 # Incolla questo testo nelle "Istruzioni di progetto" su claude.ai.
 # Non modificare questo file a meno che non cambino le regole strutturali del portale.
-# Ultimo aggiornamento: 18/12/2026
+# Ultimo aggiornamento: 01/01/2027
 
 ---
 
@@ -46,8 +46,10 @@ formazione-digitale.github.io/
 ├── cookie-policy.html
 ├── css/
 │   ├── shared.css              ← CSS condiviso, 11+ sezioni numerate
-│   └── shared-extended.css     ← CSS proprietario per guide a layout custom (tema scuro)
+│   ├── shared-extended.css     ← CSS proprietario per guide a layout custom (tema scuro)
+│   └── java.css                ← stile proprio delle pagine Java (tema scuro automatico)
 ├── scripts/
+│   ├── genera_sitemap.bat      ← avvia lo script con report ed esito
 │   ├── genera_sitemap.py       ← genera sitemap.xml + bump CACHE_VERSION in sw.js
 │   └── ui.js                   ← back-to-top, theme toggle (da includere in ogni HTML)
 ├── database/
@@ -60,6 +62,8 @@ formazione-digitale.github.io/
 │   ├── algoritmi-ordinamento/
 │   └── algoritmi-ricerca/
 ├── programmazione-oggetti/     ← HUB — index.html + 8 pagine (OOP in C++)
+├── java/                       ← HUB — basi, funzioni, classi-teoria, classi-esercizi, comune
+├── creatore-pdf/               ← motore PDF a blocchi (usato da java/)
 ├── project-management/
 │   ├── guida-gestione-progetti/
 │   ├── kanban-tool/
@@ -100,7 +104,7 @@ Quando un'area tematica raggiunge 3+ risorse correlate, diventa una **hub di sez
 - In `aree.json`, il campo `"hasHub": true/false` distingue le aree con pagina hub reale
   da quelle puramente categoriche (default `false`)
 
-**Hub attualmente esistenti:** `database/`, `programmazione/`, `programmazione-oggetti/`
+**Hub attualmente esistenti:** `database/`, `programmazione/`, `programmazione-oggetti/`, `java/`, `sicurezza/`, `sistemi/`, `informatica-base/`
 
 ---
 
@@ -178,6 +182,7 @@ verso il proprio colore dominante — non cambia natura.
 - Database: `#d64f2a` (arancio/terracotta)
 - Programmazione: `#7c5cfc` (viola)
 - Programmazione a oggetti: `#00897B` (verde acqua: card home, hub e mappa; le pagine restano viola)
+- Programmazione Java: `#C2540A` (card home e mappa; le pagine usano `css/java.css`)
 
 ---
 
@@ -229,7 +234,7 @@ Le 21 pagine C++ caricano, in quest'ordine:
 
 **Ricerca federata:** la barra di ricerca in home (`#search-input`) filtra le card DOM
 (`filterAll()`) E mostra un overlay (`#fed-overlay`, `fedSearch()`) che legge `manifest.json`
-e trova TUTTE le risorse del portale, incluse quelle dentro le hub. Con query attiva,
+e trova TUTTE le risorse del portale, incluse quelle dentro le hub. La query è divisa in parole: il selettore "Tutte le parole / Almeno una" decide come combinarle. Con query attiva,
 `.card-area-wrap` si nasconde (le hub sono sostituite dai risultati federati specifici).
 
 ---

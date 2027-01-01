@@ -3,7 +3,7 @@
 # in qualsiasi strumento IA (Claude, ChatGPT, altro) o progetto Claude non
 # ancora configurato. Incolla i sorgenti richiesti dopo il prompt, poi
 # specifica il task.
-# Ultimo aggiornamento: 19/06/2026
+# Ultimo aggiornamento: 01/01/2027
 
 ---
 
@@ -46,13 +46,17 @@ formazione-digitale.github.io/
 ├── sw.js                       ← service worker PWA
 ├── css/
 │   ├── shared.css              ← CSS condiviso, 11+ sezioni numerate
-│   └── shared-extended.css     ← CSS proprietario per guide a layout custom (tema scuro)
+│   ├── shared-extended.css     ← CSS proprietario per guide a layout custom (tema scuro)
+│   └── java.css                ← stile proprio delle pagine Java (tema scuro automatico)
 ├── scripts/
+│   ├── genera_sitemap.bat      ← avvia lo script con report ed esito
 │   ├── genera_sitemap.py       ← genera sitemap.xml + bump CACHE_VERSION in sw.js
 │   └── ui.js                   ← back-to-top, theme toggle (da includere in ogni HTML)
 ├── database/                   ← HUB — index.html + 3 guide
 ├── programmazione/             ← HUB — index.html + 2 guide
 ├── programmazione-oggetti/     ← HUB — index.html + 8 pagine (OOP in C++)
+├── java/                       ← HUB — basi, funzioni, classi-teoria, classi-esercizi, comune
+├── creatore-pdf/               ← motore PDF a blocchi (usato da java/)
 ├── project-management/
 ├── intelligenza-artificiale/
 ├── competenze-digitali/
@@ -80,7 +84,7 @@ Quando un'area tematica raggiunge 3+ risorse correlate, diventa una **hub di sez
 con pagina dedicata `[area]/index.html`. La hub è esclusa da `manifest.json` come risorsa.
 Le risorse della hub hanno `"hub": "/[area]/"` e `"order": N`. In home è rappresentata
 da una card-area wide, esclusa dal sistema `.card`/filtro. In `aree.json`, `"hasHub": true`
-marca le aree con hub reale (oggi: `database`, `programmazione`, `programmazione-oggetti`).
+marca le aree con hub reale (oggi: `database`, `programmazione`, `programmazione-oggetti`, `java`, `sicurezza`, `sistemi`, `informatica-base`).
 
 ---
 
@@ -147,7 +151,7 @@ verso il proprio colore dominante — non cambiano natura.
 --shadow: 0 2px 16px rgba(31,78,121,.10)
 ```
 
-**Palette hub aggiuntive:** Database `#d64f2a` · Programmazione `#7c5cfc` · Programmazione a oggetti `#00897B`
+**Palette hub aggiuntive:** Database `#d64f2a` · Programmazione `#7c5cfc` · Programmazione a oggetti `#00897B` · Programmazione Java `#C2540A`
 
 ---
 
@@ -173,7 +177,7 @@ verso il proprio colore dominante — non cambiano natura.
 
 **Ricerca federata:** `#search-input` filtra le card DOM (`filterAll()`) E mostra un
 overlay (`fedSearch()`) che legge `manifest.json` per trovare TUTTE le risorse,
-incluse quelle nelle hub. Con query attiva, `.card-area-wrap` si nasconde.
+incluse quelle nelle hub. La query è divisa in parole: il selettore "Tutte le parole / Almeno una" decide come combinarle. Con query attiva, `.card-area-wrap` si nasconde.
 
 ---
 

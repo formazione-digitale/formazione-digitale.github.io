@@ -2297,5 +2297,125 @@
         "digcompedu": [
             "DCEdu 2.2"
         ]
+    },
+    {
+        "path": "/java/basi/",
+        "label": "Java: le basi",
+        "short": "Basi Java",
+        "cat": "guide",
+        "emoji": "🟰",
+        "tags": [
+            "java",
+            "programmazione",
+            "variabili",
+            "operatori",
+            "condizioni",
+            "cicli",
+			"introduzione",
+			"basi"
+        ],
+        "meta": "Passo 1 · Esempi interattivi · Java",
+        "description": "Variabili, operatori, condizioni e cicli: leggi, prevedi l’output ed esegui riga per riga.",
+        "featured": false,
+        "active": true,
+        "hub": "/java/",
+        "order": 0,
+        "digcomp": [
+            "DC 3.4"
+        ],
+        "digcomp_level": "foundation",
+        "digcompedu": [
+            "DCEdu 2.2"
+        ]
+    },
+    {
+        "path": "/java/funzioni/",
+        "label": "Java: le funzioni",
+        "short": "Funzioni Java",
+        "cat": "guide",
+        "emoji": "🧩",
+        "tags": [
+            "java",
+            "programmazione",
+            "funzioni",
+            "metodi",
+            "parametri",
+            "return"
+        ],
+        "meta": "Passo 2 · Esempi interattivi · Java",
+        "description": "Scrivere funzioni, passare parametri e restituire un risultato.",
+        "featured": false,
+        "active": true,
+        "hub": "/java/",
+        "order": 1,
+        "digcomp": [
+            "DC 3.4"
+        ],
+        "digcomp_level": "foundation",
+        "digcompedu": [
+            "DCEdu 2.2"
+        ]
+    },
+    {
+        "path": "/java/classi-teoria/",
+        "label": "Java: classi, la teoria",
+        "short": "Classi: teoria",
+        "cat": "guide",
+        "emoji": "📘",
+        "tags": [
+            "java",
+            "programmazione",
+            "classi",
+            "oggetti",
+            "costruttori",
+            "getter",
+            "setter",
+            "this",
+            "oop"
+        ],
+        "meta": "Passo 3 · Teoria ed esempi · Java",
+        "description": "Classe e oggetto, metodi, costruttori, this, getter e setter.",
+        "featured": false,
+        "active": true,
+        "hub": "/java/",
+        "order": 2,
+        "digcomp": [
+            "DC 3.4"
+        ],
+        "digcomp_level": "foundation",
+        "digcompedu": [
+            "DCEdu 2.2"
+        ]
+    },
+    {
+        "path": "/java/classi-esercizi/",
+        "label": "Java: classi ed eccezioni",
+        "short": "Classi: esercizi",
+        "cat": "guide",
+        "emoji": "▶️",
+        "tags": [
+            "java",
+            "programmazione",
+            "classi",
+            "oggetti",
+            "costruttori",
+            "eccezioni",
+            "try",
+            "catch",
+            "esercizi"
+        ],
+        "meta": "Passo 4 · Esercizi interattivi · Java",
+        "description": "Oggetti, costruttori ed eccezioni, da prevedere ed eseguire.",
+        "featured": false,
+        "active": true,
+        "hub": "/java/",
+        "order": 3,
+        "digcomp": [
+            "DC 3.4"
+        ],
+        "digcomp_level": "foundation",
+        "digcompedu": [
+            "DCEdu 2.2"
+        ]
     }
 ]

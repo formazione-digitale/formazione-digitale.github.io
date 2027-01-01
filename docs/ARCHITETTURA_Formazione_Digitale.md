@@ -1,7 +1,7 @@
 ---
 title: "Formazione Digitale — Architettura del Progetto"
 author: "Cristiano De Pasquale"
-date: "Dicembre 2026"
+date: "Gennaio 2027"
 geometry: "margin=2.5cm"
 fontsize: 11pt
 toc: true
@@ -29,8 +29,8 @@ Il portale opera su due livelli simultanei: come repository OER pubblico accessi
 | Stack | HTML puro + CSS + JS vanilla — zero framework, zero build step |
 | Autore | Cristiano De Pasquale — Docente di Informatica, Formatore ICDL AICA, Referente TC ALZD0001, IIS Einaudi Chiari (BS) |
 | Licenza | Uso libero e non commerciale |
-| Risorse attive | 68 su 70 voci di manifest.json (dicembre 2026) |
-| Hub attive | 6 (Database, Sicurezza, Sistemi, Programmazione, Programmazione a oggetti, Informatica di base) |
+| Risorse attive | 72 su 74 voci di manifest.json (gennaio 2027) |
+| Hub attive | 7 (Database, Sicurezza, Sistemi, Programmazione, Programmazione a oggetti, Programmazione Java, Informatica di base) |
 
 ---
 
@@ -76,6 +76,7 @@ formazione-digitale/
 |   |--- estrai_footer.bat
 |   |--- estrai_footer.ps1
 |   |--- find_orphan_png.py
+|   |--- genera_sitemap.bat
 |   |--- genera_sitemap.py
 |   |--- httpserver.bat
 |   |--- icdl_to_json.py
@@ -150,6 +151,13 @@ formazione-digitale/
 |   |--- ereditarieta/               <- 5 · passo 6
 |   |--- polimorfismo/               <- 6 · passo 7
 |   \--- membri-statici/             <- 7 · approfondimento
+|--- java/                           <- HUB (index.html proprio, escluso da manifest) — Java, stile proprio
+|   |--- basi/                       <- order 0 · passo 1
+|   |--- funzioni/                   <- 1 · passo 2
+|   |--- classi-teoria/              <- 2 · passo 3
+|   |--- classi-esercizi/            <- 3 · passo 4 (player proprio, senza PDF)
+|   \--- comune/                     <- confronto.js, schede.js
+|--- creatore-pdf/                   <- Motore PDF a blocchi (usato da /java/, vedi LEGGIMI.md)
 |--- informatica-base/               <- HUB (index.html proprio, escluso da manifest) — classi prime
 |   |--- index.html                  <- Percorso consigliato con card numerate 1–4
 |   |--- architettura-pc/            <- 1
@@ -333,9 +341,23 @@ Ogni pagina mantiene un `<style>` inline per componenti non condivisi.
 
 > **Regola ui.js:** ogni file HTML del portale deve includere `<script src="/scripts/ui.js" defer></script>`. Verifica pagine mancanti (PowerShell dalla root): `ls -r *.html | ?{ !(sls "ui.js" $_.FullName -Quiet) } | % FullName`
 
+## Controllo file mancanti e avvio con doppio clic (01/01/2027)
+
+`genera_sitemap.py` elenca nel report le pagine fisse e le voci attive del manifest il cui file non esiste. È un avviso (può essere voluto): la sitemap viene generata comunque.
+
+`scripts/genera_sitemap.bat` lancia lo script con un doppio clic, mostra il report, chiude con `OK`, `COMPLETATO CON AVVISI` (righe `ATTENZIONE`) o `ERRORE` e attende un tasto.
+
 ## Bump automatico CACHE_VERSION (18/06/2026)
 
 `genera_sitemap.py` ora aggiorna anche `sw.js` ad ogni lancio — risolve il problema della `CACHE_VERSION` dimenticata nei commit. La versione diventa `fd-v{data-odierna}` (es. `fd-v2026-06-19`), sostituita via regex sul valore esistente. Lo script stampa un messaggio (`sw.js aggiornato` o `già aggiornata`) e non riscrive il file se il contenuto non cambia. `sw.js` è attualmente in root — `SW_PATH` nello script andrà aggiornato quando verrà spostato in `/scripts/` insieme alla migrazione JS.
+
+---
+
+# Creatore PDF a blocchi — `creatore-pdf/`
+
+Motore indipendente dai contenuti (uso in `creatore-pdf/LEGGIMI.md`): si scelgono e riordinano i blocchi, si vede l'anteprima A4 e si salva con la stampa del browser.
+
+**Stato (01/01/2027):** prima release, funzionante nelle pagine Java (Basi, Funzioni, Classi: teoria). Gli Esercizi di classi non lo usano. È previsto di rifarlo più avanti anche per il C++.
 
 ---
 
@@ -378,7 +400,8 @@ Documentazione completa in `docs/catalogo_scripts.md`. Riepilogo principale:
 
 | Script | Tipo | Funzione |
 |---|---|---|
-| `genera_sitemap.py` | Python | Genera `sitemap.xml` da `manifest.json` (date Git per `<lastmod>`) + bump automatico `CACHE_VERSION` in `sw.js` |
+| `genera_sitemap.py` | Python | Genera `sitemap.xml` da `manifest.json` (date Git per `<lastmod>`) + bump automatico `CACHE_VERSION` in `sw.js` + avviso per le pagine senza file |
+| `genera_sitemap.bat` | Batch | Avvia `genera_sitemap.py` con report ed esito. |
 | `controlla_pagine.py` | Python | Report di qualità pre-commit (canonical, og:url, ui.js, GoatCounter, `_blank`, github.io, versione shared.css, tag bilanciati, id duplicati, ancore, link locali, manifest ↔ pagine). Exit 1 se ci sono errori. |
 | `correggi_massivo.py` | Python | Corregge in blocco i problemi ricorrenti di `controlla_pagine.py`. Default in prova, `--applica` per scrivere. |
 | `zip_html.py` | Python | ZIP con le sole pagine HTML + manifest, CSS condivisi, ui.js, sw.js per l'analisi con le IA. |
@@ -503,6 +526,7 @@ Introdotto il 18/06/2026. Quando un'area tematica raggiunge 3+ risorse correlate
 | `database/` | Sì | 4 guide: Basi di Dati, Modello E-R, Modello Logico, LibreOffice Base — Guida alle query |
 | `programmazione/` | Sì | 13 risorse: percorso C++ completo (setup VS Code → gestione file) + Algoritmi di Ordinamento e di Ricerca |
 | `programmazione-oggetti/` | Sì | 8 risorse: paradigma a oggetti → polimorfismo, più i membri static. Collegata al percorso C++ (prerequisiti: Funzioni, Struct e Record; dall'hub C++ passo finale "E adesso?") |
+| `java/` | Sì | 4 risorse: basi, funzioni, classi (teoria ed esercizi). Aggiunta il 01/01/2027. Stile proprio: CSS `css/java.css` e tema scuro automatico; per il resto seguono le regole comuni (`ui.js`, GoatCounter, canonical, footer) |
 | `informatica-base/` | Sì | 3 risorse per le classi prime: Architettura PC, Tastiera Windows, File e cartelle in Windows |
 | `sicurezza/` | Sì | Guida Cybersicurezza, Pillola Cybersicurezza |
 | `sistemi/` | Sì | 10 risorse: logica booleana, scheduling, dimensionamento files, campionamento, bash, architettura PC, codifica binaria + strumenti numerici |
@@ -525,7 +549,7 @@ Introdotto il 18/06/2026. Quando un'area tematica raggiunge 3+ risorse correlate
 </a>
 ```
 
-CSS in `index.html` (non in `shared.css` — specifico per la home), palette propria per area: Database `#d64f2a`, Programmazione `#7c5cfc`, Programmazione a oggetti `#00897B`.
+CSS in `index.html` (non in `shared.css` — specifico per la home), palette propria per area: Database `#d64f2a`, Programmazione `#7c5cfc`, Programmazione a oggetti `#00897B`, Programmazione Java `#C2540A`.
 
 ---
 
@@ -537,8 +561,10 @@ Riscritta integralmente il 18/06/2026 (stile "Prezi": overview poi zoom su singo
 
 | Vista | Contenuto | Nodi |
 |---|---|---|
-| **Overview** (default, `#` vuoto) | Hub centrale + un nodo per ogni area | Sempre 14 (hub + 13 aree), indipendente da quante risorse esistono |
-| **Dettaglio** (`#[area-id]`) | Area selezionata al centro, sue risorse in cerchio attorno (raggio fisso 130px), altre 12 aree spostate su anello esterno (raggio `min(W,H)*0.42`), sfumate (`bg-faded`) | Variabile, proporzionato alla singola area |
+| **Overview** (default, `#` vuoto) | Hub centrale + un nodo per ogni area | Sempre 15 (hub + 14 aree), indipendente da quante risorse esistono |
+| **Dettaglio** (`#[area-id]`) | Area selezionata al centro, sue risorse in cerchio attorno (raggio fisso 130px), altre 13 aree spostate su anello esterno (raggio `min(W,H)*0.42`), sfumate (`bg-faded`) | Variabile, proporzionato alla singola area |
+
+**Aree in coppia** (dal 01/01/2027): `COPPIE` in `mappa-aree.html` tiene accanto Programmazione C++ e C++ a oggetti nella vista d'insieme con un vincolo rigido (`vincolaCoppie()`, a ogni tick); trascinandone una, l'altra la segue. Nessun arco e nessuna area in più.
 
 **Transizioni:** click su un'area in overview → `enterAreaDetail()`. Click sullo sfondo o sul breadcrumb → `goToOverview()`. Click sul nodo area centrale già selezionato → naviga all'hub (solo se `hasHub: true`).
 
@@ -570,6 +596,10 @@ Riscritta integralmente il 18/06/2026 (stile "Prezi": overview poi zoom su singo
 Aggiunta il 18/06/2026 a `index.html`. Prima della ricerca federata, la barra di ricerca (`filterAll()`) trovava solo le card fisicamente presenti in home — le risorse dentro le hub (database, programmazione) erano "invisibili" alla ricerca.
 
 ## Come funziona
+
+La query viene divisa in parole, cercate in qualsiasi ordine. Con due o più parole, in cima ai risultati compare un selettore (`.search-modo`, dal 01/01/2027) che sceglie tra **Tutte le parole** (predefinito: "java classi" trova solo Java) e **Almeno una**. Vale sia per l'elenco a tendina sia per il filtro delle card (`corrisponde()`).
+
+Per far trovare una risorsa con un termine in più, aggiungerlo a `tags` in `manifest.json` e rilanciare `genera_sitemap.py`.
 
 | Componente | Ruolo |
 |---|---|
@@ -679,11 +709,17 @@ MATERIALE_DIDATTICO\NEUTRALINO\bep-tool\
 - [OK] Hub Database ristrutturata: `guida-database` divisa in Basi di Dati + nuovo Modello E-R, notazione (min,max), regole di traduzione spostate nel Logico (02/12/2026)
 - [OK] Area `olinfo/` (Olimpiadi di Informatica) — edizioni 2021–2025, livelli di difficoltà, palestra con esercizi guidati (27/11–14/12/2026, sottoprogetto)
 - [OK] Hub `programmazione-oggetti/` — 8 pagine sulla programmazione a oggetti in C++, collegata al percorso C++; nuova area in `aree.json` (dicembre 2026)
+- [OK] Area Java nel portale (`java/`, 4 risorse): hub collegata alla home, pagine indicizzabili; cartelle `classi-teoria` e `classi-esercizi` (01/01/2027)
+- [OK] Creatore PDF a blocchi, prima release per le pagine Java (01/01/2027)
+- [OK] Ricerca in home per parole; Programmazione C++ e C++ a oggetti accanto nella mappa per aree (01/01/2027)
+- [OK] `genera_sitemap.bat` e controllo delle pagine senza file (01/01/2027)
 
 ---
 
 ## In sospeso immediato
 
+- Java, Classi: riscrivere la tab Esercizi e il progetto IntelliJ
+- Creatore PDF: rifarlo anche per il C++ (più avanti)
 - Cancellare PNG orfani in `guida-libreoffice-base-query/img/` dopo verifica manuale (`find_orphan_png.py --delete`)
 - `index.html` — verificare se `formazione-digitale-logo.png` è ancora presente o già convertito in WebP
 - BEP tool web — aggiungere bottone Manuale (modale) e bottone download app desktop nell'hero

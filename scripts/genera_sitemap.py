@@ -109,3 +109,18 @@ if os.path.exists(SW_PATH):
         print(f"sw.js: CACHE_VERSION già aggiornata ({nuova_versione})")
 else:
     print(f"ATTENZIONE: sw.js non trovato in {SW_PATH}")
+
+# ── CONTROLLO FILE MANCANTI ──────────────────────────────────────
+def pagine_senza_file(fisse, risorse):
+    """Restituisce gli indirizzi (pagine fisse e manifest) il cui file non esiste."""
+    attese = [(p["loc"], p["file"]) for p in fisse]
+    attese += [(r["path"], os.path.join(r["path"].lstrip("/"), "index.html")) for r in risorse]
+    return [loc for loc, file in attese if not os.path.isfile(os.path.join(ROOT, file))]
+
+mancanti = pagine_senza_file(PAGINE_FISSE, risorse_attive)
+if mancanti:
+    print(f"ATTENZIONE: {len(mancanti)} pagine senza file, forse voluto (restano nella sitemap):")
+    for loc in mancanti:
+        print(f"  - {loc}")
+else:
+    print("Controllo file: tutte le pagine esistono")

@@ -1,5 +1,5 @@
 # Catalogo script — `scripts/`
-**Formazione Digitale · aggiornato 15/12/2026**
+**Formazione Digitale · aggiornato 01/01/2027**
 
 ---
 
@@ -30,7 +30,7 @@ Trova e opzionalmente cancella PNG orfani non referenziati nell'HTML.
 > ✅ Attivo — task in coda (eseguire dopo backup ZIP)
 
 ### `genera_sitemap.py`
-Genera `sitemap.xml` leggendo le risorse attive da `manifest.json`. Usa date Git per `<lastmod>`. Aggiorna anche `CACHE_VERSION` in `sw.js`.
+Genera `sitemap.xml` leggendo le risorse attive da `manifest.json`. Usa date Git per `<lastmod>`. Aggiorna anche `CACHE_VERSION` in `sw.js`. Segnala come `ATTENZIONE` le pagine fisse o del manifest senza file (può essere voluto: la sitemap viene generata comunque).
 > ✅ Attivo — lanciare dopo ogni nuova risorsa
 
 ### `icdl_to_json.py`
@@ -97,6 +97,10 @@ Trova pagine con override CSS inline su classi di layout (`.guide-main`, `.guide
 ---
 
 ## Batch
+
+### `genera_sitemap.bat` (01/01/2027)
+Avvia `genera_sitemap.py` con un doppio clic: report, esito (`OK`, `COMPLETATO CON AVVISI`, `ERRORE`) e attesa di un tasto.
+> ✅ Attivo — modo consigliato per lanciare la sitemap su Windows
 
 ### `check_site_links.bat`
 Avvia una verifica dei link del sito in locale. Controlla che tutti i link interni non siano broken.
