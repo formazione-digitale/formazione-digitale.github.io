@@ -1,4 +1,4 @@
-# Creatore PDF a blocchi (V1.2)
+# Creatore PDF a blocchi (V1.3)
 
 Motore indipendente dai contenuti: si scelgono i blocchi, si riordinano, si dà un titolo,
 si vede l'anteprima A4 e si salva il PDF con la stampa del browser.
@@ -19,6 +19,9 @@ CreatorePdf.apri({
 });
 </script>
 ```
+
+I nomi delle sezioni fanno da tipo: nella testata compare un pulsante per ogni nome (se sono almeno due).
+I blocchi si trascinano col mouse da tutto il riquadro, col dito dalla maniglia ⠿.
 
 ## Tipi di parte
 | tipo | campi |

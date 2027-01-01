@@ -357,7 +357,9 @@ Ogni pagina mantiene un `<style>` inline per componenti non condivisi.
 
 Motore indipendente dai contenuti (uso in `creatore-pdf/LEGGIMI.md`): si scelgono e riordinano i blocchi, si vede l'anteprima A4 e si salva con la stampa del browser.
 
-**Stato (01/01/2027):** prima release, funzionante nelle pagine Java (Basi, Funzioni, Classi: teoria). Gli Esercizi di classi non lo usano. È previsto di rifarlo più avanti anche per il C++.
+**Stato (01/01/2027):** V1.3, funzionante nelle pagine Java (Basi, Funzioni, Classi: teoria). Gli Esercizi di classi non lo usano.
+La V1.3 aggiunge la selezione per tipo di sezione, il trascinamento con sgancio e riaggancio (anche al tocco, dalla maniglia) e l'anteprima che si adatta alla larghezza.
+Limite noto: una sezione non si spezza fra due fogli, quindi possono restare pagine mezze vuote. È previsto di risolverlo con l'estensione al C++.
 
 ---
 

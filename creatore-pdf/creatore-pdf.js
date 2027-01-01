@@ -1,4 +1,4 @@
-/* Creatore PDF a blocchi, V1.2. Nessuna dipendenza. Vedi LEGGIMI.md */
+/* Creatore PDF a blocchi, V1.3. Nessuna dipendenza. Vedi LEGGIMI.md */
 (function () {
   'use strict';
 
@@ -48,13 +48,6 @@
     ordine.splice(i, 1);
     ordine.splice(n, 0, id);
   }
-  // sposta un blocco prima o dopo un altro (trascinamento)
-  function accanto(ordine, id, riferimento, dopo) {
-    if (id === riferimento || !ordine.includes(id)) return;
-    ordine.splice(ordine.indexOf(id), 1);
-    ordine.splice(ordine.indexOf(riferimento) + (dopo ? 1 : 0), 0, id);
-  }
-
   // colore di una sezione: segue l'ordine in cui i nomi compaiono
   const tinte = blocchi => [...new Set(blocchi.flatMap(b => b.sezioni.map(s => s.nome)))];
   const classeTinta = (nomi, nome) => 'cmp-t' + (nomi.indexOf(nome) % 4);
@@ -89,25 +82,103 @@
     [...area.children].forEach((f, i, tutti) => f.dataset.pagina = (i + 1) + ' / ' + tutti.length);
   }
 
-  // effetto di trascinamento: blocco inclinato e linea colorata dove cadrà
+  // --- trascinamento: il blocco si sgancia, gli altri fanno posto, poi si riaggancia ---
+  const durata = ms => window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ms;
+
+  // sposta il vuoto prima di "riferimento" e fa scorrere i blocchi fino al nuovo posto
+  function spostaVuoto(d, riferimento) {
+    const altri = [...d.lista.children].filter(x => x !== d.li && x !== d.vuoto);
+    const prima = altri.map(x => x.getBoundingClientRect().top);
+    d.lista.insertBefore(d.vuoto, riferimento);
+    altri.forEach((x, i) => {
+      const salto = prima[i] - x.getBoundingClientRect().top;
+      if (salto) x.animate([{ transform: 'translateY(' + salto + 'px)' }, { transform: 'none' }], { duration: durata(180), easing: 'ease-out' });
+    });
+  }
+
+  // il blocco preso segue il puntatore; il vuoto va dove cadrebbe
+  function segui(d) {
+    d.li.style.left = (d.x - d.dx) + 'px';
+    d.li.style.top = (d.y - d.dy) + 'px';
+    // offsetTop ignora le animazioni in corso: il bersaglio non "balla"
+    const centro = d.y - d.dy + d.li.offsetHeight / 2 - d.lista.getBoundingClientRect().top;
+    const sotto = [...d.lista.children].filter(x => x !== d.li && x !== d.vuoto)
+      .find(x => centro < x.offsetTop + x.offsetHeight / 2) || null;
+    let attuale = d.vuoto.nextElementSibling;
+    if (attuale === d.li) attuale = attuale.nextElementSibling;
+    if (sotto !== attuale) spostaVuoto(d, sotto);
+  }
+
+  // vicino al bordo dell'elenco si scorre da soli
+  function scorri(d) {
+    if (!d.attivo || !d.li.isConnected) return;
+    const r = d.lista.parentElement.getBoundingClientRect();
+    const passo = d.y < r.top + 40 ? -8 : d.y > r.bottom - 40 ? 8 : 0;
+    if (passo) { d.lista.parentElement.scrollTop += passo; segui(d); }
+    requestAnimationFrame(() => scorri(d));
+  }
+
+  // sgancio: il blocco esce dall'elenco e lascia il vuoto tratteggiato
+  function sgancia(d) {
+    const r = d.li.getBoundingClientRect();
+    d.attivo = true;
+    d.vuoto = el('li', { className: 'cmp-vuoto' });
+    d.vuoto.style.height = r.height + 'px';
+    d.lista.insertBefore(d.vuoto, d.li);
+    Object.assign(d.li.style, { width: r.width + 'px', left: r.left + 'px', top: r.top + 'px' });
+    d.li.classList.add('cmp-volo');
+    requestAnimationFrame(() => scorri(d));
+  }
+
+  // riaggancio: il blocco vola nel vuoto, poi l'ordine nuovo viene salvato
+  function riaggancia(ui, d, annullato) {
+    d.attivo = false;
+    if (annullato) spostaVuoto(d, d.li.nextElementSibling);
+    const meta = d.vuoto.getBoundingClientRect();
+    const volo = d.li.animate([{ left: d.li.style.left, top: d.li.style.top }, { left: meta.left + 'px', top: meta.top + 'px', transform: 'none' }],
+      { duration: durata(260), easing: 'cubic-bezier(.3,1.35,.5,1)', fill: 'forwards' });
+    volo.onfinish = () => {
+      if (!d.li.isConnected) return;
+      ui.st.ordine = [...d.lista.children].filter(x => x !== d.li).map(x => x === d.vuoto ? d.id : x.dataset.id);
+      ui.trascina = false;
+      ui.ridisegna(annullato ? null : d.id);
+    };
+  }
+
+  // col dito si prende dalla maniglia (il resto scorre), col mouse da tutto il riquadro
   function trascinabile(ui, li, id) {
-    const pulisci = () => li.classList.remove('cmp-sopra', 'cmp-sotto');
-    const sotto = e => e.clientY > li.getBoundingClientRect().top + li.offsetHeight / 2;
-    li.draggable = true;
-    li.ondragstart = e => {
-      e.dataTransfer.setData('text/plain', id);
-      li.classList.add('cmp-volo'); // inclinato anche nell'immagine che segue il mouse
-      setTimeout(() => li.classList.replace('cmp-volo', 'cmp-ombra'));
+    li.onpointerdown = e => {
+      const presa = e.pointerType === 'mouse' || e.target.closest('.cmp-presa');
+      if (ui.trascina || e.button !== 0 || !presa || e.target.closest('button,input,label')) return;
+      const r = li.getBoundingClientRect();
+      const d = { li, id, lista: ui.lista, x: e.clientX, y: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top, attivo: false };
+      ui.trascina = true;
+      li.setPointerCapture(e.pointerId);
+      ascolta(ui, d, e.pointerId);
     };
-    li.ondragend = () => li.classList.remove('cmp-volo', 'cmp-ombra');
-    li.ondragover = e => { e.preventDefault(); pulisci(); li.classList.add(sotto(e) ? 'cmp-sotto' : 'cmp-sopra'); };
-    li.ondragleave = e => { if (!li.contains(e.relatedTarget)) pulisci(); };
-    li.ondrop = e => {
-      e.preventDefault();
-      const preso = e.dataTransfer.getData('text/plain');
-      accanto(ui.st.ordine, preso, id, sotto(e));
-      ui.ridisegna(preso);
+  }
+
+  // movimento, rilascio, annullamento (anche con Esc) di un singolo trascinamento
+  function ascolta(ui, d, puntatore) {
+    const { li } = d;
+    const fine = annullato => {
+      li.onpointermove = li.onpointerup = li.onpointercancel = li.onlostpointercapture = null;
+      document.removeEventListener('keydown', esc);
+      if (d.attivo) riaggancia(ui, d, annullato); else ui.trascina = false;
     };
+    const esc = e => { if (e.key === 'Escape') fine(true); };
+    document.addEventListener('keydown', esc);
+    li.onpointermove = e => {
+      if (e.pointerId !== puntatore) return;
+      // sotto i 5 px è un clic, non un trascinamento
+      if (!d.attivo && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 5) return;
+      d.x = e.clientX;
+      d.y = e.clientY;
+      if (!d.attivo) sgancia(d);
+      segui(d);
+    };
+    li.onpointerup = e => { if (e.pointerId === puntatore) fine(false); };
+    li.onpointercancel = li.onlostpointercapture = e => { if (e.pointerId === puntatore) fine(true); };
   }
 
   // spunta di una sezione
@@ -147,8 +218,26 @@
     window.print();
   }
 
-  const AIUTO = ['Spunta che cosa vuoi nel PDF.', 'Trascina i riquadri per ordinarli (⤓ = inizia a pagina nuova).',
+  const AIUTO = ['Spunta che cosa vuoi nel PDF.', 'Trascina i riquadri per ordinarli (col dito, dalla maniglia ⠿). ⤓ = inizia a pagina nuova.',
     'Premi "Stampa / Salva PDF" e scegli "Salva come PDF".'];
+
+  // un pulsante per tipo di sezione: acceso, in parte o spento in tutti i blocchi
+  function filtriTipo(ui, cfg) {
+    const voci = ui.nomi.map(nome => {
+      const chiavi = cfg.blocchi.flatMap(b => b.sezioni.filter(s => s.nome === nome).map(s => chiaveSez(b, s)));
+      const tasto = bottone(nome, () => {
+        const togli = chiavi.every(k => ui.st.scelti.has(k));
+        chiavi.forEach(k => togli ? ui.st.scelti.delete(k) : ui.st.scelti.add(k));
+        ui.ridisegna();
+      }, 'cmp-tipo ' + classeTinta(ui.nomi, nome));
+      return { tasto, chiavi };
+    });
+    ui.segnaTipi = () => voci.forEach(({ tasto, chiavi }) => {
+      const n = chiavi.filter(k => ui.st.scelti.has(k)).length;
+      tasto.setAttribute('aria-pressed', n === 0 ? 'false' : n === chiavi.length ? 'true' : 'mixed');
+    });
+    return el('div', { className: 'cmp-tipi', hidden: voci.length < 2 }, el('span', { textContent: 'Per tipo:' }), ...voci.map(v => v.tasto));
+  }
 
   function testata(ui, cfg, chiudi) {
     const nome = el('input', { type: 'text', value: ui.st.titolo, maxLength: 60 });
@@ -161,7 +250,30 @@
       el('div', { className: 'cmp-barra' }, el('span', { className: 'cmp-titolone', textContent: cfg.intestazione || 'Crea il tuo PDF' }), info,
         bottone('Tutti', () => tutti(true)), bottone('Nessuno', () => tutti(false)),
         bottone('Stampa / Salva PDF', () => stampa(ui.st.titolo), 'cmp-primo'), bottone('Chiudi', chiudi)),
-      el('label', { className: 'cmp-nome' }, 'Nome del PDF:', nome), guida);
+      el('div', { className: 'cmp-sotto-barra' }, el('label', { className: 'cmp-nome' }, 'Nome del PDF:', nome), filtriTipo(ui, cfg)), guida);
+  }
+
+  // rimpicciolisce i fogli quando l'anteprima è più stretta di un A4
+  function adatta(area) {
+    const foglio = area.querySelector('.cmp-foglio');
+    if (!foglio) return;
+    const stile = getComputedStyle(area);
+    const posto = area.clientWidth - parseFloat(stile.paddingLeft) - parseFloat(stile.paddingRight);
+    const mm = 96 / 25.4;
+    area.style.setProperty('--cmp-zoom', Math.min(1, posto / (210 * mm)));
+  }
+
+  // quale comando dell'elenco ha il fuoco (blocco + nome), per ritrovarlo dopo il ridisegno
+  const nomeComando = e => e.ariaLabel || e.parentElement.textContent;
+  function fuocoAttuale(lista) {
+    const e = document.activeElement;
+    if (!lista.contains(e) || !e.matches('button,input')) return null;
+    return { id: e.closest('li').dataset.id, nome: nomeComando(e) };
+  }
+  function ridaiFuoco(lista, f) {
+    if (!f) return;
+    const li = lista.querySelector('[data-id="' + f.id + '"]');
+    [...li.querySelectorAll('button,input')].find(e => nomeComando(e) === f.nome)?.focus();
   }
 
   // elenco e anteprima, con le funzioni che li ridisegnano
@@ -172,12 +284,17 @@
     ui.aggiorna = () => {
       memorizza(cfg, st);
       const scelti = st.ordine.map(id => perId.get(id)).filter(b => b.sezioni.some(s => st.scelti.has(chiaveSez(b, s))));
+      ui.area.style.removeProperty('--cmp-zoom');
       impagina(ui.area, st.titolo, scelti, st.daCapo, b => disegnaBlocco(b, st, ui.nomi));
+      adatta(ui.area);
     };
     ui.ridisegna = mosso => {
       const riga = ui.lista.parentElement ? ui.lista.parentElement.scrollTop : 0;
+      const fuoco = fuocoAttuale(ui.lista);
       ui.lista.replaceChildren(...st.ordine.map(id => voce(ui, perId.get(id))));
       if (ui.lista.parentElement) ui.lista.parentElement.scrollTop = riga;
+      ridaiFuoco(ui.lista, fuoco);
+      ui.segnaTipi();
       if (mosso) ui.lista.querySelector('[data-id="' + mosso + '"]').classList.add('cmp-lampo');
       ui.aggiorna();
     };
@@ -187,12 +304,14 @@
   /* cfg = { chiave, titolo, intestazione?, blocchi: [{ id, titolo, opzionale?, sezioni: [{ nome, parti: [{ tipo, ... }] }] }] } */
   function apri(cfg) {
     const ui = crea(cfg);
-    const chiudi = () => { radice.remove(); document.body.classList.remove('cmp-aperto'); };
+    const osserva = new ResizeObserver(() => adatta(ui.area));
+    const chiudi = () => { osserva.disconnect(); radice.remove(); document.body.classList.remove('cmp-aperto'); };
     const radice = el('div', { className: 'cmp', role: 'dialog', ariaLabel: 'Crea il PDF' }, testata(ui, cfg, chiudi),
       el('div', { className: 'cmp-corpo-app' }, el('aside', null, ui.lista), ui.area));
     document.body.append(radice);
     document.body.classList.add('cmp-aperto');
     ui.ridisegna();
+    osserva.observe(ui.area);
     return { chiudi };
   }
 
